@@ -160,11 +160,11 @@ function setupPage() {
 }
 
 function given(q) {
-  return '<div class="paper-given">'+q.data.map(line => '<p>'+esc(line)+'</p>').join('')+'</div>';
+  return '<section class="paper-given-section"><h3>Given</h3><div class="paper-given">'+q.data.map(line => '<p>'+esc(line)+'</p>').join('')+'</div></section>';
 }
 
 function tasks(q) {
-  return '<ol type="a" class="paper-tasks">'+q.tasks.map(task => '<li>'+esc(task)+'</li>').join('')+'</ol>';
+  return '<section><h3>Tasks</h3><ol type="a" class="paper-tasks">'+q.tasks.map(task => '<li>'+esc(task)+'</li>').join('')+'</ol></section>';
 }
 
 function hints(q, attempt) {
@@ -317,7 +317,7 @@ function printSheet(withSolutions) {
     ${state.ids.map((id, i) => {
       const q = bank.get(id);
       return `<article><h2>${i + 1}. ${esc(q.title)} <span class="paper-print-marks">[${q.marks.length} marks]</span></h2>
-        ${withSolutions ? '<ol class="paper-tasks">'+q.marks.map(mark => '<li>'+esc(mark)+'</li>').join('')+'</ol>'+modelDiagram(q.id, q.marks.length)
+        ${withSolutions ? '<h3>Mark scheme</h3><ol class="paper-tasks">'+q.marks.map(mark => '<li>'+esc(mark)+'</li>').join('')+'</ol>'+modelDiagram(q.id, q.marks.length)
           : given(q)+tasks(q)+'<div class="writing-line"></div>'.repeat(4)}</article>`;
     }).join('')}`;
   printable.hidden = false;

@@ -52,6 +52,8 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     start();
     const seed=current().seed;
     assert.equal(current().deadline,time+50*60000);
+    assert.match(view.innerHTML,/Select one answer \(A-D\)/);
+    assert.match(view.innerHTML,/exam-option-letter">A<\/span>/);
     answer(0);answer(2);click('next');answer(1);
     await import('../term-test.js?session=2');
     assert.equal(current().at,1);assert.deepEqual(current().answers.slice(0,2),[2,1]);hidden();
