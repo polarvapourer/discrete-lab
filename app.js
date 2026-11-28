@@ -27,7 +27,7 @@ function exercise(){const x=q(),a=attempt(),many=x.correct.length>1;
  <h2 id="questionTitle" tabindex="-1">${esc(x.title)}</h2><p class="prompt">${esc(x.prompt)}</p>
  <div id="diagram">${figure(x.figure,a.picks.map(i=>i+1))}</div>
  ${guided && !a.good ? '<p class="message"><b>Where to start.</b> '+esc(x.hint)+'</p>' : ''}
- <div class="answerlabel" id="answerLabel">${many?'Select all that apply':'Choose one answer'}</div><div class="choices" role="group" aria-labelledby="answerLabel">${x.choices.map((v,i)=>`<button class="choice" data-pick="${i}" aria-pressed="${a.picks.includes(i)}">${esc(v)}</button>`).join('')}</div>
+ <div class="answerlabel" id="answerLabel">${many?'Select all that apply (A-D)':'Choose one answer (A-D)'}</div><div class="choices" role="group" aria-labelledby="answerLabel">${x.choices.map((v,i)=>`<button class="choice" data-pick="${i}" aria-pressed="${a.picks.includes(i)}"><strong>${String.fromCharCode(65+i)}.</strong> ${esc(v)}</button>`).join('')}</div>
  <div class="actions"><button class="primary" data-check>Check answer</button>${guided ? '' : '<button class="secondary" data-hint aria-expanded="'+a.hint+'">Hint</button>'}<button class="ghost" data-solution aria-expanded="${a.reveal}">${a.reveal?'Hide solution':'Show solution'}</button></div>
  <div id="feedback" aria-live="polite">${a.feedback?`<p class="message ${a.good?'good':''}">${esc(a.feedback)}</p>`:''}</div>
  ${a.hint&&!guided?'<p class="message"><b>Hint.</b> '+esc(x.hint)+'</p>':''}

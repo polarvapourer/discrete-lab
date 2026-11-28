@@ -68,13 +68,14 @@ function navButton(i) {
   const answered=state.answers[i]!==null, flagged=state.flags[i];
   return `<button type="button" class="${answered?'answered':''} ${flagged?'flagged':''}" data-jump="${i}" aria-label="Question ${i+1}, ${answered?'answered':'unanswered'}${flagged?', flagged':''}" ${i===state.at?'aria-current="step"':''}>${i+1}${flagged?'*':''}</button>`;
 }
+const choiceLetter = i => String.fromCharCode(65+i);
 function active() {
   if(confirming) return statusBar()+`<section class="exam-card"><h2 data-title tabindex="-1">Submit your paper?</h2><p>You have answered ${countAnswers()} of 20 questions. ${size-countAnswers()} unanswered · ${state.flags.filter(Boolean).length} flagged. Submitting ends this attempt and opens the explanations.</p><div class="actions"><button class="primary" data-act="submit">Submit paper</button><button class="secondary" data-act="back">Keep working</button></div></section>`;
   const i=state.at,q=paper[i];
   return statusBar()+`<div class="exam-layout"><section class="exam-card">
     <span class="kicker">${i<logicCount?'Logic':'Discrete structures'} · Question ${i+1} of 20</span>
     <h2 data-title tabindex="-1">${esc(q.prompt)}</h2>${problem(q)}
-    <fieldset><legend>Select one answer</legend>${q.choices.map((choice,j)=>`<label class="exam-option"><input name="answer" type="radio" value="${j}" ${state.answers[i]===j?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</fieldset>
+    <fieldset><legend>Select one answer (A-D)</legend>${q.choices.map((choice,j)=>`<label class="exam-option"><input name="answer" type="radio" value="${j}" ${state.answers[i]===j?'checked':''}><span class="exam-option-letter">${choiceLetter(j)}</span><span>${esc(choice)}</span></label>`).join('')}</fieldset>
     <label><input type="checkbox" id="flagQuestion" ${state.flags[i]?'checked':''}> Flag for review</label>
     <div class="genpaging"><button class="secondary" data-act="prev" ${i===0?'disabled':''}>Previous</button>${i===size-1?'<button class="primary" data-act="finish">Finish paper</button>':'<button class="primary" data-act="next">Next question</button>'}</div></section>
     <aside class="exam-card"><h3>Your paper</h3><p id="answeredCount">${countAnswers()} of 20 answered</p><div id="examNav" class="exam-index">${paper.map((_,j)=>navButton(j)).join('')}</div>
@@ -89,8 +90,8 @@ function results() {
     const answer=state.answers[i];const result=correct[i]?'Correct':answer===null?'Unanswered':'Incorrect';
     return `<details class="exam-card exam-review" ${!correct[i]?'open':''}><summary><strong>Q${i+1} · ${result}</strong> · ${esc(q.topic)}</summary>
       <h3>${esc(q.prompt)}</h3>${problem(q)}
-      <p><strong>Your answer</strong> · ${answer===null?'Unanswered':esc(q.choices[answer])}</p>
-      ${correct[i]?'':'<p><strong>Correct answer</strong> · '+esc(q.choices[q.answer])+'</p>'}
+      <p><strong>Your answer</strong> · ${answer===null?'Unanswered':choiceLetter(answer)+' · '+esc(q.choices[answer])}</p>
+      ${correct[i]?'':'<p><strong>Correct answer</strong> · '+choiceLetter(q.answer)+' · '+esc(q.choices[q.answer])+'</p>'}
       <p><strong>Reasoning</strong> · ${esc(q.explanation)}</p><p class="reading">${esc(q.reading)}</p></details>`;
   }
   return `<section class="exam-intro"><span class="kicker">${state.phase==='expired'?'Time is up':'Paper submitted'}</span><h1 data-title tabindex="-1">${score} / 20</h1>

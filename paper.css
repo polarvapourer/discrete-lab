@@ -11,6 +11,7 @@
 .paper-panelhead{gap:10px;flex-wrap:wrap}
 .paper-status{font-size:14px;font-weight:600;color:var(--green)}
 .paper-form{display:grid;gap:18px;max-width:540px}
+.paper-given-section h3,.paper-page .panelbody>section>h3{font-size:.95rem;text-transform:uppercase;letter-spacing:.08em;color:#53665c;margin:1.2rem 0 .5rem}
 .paper-form label{display:block;font-weight:600}
 .paper-form select,.paper-form input[type=number]{display:block;width:100%;max-width:290px;margin-top:6px;border:1px solid #adc0ad;border-radius:6px;background:#fff;color:var(--ink);font:inherit;padding:9px}
 .paper-form .actions{margin-top:0}
