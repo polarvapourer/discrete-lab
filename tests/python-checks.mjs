@@ -4,12 +4,29 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {setProblem, readSet} from '../set-expression.js';
 import {generate,subjects,levels} from '../generator.js';
+import {makePaper} from '../term-questions.js';
 import {topics} from '../lessons.js';
 import {questions} from '../paper-questions.js';
 import {workspacePython} from '../workspace-python.js';
 import {paperPython} from '../paper-python.js';
 
 const definitions = {A:'1,2,3,red',B:'{2, red, 4}',C:'1',U:'1,2,3,4,5,red'};
+test('composition questions explain the right-to-left convention consistently', () => {
+  const deck = generate({subject:'Functions',level:'Moderate',count:40,seed:'composition-order'});
+  const compositionQuestions = deck.filter(q => q.title === 'Compose two functions');
+  assert.ok(compositionQuestions.length > 0);
+  for (const q of compositionQuestions) {
+    assert.match(q.prompt,/\(g ∘ f\).*apply f first|\(f ∘ g\).*apply g first/);
+  }
+  let compositionFound = false;
+  for (let seed=0; seed<1500 && !compositionFound; seed++) {
+    const composition = makePaper(seed).find(q => q.topic === 'Functions' && q.prompt.includes('∘'));
+    if (!composition) continue;
+    compositionFound=true;
+    assert.match(composition.data,/Since \(g ∘ f\).*apply f first|Since \(f ∘ g\).*apply g first/);
+  }
+  assert.equal(compositionFound,true);
+});
 test('set operations, grouping, validation and order-independent answers', () => {
   const cases = [
     ['A n B',[2,'red']], ['(A u B) - C',[2,3,4,'red']], ["(A ∪ B)'",[5]],
