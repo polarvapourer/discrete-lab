@@ -1,3 +1,5 @@
+import {composition} from './diagrams.js';
+
 // Keep version 1 deterministic so a saved attempt restores exactly the same paper.
 export const paperVersion = 1;
 function random(seed) {
@@ -58,7 +60,9 @@ export function makePaper(seed) {
     const wrong = [...new Set(distractors.map(String))].filter(v=>v!==String(correct));
     if (wrong.length<3) throw Error('Too few distinct choices for '+topic);
     const choices = shuffled([String(correct),...shuffled(wrong,rng).slice(0,3)],rng);
-    target.push({topic,prompt,data,choices,answer:choices.indexOf(String(correct)),explanation,proof,reading:references[topic]});
+    const question={topic,prompt,data,choices,answer:choices.indexOf(String(correct)),explanation,proof,reading:references[topic]};
+    target.push(question);
+    return question;
   }
   const [p,q,r] = shuffled(pick([['A','B','C'],['P','Q','R'],['X','Y','Z']]),rng);
   const names = {p,q,r};
@@ -233,12 +237,12 @@ export function makePaper(seed) {
     add('Functions','How is this function classified?',
       'Domain {1, …, '+nInputs+'}, codomain {1, …, '+codomainSize+'}. Mappings: '+values.map((v,i)=>(i+1)+' ↦ '+v).join(', ')+'.',labels[injective?(onto?0:1):(onto?2:3)],labels,
       (injective?'All outputs are distinct, so the function is injective.':'Inputs '+values.map((v,i)=>v===1?i+1:null).filter(Boolean).join(' and ')+' both map to 1, so injectivity fails.')+' '+(onto?'Every codomain element is reached, so it is surjective.':'The codomain includes '+codomainSize+', which no input reaches. Surjectivity fails.'));
-  } else add('Functions','What is ('+(gf?'g ∘ f':'f ∘ g')+')('+n+')?',gf
-    ?'For integer inputs, f(x) = '+slope+'x + '+offset+' and g(x) = x². Since (g ∘ f)(n) = g(f(n)), apply f first, then g.'
-    :'For integer inputs, f(x) = '+slope+'x + '+offset+' and g(x) = x². Since (f ∘ g)(n) = f(g(n)), apply g first, then f.',
-    gf?one:two,
+  } else {
+    const question=add('Functions','What is ('+(gf?'g ∘ f':'f ∘ g')+')('+n+')?','',gf?one:two,
     [gf?two:one,at,n**2,one+1,two+1,one+two],
     gf?'Apply f first: f('+n+') = '+at+'. Then g('+at+') = '+one+'.':'Apply g first: g('+n+') = '+n**2+'. Then f('+n**2+') = '+two+'.');
+    question.figure=composition(n,gf?'f':'g','f(x) = '+slope+'x + '+offset,'g(x) = x²');
+  }
   const verts=shuffled(['A','B','C','D','E'],rng),[h,l,m,o,t]=verts;
   const edges=[h+l,l+m,m+h,m+o,o+t], isBridge=rng()<.5;
   if(isBridge) add('Graphs','Which pair lists all the bridges?','Undirected edges: '+shuffled(edges,rng).join(', ')+'.',m+o+' and '+o+t,[edges[0]+' and '+edges[1],edges[1]+' and '+edges[4],edges[2]+' and '+edges[3]],

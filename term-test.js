@@ -1,4 +1,4 @@
-import {esc} from './diagrams.js';
+import {esc,figure} from './diagrams.js';
 import {makePaper,paperVersion} from './term-questions.js';
 
 const key = 'discrete-lab-term-test-v'+paperVersion;
@@ -56,9 +56,13 @@ function intro() {
     <p>These are original practice questions covering teaching through Week 9 (19 November). Week 10 is for consolidation.</p></aside></div>`;
 }
 function problem(q) {
-  const proof=q.proof.length?'<ol class="exam-proof" aria-label="Numbered box proof">'+q.proof.map((line,i)=>
-    '<li><span>'+ (i+1) +'</span><span class="'+(line.depth?'inside':'')+(line.start?' starts':'')+'">'+esc(line.formula)+'</span><small>'+esc(line.reason)+'</small></li>').join('')+'</ol>':'';
-  return (q.data?'<p class="exam-given">'+esc(q.data)+'</p>':'')+proof;
+  const proof=q.proof.length?'<ol class="exam-proof" aria-label="Numbered box proof">'+q.proof.map((line,i)=>{
+    const next=q.proof[i+1];
+    const end=line.depth && (!next || next.depth<line.depth || next.start);
+    const scope=[line.depth && 'inside',line.start && 'starts',end && 'ends'].filter(Boolean).join(' ');
+    return '<li><span>'+(i+1)+'</span><span class="'+scope+'">'+esc(line.formula)+'</span><small>'+esc(line.reason)+'</small></li>';
+  }).join('')+'</ol>':'';
+  return (q.figure?figure(q.figure):'')+(q.data?'<p class="exam-given">'+esc(q.data)+'</p>':'')+proof;
 }
 const countAnswers = () => state.answers.filter(x=>x!==null).length;
 function statusBar() {

@@ -56,7 +56,7 @@ export const questions = [
   ['Write y = f(x).', 'Add 5 to each side, then divide by 3.', 'In one check substitute into f; in the other substitute into f⁻¹.'],
   ['Rearrange y = 3x − 5 to 3x = y + 5.', 'State f⁻¹(y) = (y + 5)/3 for all real y.', 'f(f⁻¹(y)) = 3((y + 5)/3) − 5 = y.', 'f⁻¹(f(x)) = ((3x − 5) + 5)/3 = x.']),
  question('functions-composition', 'Functions', 'Explain the order of composition',
-  ['Let f(x) = x² and g(x) = x − 3, both from ℤ to ℤ.', 'In (g ∘ f)(x) and (f ∘ g)(x), the rightmost function is applied first.'],
+  ['For integer inputs, f(x) = x² and g(x) = x − 3.', '(g ∘ f)(4) = g(f(4)). Start with f(4).', '(f ∘ g)(4) = f(g(4)). Start with g(4).'],
   ['Compute (g ∘ f)(4) and (f ∘ g)(4), showing the order of substitution.', 'Give two different integer inputs showing that f ∘ g is not injective.'],
   ['Apply the function on the right first.', 'The two composite rules are x² − 3 and (x − 3)².', 'Try inputs one step on either side of 3.'],
   ['(g ∘ f)(4) = g(f(4)) = g(16) = 13.', '(f ∘ g)(4) = f(g(4)) = f(1) = 1.', 'For example, choose the distinct inputs 2 and 4.', '(f ∘ g)(2) = (−1)² = 1 and (f ∘ g)(4) = 1, so injectivity fails.']),

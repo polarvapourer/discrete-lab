@@ -1,6 +1,6 @@
 import {setCalculation, setLink, relationCode, shortcuts, closure as closureCode, graphCode, bridges as bridgeCode, functionCode, square} from './python-maths.js';
 // Versioned so a shared seed always identifies the rules that generated a set.
-import {fmt, universe} from './diagrams.js';
+import {composition, fmt, universe} from './diagrams.js';
 export const VERSION = 1;
 export const subjects=['Sets','Relations','Functions','Graphs'];
 export const levels=['Accessible','Moderate','Stretch'];
@@ -48,12 +48,11 @@ function functions(level,variant,rng){
  const f='f(x) = '+k+'x + '+b,g='g(x) = x²',cap='Functions on the integers.';
  if(level===0){const arg=variant?x+1:x;return numeric(functionCode(k,b,'print(f('+x+(variant?' + 1':'')+'))'),'Evaluate a function',variant?'Calculate f('+x+' + 1).':'Calculate f('+x+').',math(f,cap),k*arg+b,[variant?'Evaluate the input first: '+x+' + 1 = '+arg+'.':'Replace x in the rule by '+arg+'.','The multiplication gives '+k+' × ('+arg+') = '+k*arg+'.','Add '+b+' to get '+(k*arg+b)+'.']);}
  if(level===1){const first=variant?x*x:k*x+b,ans=variant?k*first+b:first*first;
- const order=variant?'(f ∘ g)(x) = f(g(x)); apply g first, then f.':'(g ∘ f)(x) = g(f(x)); apply f first, then g.';
- return numeric(functionCode(k,b,square+'print('+(variant?'f(g(':'g(f(')+x+')))'),'Compose two functions','Calculate ('+(variant?'f ∘ g':'g ∘ f')+')('+x+'). '+order,math(f+'\n'+g,cap),ans,['For composition, work from right to left: '+(variant?'apply g('+x+') before f.':'apply f('+x+') before g.'),(variant?'g':'f')+'('+x+') = '+first+'.','Now evaluate '+(variant?'f':'g')+'('+first+') = '+ans+'.']);}
+ return numeric(functionCode(k,b,square+'print('+(variant?'f(g(':'g(f(')+x+')))'),'Compose two functions','Calculate ('+(variant?'f ∘ g':'g ∘ f')+')('+x+').',composition(x,variant?'g':'f',f,g),ans,['For composition, work from right to left: '+(variant?'apply g('+x+') before f.':'apply f('+x+') before g.'),(variant?'g':'f')+'('+x+') = '+first+'.','Now evaluate '+(variant?'f':'g')+'('+first+') = '+ans+'.']);}
  const target=k*x+b;
  if(variant===0){return numeric(functionCode(k,b,`n = (${target} - ${b}) // ${k}\nassert f(n) == ${target}\nprint(n)`),'Recover the input','Find the unique integer input n for which f(n) = '+target+'.',math(f,cap),x,['Write the equation '+k+'n + '+b+' = '+target+'.','Subtract '+b+' from both sides to obtain '+k+'n = '+k*x+'.','Divide by '+k+': n = '+x+'. Since the coefficient is nonzero, there is only one solution.']);}
  const u=rand(1,12),parity=rand(0,1),y=k*u*u+b+parity;
- return numeric(functionCode(k,b,`from math import isqrt\n\ntarget = ${y}\nq, remainder = divmod(target - ${b}, ${k})\nroots = set()\nif remainder == 0 and q >= 0:\n    n = isqrt(q)\n    if f(n ** 2) == target:\n        roots = {n, -n}\nprint(len(roots))`),'Count the preimages','How many integers n satisfy (f ∘ g)(n) = '+y+'? Here g(n) = n²; substitute g(n) first, then solve f(g(n)) = '+y+'.',math(f+'\n'+g,cap),parity?0:2,['For (f ∘ g)(n), apply g first: g(n) = n².','Substitute n² into f to get '+k+'n² + '+b+' = '+y+'.','Subtract '+b+': '+k+'n² = '+(y-b)+'.',parity?'The right side is not divisible by '+k+', so no integer n works.':'Dividing gives n² = '+u*u+'. Both '+u+' and −'+u+' work, giving two preimages.']);}
+ return numeric(functionCode(k,b,`from math import isqrt\n\ntarget = ${y}\nq, remainder = divmod(target - ${b}, ${k})\nroots = set()\nif remainder == 0 and q >= 0:\n    n = isqrt(q)\n    if f(n ** 2) == target:\n        roots = {n, -n}\nprint(len(roots))`),'Count the preimages','How many integers n satisfy (f ∘ g)(n) = '+y+'?',composition('n','g',f,g),parity?0:2,['For (f ∘ g)(n), apply g first: g(n) = n².','Substitute n² into f to get '+k+'n² + '+b+' = '+y+'.','Subtract '+b+': '+k+'n² = '+(y-b)+'.',parity?'The right side is not divisible by '+k+', so no integer n works.':'Dividing gives n² = '+u*u+'. Both '+u+' and −'+u+' work, giving two preimages.']);}
 const vertices=['A','B','C','D','E'];
 const edges=vertices.flatMap((a,i)=>vertices.slice(i+1).map(b=>a+b));
 function reached(es,start,directed){const seen=new Set([start]),queue=[start];while(queue.length){const n=queue.shift();for(const [u,v] of es){const next=n===u?v:!directed&&n===v?u:null;if(next&&!seen.has(next)){seen.add(next);queue.push(next);}}}return [...seen].sort();}

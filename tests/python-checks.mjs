@@ -6,26 +6,43 @@ import {setProblem, readSet} from '../set-expression.js';
 import {generate,subjects,levels} from '../generator.js';
 import {makePaper} from '../term-questions.js';
 import {topics} from '../lessons.js';
+import {figure} from '../diagrams.js';
 import {questions} from '../paper-questions.js';
 import {workspacePython} from '../workspace-python.js';
 import {paperPython} from '../paper-python.js';
 
 const definitions = {A:'1,2,3,red',B:'{2, red, 4}',C:'1',U:'1,2,3,4,5,red'};
 test('composition questions explain the right-to-left convention consistently', () => {
-  const deck = generate({subject:'Functions',level:'Moderate',count:40,seed:'composition-order'});
-  const compositionQuestions = deck.filter(q => q.title === 'Compose two functions');
-  assert.ok(compositionQuestions.length > 0);
-  for (const q of compositionQuestions) {
-    assert.match(q.prompt,/\(g ∘ f\).*apply f first|\(f ∘ g\).*apply g first/);
+  const check = (fig, expression, input) => {
+    const first = expression === 'g ∘ f' ? 'f' : 'g';
+    const second = first === 'f' ? 'g' : 'f';
+    assert.equal(fig.first, first);
+    assert.equal(String(fig.input), input);
+    const html = figure(fig);
+    assert.ok(html.includes('('+expression+')('+input+') = '+second+'('+first+'('+input+'))'));
+    assert.ok(html.includes('First, apply '+first+' to '+input+'</span><b>'+fig.rules[first]));
+    assert.ok(html.includes('Then apply '+second+' to that result</span><b>'+fig.rules[second]));
+  };
+  check(topics.flatMap(t=>t.questions).find(q=>q.title==='Compose two functions').figure,'g ∘ f','3');
+  for (const level of ['Moderate','Stretch']) {
+    const deck=generate({subject:'Functions',level,count:40,seed:'composition-order'});
+    const directions=new Set();
+    for (const q of deck.filter(q=>q.prompt.includes('∘'))) {
+      const [,expression,input]=q.prompt.match(/\(([fg] ∘ [fg])\)\((-?\d+|n)\)/);
+      check(q.figure,expression,input);
+      directions.add(expression);
+    }
+    assert.equal(directions.size,level==='Moderate'?2:1);
   }
-  let compositionFound = false;
-  for (let seed=0; seed<1500 && !compositionFound; seed++) {
-    const composition = makePaper(seed).find(q => q.topic === 'Functions' && q.prompt.includes('∘'));
-    if (!composition) continue;
-    compositionFound=true;
-    assert.match(composition.data,/Since \(g ∘ f\).*apply f first|Since \(f ∘ g\).*apply g first/);
+  const directions=new Set();
+  for (let seed=0; seed<1500 && directions.size<2; seed++) {
+    const q=makePaper(seed).find(q=>q.topic==='Functions' && q.prompt.includes('∘'));
+    if (!q) continue;
+    const [,expression,input]=q.prompt.match(/\(([fg] ∘ [fg])\)\((\d+)\)/);
+    check(q.figure,expression,input);
+    directions.add(expression);
   }
-  assert.equal(compositionFound,true);
+  assert.equal(directions.size,2);
 });
 test('set operations, grouping, validation and order-independent answers', () => {
   const cases = [
