@@ -53,7 +53,22 @@ export function graphFigure(edges,directed){
  const caption=edges.map(e=>e[0]+(directed?' → ':'—')+e[1]).join('   ·   ')||'No edges';
  return board(directed?'Directed graph':'Undirected graph',svg('48 0 375 182',body,caption),caption);
 }
+// The first rule acts on the input. The second acts on that result.
+export function composition(input, first, fRule, gRule) {
+ return {type:'composition', input, first, rules:{f:fRule, g:gRule}};
+}
+function compositionFigure({input, first, rules}) {
+ const second = first === 'f' ? 'g' : 'f';
+ const nested = second+'('+first+'('+input+'))';
+ const notation = '('+second+' ∘ '+first+')('+input+')';
+ return board('Function composition',
+  `<div class="composition"><div class="composition-expression">${esc(notation)} = ${esc(nested)}</div>
+   <ol class="composition-steps"><li><span>First, apply ${esc(first)} to ${esc(input)}</span><b>${esc(rules[first])}</b></li>
+   <li><span>Then apply ${esc(second)} to that result</span><b>${esc(rules[second])}</b></li></ol></div>`,
+  'Both functions map integers to integers.');
+}
 export function figure(f,selected=[]){switch(f.type){
+ case 'composition':return compositionFigure(f);
  case 'venn':return vennFigure(f.sets || baseSets,selected,true);
  case 'relation':return relationFigure(f.pairs);
  case 'mapping':return mappingFigure(f.values,f.targets);

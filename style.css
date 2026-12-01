@@ -32,3 +32,10 @@ nav a { display: inline-flex; align-items: center; text-decoration: none; }
 .generator-summary{margin-top:12px}
 .guide-heading{margin:10px 0 14px}
 [data-venn]{cursor:pointer}
+
+.composition {padding:1rem clamp(.75rem,3vw,1.5rem) 1.25rem;color:var(--ink)}
+.composition-expression {font:normal clamp(1.3rem,3vw,1.85rem)/1.4 var(--serif);margin-bottom:.75rem}
+.composition-steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;list-style:none;margin:0;padding:0}
+.composition-steps li {border:1px solid var(--rule);border-radius:.4rem;background:#fff;padding:.6rem .85rem}
+.composition-steps span {display:block;font-size:.9rem;line-height:1.4;color:var(--muted)}
+.composition-steps b {display:block;font:normal 1.4rem/1.4 var(--serif);margin-top:.2rem}

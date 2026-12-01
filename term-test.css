@@ -15,10 +15,12 @@
 .exam-option:has(input:checked) {background:#eaf3ea;border-color:#49725a}
 #exam input {accent-color:var(--green)}
 .exam-given {background:#f0f4ed;padding:.75rem 1rem;border-radius:6px;white-space:pre-line}
-.exam-proof {list-style:none;padding:0;font:1rem/1.55 var(--mono);overflow:auto}
-.exam-proof li {display:grid;grid-template-columns:2ch minmax(7ch,1fr) minmax(8ch,auto);gap:.65rem;align-items:baseline}
+.exam-proof {display:grid;grid-template-columns:2ch minmax(7ch,1fr) minmax(8ch,max-content);column-gap:.65rem;list-style:none;padding:0;font:1rem/1.55 var(--mono);overflow:auto}
+.exam-proof li {display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:stretch}
 .exam-proof .inside {border-left:2px solid #50745d;padding-left:.7rem;margin-left:.65rem}
-.exam-proof .starts {border-top:1px solid #50745d;margin-top:.35rem}
+.exam-proof .starts {border-top:1px solid #50745d}
+.exam-proof .ends {border-bottom:1px solid #50745d}
+.exam-proof li:has(.starts) {margin-top:.35rem}
 .exam-proof small {font:inherit;color:#47584e}
 .exam-index {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
 .exam-index button {padding:.5rem .1rem;min-height:2.4rem}
