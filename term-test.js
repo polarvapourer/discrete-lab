@@ -29,12 +29,15 @@ function read() {
     const s=safeParse(raw);
     const format=s?.format??'single';
     if (s && ['single','multi'].includes(format) && Number.isSafeInteger(s.seed) && s.seed>=0 && s.seed<=0xffffffff &&
-      Number.isSafeInteger(s.deadline) && s.deadline>0 && Number.isInteger(s.minutes) && s.minutes>0 && s.minutes<=240 &&
+      Number.isInteger(s.minutes) && s.minutes>0 && s.minutes<=240 &&
+      (s.phase==='paused'
+        ? s.deadline===null && Number.isSafeInteger(s.remainingMs) && s.remainingMs>0 && s.remainingMs<=s.minutes*60000
+        : Number.isSafeInteger(s.deadline) && s.deadline>0) &&
       Number.isInteger(s.at) && s.at>=0 && s.at<size &&
       Array.isArray(s.answers) && s.answers.length===size && s.answers.every((x,i)=>validAnswer(x,paperFor(s.seed,format)[i])) &&
       Array.isArray(s.flags) && s.flags.length===size && s.flags.every(x=>typeof x==='boolean') &&
-      ['active','submitted','expired'].includes(s.phase)) {
-      return {format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:[...s.answers],flags:[...s.flags]};
+      ['active','paused','submitted','expired'].includes(s.phase)) {
+      return {format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:[...s.answers],flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;
@@ -49,25 +52,35 @@ function expiry() {
   if (!state || state.phase!=='active' || Date.now()<state.deadline) return false;
   state.phase='expired';confirming=false;configuring=false;save();return true;
 }
+function timeLeft(ms) {
+  const seconds=Math.max(0,Math.ceil(ms/1000));
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
 function clock() {
-  if (expiry()) {render(true);return;}
+  if (state?.phase!=='active') return;
+  const remaining=state.deadline-Date.now();
+  if (remaining<=0) {sync();return;}
   const el=document.getElementById('examTime');
-  if (!el || !state) return;
-  const seconds=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
-  el.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  if (el) el.textContent=timeLeft(remaining);
+}
+function paused() {
+  return `<section class="exam-card"><h1 data-title tabindex="-1">Test paused</h1>
+    <p><strong>${timeLeft(state.remainingMs)} remaining</strong> · Question ${state.at+1} of ${size} · ${countAnswers()} answered</p>
+    <p>${storageAvailable?'You can close this tab. Return to the Term test tab in the same browser on this device to continue.':'This browser could not save your pause. Keep this tab open to continue this attempt.'} The timer restarts when you resume.</p>
+    <button type="button" class="primary" data-act="resume">Resume test</button></section>`;
 }
 function intro() {
   return `<section class="exam-intro"><span class="kicker">ECS407U · Weeks 1–9</span>
     <h1 data-title tabindex="-1">End-of-term practice paper</h1>
     <p>Generate your own paper with 14 logic questions and six discrete structures questions. Select your answers online, then review the reasoning after you finish.</p></section>
     <div class="exam-layout"><section class="exam-card"><h2>Generate a practice paper</h2>
-    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. The Practice B format asks you to judge several statements about the same problem. Each question is worth 5 marks. Correct ticks share the 5 marks equally. Wrong ticks share a 5-mark deduction equally. Unticked statements earn zero, and the lowest score for a question is zero.</p>
-    <form id="startExam"><label for="examFormat"><strong>Paper format</strong></label><select id="examFormat" name="format"><option value="multi">Practice B style · tick all that apply</option><option value="single">Single-answer practice</option></select><label for="examMinutes"><strong>Time allowance in minutes</strong></label>
+    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. Tick every statement you judge to be true. Each question is worth 5 marks. Correct ticks share the 5 marks equally. Wrong ticks share a 5-mark deduction equally. Unticked statements earn zero, and the lowest score for a question is zero.</p>
+    <form id="startExam"><label for="examMinutes"><strong>Time allowance in minutes</strong></label>
     <input id="examMinutes" name="minutes" type="number" min="1" max="240" step="1" required value="${state?.minutes??50}" aria-describedby="extraTime">
     <p id="extraTime">The standard test is 50 minutes. If you have approved extra time, enter your total allowance here.</p>
     <button class="primary" type="submit">Generate practice paper</button>
     ${state?'<button class="secondary" type="button" data-act="results">Back to my results</button>':''}</form>
-    <p>The timer starts when you generate the paper. Reopening this tab resumes the timer. Generating another paper replaces your previous results on this browser.</p></section>
+    <p>The timer starts when you generate the paper. Select Pause test before you leave to save your remaining time. Otherwise the timer keeps running while the tab is closed. Generating another paper replaces your previous results on this browser.</p></section>
     <aside class="notes"><div class="notetitle">Test conditions</div><p>The rescheduled term test is Thursday 3 December 2026, in your allocated lab slot.</p><p>Closed book except for one A4 notes/formula sheet. Use pen and paper for working. Jape, truth-table software and AI tools are prohibited. Select answers online. Handwritten proofs are not submitted for marking.</p>
     <p>These are original practice questions covering teaching through Week 9 (19 November). Week 10 is for consolidation.</p></aside></div>`;
 }
@@ -88,7 +101,7 @@ function problem(q) {
 }
 const countAnswers = () => state.answers.filter(x=>x!==null).length;
 function statusBar() {
-  return '<div class="exam-meta"><strong>End-of-term practice paper</strong><span>Time left <span role="timer" class="exam-clock" id="examTime"></span></span></div>';
+  return '<div class="exam-meta"><strong>End-of-term practice paper</strong><span>Time left <span role="timer" class="exam-clock" id="examTime"></span></span><button type="button" class="secondary" data-act="pause">Pause test</button></div>';
 }
 function navButton(i) {
   const answered=state.answers[i]!==null, flagged=state.flags[i];
@@ -138,7 +151,9 @@ function results() {
 }
 function render(focus=false) {
   expiry();
-  view.innerHTML=configuring?intro():state.phase==='active'?active():results();
+  if(configuring)view.innerHTML=intro();
+  else if(state.phase==='paused')view.innerHTML=paused();
+  else view.innerHTML=state.phase==='active'?active():results();
   clock();if(focus)focusTitle();
 }
 function sync() {
@@ -153,15 +168,14 @@ function sync() {
 }
 view.addEventListener('submit',event=>{
   if(event.target.id!=='startExam')return;
-  event.preventDefault();if(!sync()||state?.phase==='active')return;
+  event.preventDefault();if(!sync()||!configuring)return;
   const form=new FormData(event.target);
-  const format=form.get('format')==='single'?'single':'multi';
   const minutes=Number(form.get('minutes'));
   if(!Number.isInteger(minutes)||minutes<1||minutes>240)return;
   let seed=crypto.getRandomValues(new Uint32Array(1))[0];
   if(seed===state?.seed)seed=(seed+1)>>>0;
-  paper=paperFor(seed,format);
-  state={format,seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
+  paper=paperFor(seed,'multi');
+  state={format:'multi',seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
   confirming=false;configuring=false;save();render(true);
 });
 view.addEventListener('change',event=>{
@@ -185,11 +199,23 @@ view.addEventListener('click',event=>{
   const button=event.target.closest('[data-act],[data-jump]');
   if(!button||!state||!sync())return;
   const act=button.dataset.act;
+  if(state.phase==='paused'){
+    if(act!=='resume')return;
+    state.deadline=Date.now()+state.remainingMs;
+    delete state.remainingMs;
+    state.phase='active';save();render(true);return;
+  }
   if(state.phase!=='active'){
     if(act==='new'||act==='results'){configuring=act==='new';render(true);}
     return;
   }
-  if(act==='finish')confirming=true;
+  if(act==='pause'){
+    const remaining=state.deadline-Date.now();
+    if(remaining<=0){render(true);return;}
+    state.remainingMs=Math.min(remaining,state.minutes*60000);
+    state.deadline=null;state.phase='paused';confirming=false;
+  }
+  else if(act==='finish')confirming=true;
   else if(act==='back')confirming=false;
   else if(act==='submit'&&confirming){state.phase='submitted';confirming=false;}
   else if(act==='next')state.at=Math.min(size-1,state.at+1);
