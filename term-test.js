@@ -26,7 +26,7 @@ function read() {
   if (!storageAvailable) return null;
   try {
     const raw=localStorage.getItem(key);
-    if(!raw)return null;
+    if(!raw || raw.length>65536)return null;
     const s=safeParse(raw);
     const format=s?.format??'single';
     if (s && ['single','multi'].includes(format) && Number.isSafeInteger(s.seed) && s.seed>=0 && s.seed<=0xffffffff &&
@@ -38,7 +38,8 @@ function read() {
       Array.isArray(s.answers) && s.answers.length===size && s.answers.every((x,i)=>validAnswer(x,paperFor(s.seed,format)[i])) &&
       Array.isArray(s.flags) && s.flags.length===size && s.flags.every(x=>typeof x==='boolean') &&
       ['active','paused','submitted','expired'].includes(s.phase)) {
-      return {startedAt:Number.isSafeInteger(s.startedAt)?s.startedAt:null,format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:[...s.answers],flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
+      const startedAt=Number.isSafeInteger(s.startedAt)&&s.startedAt>=0&&s.startedAt<=8640000000000000?s.startedAt:null;
+      return {startedAt,format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:s.answers.map(x=>Array.isArray(x)?[...x]:x),flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;

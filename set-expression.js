@@ -34,7 +34,7 @@ const operations = {
 const aliases = new Map(Object.entries({'n':'∩','&':'∩','u':'∪','|':'∪','-':'∖','\\':'∖','^':'△','∆':'△','Δ':'△',"'":'ᶜ','′':'ᶜ'}));
 
 export function workExpression(source, sets) {
-  if (!source.trim() || source.length > 200) throw Error('Enter an expression of 1 to 200 characters, for example A n B.');
+  if (typeof source !== 'string' || !source.trim() || source.length > 200) throw Error('Enter an expression of 1 to 200 characters, for example A n B.');
   const pattern = /\s+|\{[^{}]*\}|[ABCUnu∅∩∖∪△∆Δ&|\\^'′ᶜ()\-]/gy;
   const tokens = [];
   let position = 0;

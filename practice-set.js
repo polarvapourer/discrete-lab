@@ -5,13 +5,15 @@ import {figure,esc,icon} from './diagrams.js';
 import {guidanceCheckbox, guidanceEnabled} from './guided.js';
 const prefix='discrete-generated-v'+VERSION;
 const safeParse=raw=>JSON.parse(raw,(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
-const saved=(k)=>{try{const raw=localStorage.getItem(k);return raw?safeParse(raw):null;}catch{return null;}};
+const cssEscape=s=>typeof CSS!=='undefined'&&CSS.escape?CSS.escape(s):String(s).replace(/["\\]/g,'\\$&');
+const saved=(k)=>{try{const raw=localStorage.getItem(k);return raw&&raw.length<=131072?safeParse(raw):null;}catch{return null;}};
 const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const configKey=c=>JSON.stringify([c.subject,c.level,c.count,c.seed]);
 function restoreAttempt(question, saved){
  const choices=question.choices??[];
+ const picked=Array.isArray(saved?.picks)?new Set(saved.picks.slice(0,64)):null;
  return {
-  picks:Array.isArray(saved?.picks)?choices.filter(choice=>saved.picks.includes(choice)):[],
+  picks:picked?choices.filter(choice=>picked.has(choice)):[],
   input:typeof saved?.input==='string'?saved.input.slice(0,64):'',
   solved:saved?.solved===true,
   feedback:typeof saved?.feedback==='string'?saved.feedback.slice(0,512):'',
@@ -26,7 +28,8 @@ export const stopPlayback=()=>{if(playing)clearInterval(playing);playing=null;};
 function save(){if(cfg)persist(prefix+configKey(cfg),{index,attempts});}
 function load(c,position){
  const generated=generate(c),old=saved(prefix+configKey(c));
- stopPlayback();cfg=c;deck=generated;attempts=deck.map((question,i)=>restoreAttempt(question,old?.attempts?.[i]));index=Math.max(0,Math.min(deck.length-1,Number.isInteger(position)?position:Number.isInteger(old?.index)?old.index:0));setup=false;pending=null;notice='';formDraft=null;persist(prefix+'-last',c);save();
+ const oldAttempts=Array.isArray(old?.attempts)?old.attempts:[];
+ stopPlayback();cfg=c;deck=generated;attempts=deck.map((question,i)=>restoreAttempt(question,oldAttempts[i]));index=Math.max(0,Math.min(deck.length-1,Number.isInteger(position)?position:Number.isInteger(old?.index)?old.index:0));setup=false;pending=null;notice='';formDraft=null;persist(prefix+'-last',c);save();
 }
 const params=new URLSearchParams(location.search);
 let linked=false;
@@ -64,7 +67,7 @@ function form(){const d=formDraft??(cfg?{...cfg,seed:''}:defaultConfig);
 function navigation(){return `<div class="library genlist"><div class="libhead"><h3>Your questions</h3><small>${attempts.filter(a=>a.solved).length} / ${deck.length} solved</small></div><div class="listbody">${deck.map((q,i)=>`<button class="qrow ${i===index?'active':''}" data-jump="${i}"><span class="qnum">${i+1}</span>${esc(q.title)}<span class="qstate" aria-label="${attempts[i].solved?'solved':'unsolved'}">${attempts[i].solved?'✓':'○'}</span></button>`).join('')}</div></div>`;}
 function model(q,a){if(!a.open)return '';return `<section class="model"><span class="smallcap">Model solution · ${a.steps} / ${q.steps.length}</span><ol>${q.steps.slice(0,a.steps).map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><div class="actions"><button class="secondary" data-gen="backstep" ${a.steps<=1?'disabled':''}>Previous step</button><button class="secondary" data-gen="step" ${a.steps>=q.steps.length?'disabled':''}>Next step</button><button class="ghost" data-gen="play" ${!playing&&a.steps>=q.steps.length?'disabled':''}>${playing?'Pause':'Play'}</button><button class="ghost" data-gen="restart">Restart</button><button class="ghost" data-gen="full">Show all steps</button></div></section>`;}
 function question(guided){const q=deck[index],a=attempts[index],picked=a.picks.map(Number).filter(Number.isFinite);
- const controls=q.type==='number'?`<label class="answerlabel" for="generatedAnswer">Your answer (whole number)</label><input id="generatedAnswer" class="numanswer" type="text" inputmode="text" autocomplete="off" placeholder="Enter a whole number" value="${esc(a.input)}">`:`<div class="answerlabel">Select all that apply (A–${String.fromCharCode(64+q.choices.length)})</div><div class="choices">${q.choices.map((v,i)=>`<button class="choice" data-gpick="${esc(v)}" aria-pressed="${a.picks.includes(v)}"><strong>${String.fromCharCode(65+i)}.</strong> ${esc(v)}</button>`).join('')}</div>`;
+ const controls=q.type==='number'?`<label class="answerlabel" for="generatedAnswer">Your answer (whole number)</label><input id="generatedAnswer" class="numanswer" type="text" inputmode="text" autocomplete="off" maxlength="64" placeholder="Enter a whole number" value="${esc(a.input)}">`:`<div class="answerlabel">Select all that apply (A–${String.fromCharCode(64+q.choices.length)})</div><div class="choices">${q.choices.map((v,i)=>`<button class="choice" data-gpick="${esc(v)}" aria-pressed="${a.picks.includes(v)}"><strong>${String.fromCharCode(65+i)}.</strong> ${esc(v)}</button>`).join('')}</div>`;
  return `<section class="panel"><div class="panelhead"><span class="kicker">${icon('pencil')} ${esc(q.subject)} · ${esc(q.level)}</span><div class="practice-controls">${guidanceCheckbox(guided)}<span class="counter">${index+1} / ${deck.length}</span></div></div><div class="panelbody"><h2 tabindex="-1" id="genQuestion">${esc(q.title)}</h2><p class="prompt">${esc(q.prompt)}</p>${figure(q.figure,picked)}
  ${guided ? '<p class="message"><b>Where to start.</b> '+esc(q.steps[0])+'</p>' : ''}
  ${controls}<div class="actions"><button class="primary" data-gen="check">Check answer</button><button class="secondary" data-gen="hint" aria-expanded="${a.hint}">${guided?'Next hint':'Hint'}</button><button class="ghost" data-gen="model" aria-expanded="${a.open}">${a.open?'Hide model solution':'Show model solution'}</button></div><div aria-live="polite">${a.feedback?'<p class="message '+(a.feedback.startsWith('Correct.')?'good':'')+'">'+esc(a.feedback)+'</p>':''}</div>${a.hint?'<p class="message"><b>Hint.</b> '+esc(q.steps[guided?1:0])+'</p>':''}${model(q,a)}${pythonPanel(q.python)}${q.setLink?'<p><a href="'+esc(q.setLink)+'">Open these sets in the calculator</a></p>':''}<div class="genpaging"><button class="secondary" data-gen="prev" ${index===0?'disabled':''}>Previous question</button><button class="secondary" data-gen="next" ${index+1===deck.length?'disabled':''}>Next question</button></div></div></section>`;}
@@ -111,12 +114,12 @@ function printSet(solutions){const el=document.createElement('section');el.id='p
 export function wireGenerator(root){
  root.addEventListener('submit',e=>{if(e.target.id!=='generatorForm')return;e.preventDefault();const fd=new FormData(e.target),c={subject:fd.get('subject'),level:fd.get('level'),count:Number(fd.get('count')),seed:String(fd.get('seed')??'').trim()||nativeSeed()};if(!configOK(c))return;
  if(cfg&&configKey(cfg)!==configKey(c)){pending=c;formDraft=c;refresh();}else accept(c);});
- root.addEventListener('input',e=>{if(e.target.id==='generatedAnswer'){attempts[index].input=e.target.value;attempts[index].feedback='';root.querySelector('[aria-live="polite"] .message')?.remove();save();}});
- root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='generatedAnswer'){e.preventDefault();root.querySelector('[data-gen="check"]').click();}});
+ root.addEventListener('input',e=>{if(e.target.id==='generatedAnswer'){attempts[index].input=e.target.value.slice(0,64);attempts[index].feedback='';root.querySelector('[aria-live="polite"] .message')?.remove();save();}});
+ root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='generatedAnswer'){e.preventDefault();root.querySelector('[data-gen="check"]')?.click();}});
  root.addEventListener('click',async e=>{const b=e.target.closest('button,[data-venn]');if(!b)return;
- if(b.hasAttribute('data-venn')&&document.getElementById('genQuestion')){root.querySelector('[data-gpick="'+b.dataset.venn+'"]')?.click();return;}
+ if(b.hasAttribute('data-venn')&&document.getElementById('genQuestion')){root.querySelector('[data-gpick="'+cssEscape(b.dataset.venn)+'"]')?.click();return;}
  if(b.hasAttribute('data-jump')){jump(Number(b.dataset.jump));return;}
- if(b.hasAttribute('data-gpick')){togglePick(b.dataset.gpick);save();refresh();root.querySelector('[data-gpick="'+b.dataset.gpick+'"]').focus({preventScroll:true});return;}
+ if(b.hasAttribute('data-gpick')){togglePick(b.dataset.gpick);save();refresh();root.querySelector('[data-gpick="'+cssEscape(b.dataset.gpick)+'"]')?.focus({preventScroll:true});return;}
  const k=b.dataset.gen;if(!k)return;const a=attempts[index],q=deck[index];if(k!=='play')stopPlayback();
  if(k==='setup'){setup=true;formDraft=null;pending=null;}
  else if(k==='keep'||k==='cancelsetup'){setup=false;pending=null;notice='';syncUrl();}
@@ -133,5 +136,5 @@ export function wireGenerator(root){
  else if(k==='share'||k==='shareset'){const url=shareURL(k==='share'?index:0);try{await navigator.clipboard.writeText(url);notice='Link copied.';}catch{notice=url;}}
  else if(k==='print'||k==='answers'){printSet(k==='answers');return;}
  else return;
- save();refresh();root.querySelector('[data-gen="'+k+'"]')?.focus({preventScroll:true});});
+ save();refresh();root.querySelector('[data-gen="'+cssEscape(k)+'"]')?.focus({preventScroll:true});});
 }
