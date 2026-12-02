@@ -11,8 +11,9 @@ const app=$('app'), modal=$('modal'), key='discrete-lab-progress-v1';
 let topic=0, position=topics.map(()=>0),mode='practice',page=hasSharedSet?'generator':'workspace';
 let guided = guidanceEnabled();
 const attempts=new Map(),allIds=topics.flatMap((t,i)=>t.questions.map((_,j)=>i+'-'+j));
+const safeParse=raw=>JSON.parse(raw,(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
 let solved=new Set();
-try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))solved=new Set(saved.filter(id=>typeof id==='string'&&allIds.includes(id)));}catch{}
+try{const raw=localStorage.getItem(key);if(raw&&raw.length<=32768){const saved=safeParse(raw);if(Array.isArray(saved))solved=new Set(saved.filter(id=>typeof id==='string'&&allIds.includes(id)));}}catch{}
 const id=()=>topic+'-'+position[topic];
 const t=()=>topics[topic];
 const q=()=>t().questions[position[topic]];

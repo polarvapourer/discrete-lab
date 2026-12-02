@@ -9,7 +9,7 @@ const status = document.getElementById('status');
 const working = document.getElementById('working');
 const params = new URLSearchParams(location.search);
 for (const name of ['A','B','C','U','expression']) {
-  if (params.has(name)) form.elements[name].value = params.get(name);
+  if (params.has(name)) form.elements[name].value = params.get(name).slice(0, name === 'expression' ? 201 : 2001);
 }
 const names = {'∩':'intersection','∪':'union','∖':'difference','ᶜ':'complement','△':'symmetric difference','(':'opening parenthesis',')':'closing parenthesis'};
 for (const [symbol,name] of Object.entries(names)) {

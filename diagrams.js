@@ -7,10 +7,10 @@ const icons = {
  pencil:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13.5 6.5l4 4"/>',
  hint:'<path d="M8 16c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7zM9 19h6m-5 3h4"/>',
  guide:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8m-8 4h8m-8 4h5"/>'};
-export function icon(name){return '<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+icons[name]+'</svg>'}
+export function icon(name){const body=Object.hasOwn(icons,name)?icons[name]:'';return '<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+body+'</svg>'}
 export const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textAt=(x,y,value,attr='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${attr}>${esc(value)}</text>`;
-function board(name,content,caption){return `<div class="board"><div class="boardtop"><span>${name}</span><span aria-hidden="true">＋</span></div>${content}<div class="legend">${esc(caption)}</div></div>`;}
+function board(name,content,caption){return `<div class="board"><div class="boardtop"><span>${esc(name)}</span><span aria-hidden="true">＋</span></div>${content}<div class="legend">${esc(caption)}</div></div>`;}
 function svg(view,body,description){return `<svg class="fig" viewBox="${view}" role="img" aria-label="${esc(description)}" fill="#263f30">${body}</svg>`;}
 export const baseSets = {A:[1,2,3,4], B:[3,4,5,6]};
 export const universe=[1,2,3,4,5,6,7,8];

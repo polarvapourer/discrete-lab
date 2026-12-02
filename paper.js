@@ -32,13 +32,15 @@ function newSession(ids, style='study', guided=false, minutes=null) {
 }
 
 const safeParse = raw => JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+const cssEscape = s => typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&');
 
 function readState() {
-  const linked = params.get('set')?.split(',');
+  const rawSet = params.get('set');
+  const linked = rawSet && rawSet.length <= 1024 ? rawSet.split(',') : null;
   const ids = validIds(linked) ? linked : null;
   try {
     const raw = localStorage.getItem(storageKey);
-    if (!raw) return ids ? newSession(ids) : null;
+    if (!raw || raw.length > 65536) return ids ? newSession(ids) : null;
     const saved = safeParse(raw);
     if (validIds(saved?.ids) && Number.isInteger(saved.index) && saved.index >= 0 &&
         saved.index < saved.ids.length && (!ids || saved.ids.join(',') === ids.join(','))) {
@@ -60,7 +62,7 @@ function readState() {
         }
         return {
           attemptId:typeof saved.attemptId==='string' && /^[a-f0-9]{32}$/.test(saved.attemptId)?saved.attemptId:newAttemptId(),
-          startedAt:Number.isSafeInteger(saved.startedAt)?saved.startedAt:null,
+          startedAt:Number.isSafeInteger(saved.startedAt) && saved.startedAt >= 0 && saved.startedAt <= 8640000000000000 ? saved.startedAt : null,
           ids:saved.ids.map(id => bank.get(id).id), index:Number(saved.index), style:timed ? 'timed' : 'study',
           guided:saved.guided === true, reviewing:saved.reviewing === true,
           minutes:timed ? Number(saved.minutes) : null, deadline:timed ? saved.deadline : null, attempts,
@@ -483,7 +485,7 @@ view.addEventListener('click', async event => {
   if (action === 'print' || action === 'printscheme') {
     stopPlayback();
     render();
-    view.querySelector('[data-action="'+action+'"]')?.focus();
+    view.querySelector('[data-action="'+cssEscape(action)+'"]')?.focus();
     return printSheet(action === 'printscheme');
   }
   if (action === 'prev' || action === 'next') return jump(state.index + (action === 'next' ? 1 : -1));
@@ -504,7 +506,7 @@ view.addEventListener('click', async event => {
   save();
   if(action==='done'||action==='finish')recordPaper();
   render();
-  const replacement = view.querySelector('[data-action="'+action+'"]:not(:disabled)');
+  const replacement = view.querySelector('[data-action="'+cssEscape(action)+'"]:not(:disabled)');
   (replacement ?? document.getElementById('schemeTitle') ?? document.getElementById('currentQuestion')).focus();
 });
 

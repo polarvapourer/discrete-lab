@@ -3,7 +3,7 @@ import {setLink, relationCode, graphCode} from './python-maths.js';
 import {mappingCode} from './workspace-python.js';
 import {relationProperties} from './paper-python.js';
 import {pythonPanel} from './python-panel.js';
-import {universe,baseSets,vennFigure,relationFigure,mappingFigure,graphFigure,fmt} from './diagrams.js';
+import {universe,baseSets,vennFigure,relationFigure,mappingFigure,graphFigure,fmt,esc} from './diagrams.js';
 const ops=['A ∩ B','A ∪ B','A ∖ B','B ∖ A','Aᶜ'];
 const state={A:[...baseSets.A],B:[...baseSets.B],op:0,pairs:['11','22','33','12','23'],values:[1,1,2],targets:3,edges:['AB','BC','CA','CD','DE'],directed:false};
 const graphOptions=['AB','BC','CA','CD','DE','EA','BD'];
@@ -37,7 +37,7 @@ export function explore(topic){
  const xs=universe.filter(n=>tests[state.op](state.A.includes(n),state.B.includes(n)));
  const sets={A:state.A.join(','),B:state.B.join(','),U:universe.join(',')};
  python=setProblem(sets,ops[state.op]).code;
- calculator='<p><a href="'+setLink(sets,ops[state.op])+'">Enter your own expression with these sets</a></p>';
+ calculator='<p><a href="'+esc(setLink(sets,ops[state.op]))+'">Enter your own expression with these sets</a></p>';
  body=vennFigure(state,xs);controls=['A','B'].map(k=>fields('Members of '+k,universe.map(n=>check(k,n,state[k].includes(n))).join(''))).join('')+'<label>Operation '+pick('op',ops,state.op)+'</label>';result=ops[state.op]+' = '+fmt(xs);
  }else if(topic===1){
  title='Build a relation';prompt='Toggle ordered pairs in the matrix. Watch which properties change and find the pair responsible.';body=relationFigure(state.pairs,true);
