@@ -38,7 +38,7 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
   let time=fakeDate(),tick;
   const globals={document:{getElementById:id=>elements[id],addEventListener(){}},window:{addEventListener(){}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
-    FormData:class { get(name){return name==='format'?'multi':'50';} },setInterval:fn=>{tick=fn;}};
+    FormData:class { get(name){assert.equal(name,'minutes');return '50';} },setInterval:fn=>{tick=fn;}};
   const originals=new Map(Object.keys(globals).map(k=>[k,globalThis[k]]));
   const current=()=>JSON.parse([...storage.values()][0]);
   function start(){handlers.submit({target:{id:'startExam'},preventDefault(){}});}
@@ -50,6 +50,7 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     Date.now=()=>time;
     await import('../term-test.js?session=1');
     assert.match(view.innerHTML,/Generate practice paper/);
+    assert.doesNotMatch(view.innerHTML,/examFormat|Practice B|<select/);
     start();
     const seed=current().seed;
     assert.equal(current().deadline,time+50*60000);
@@ -62,6 +63,26 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     click('finish');hidden();assert.match(view.innerHTML,/18 unanswered/);click('back');
     handlers.change({target:{id:'flagQuestion',checked:true}});
     assert.equal(current().flags[1],true);
+    time+=7123;
+    click('pause');
+    const paused=current();
+    assert.equal(paused.remainingMs,50*60000-7123);
+    assert.equal(paused.deadline,null);
+    assert.match(view.innerHTML,/Resume test/);
+    assert.doesNotMatch(view.innerHTML,/name="answer"|Reasoning/);
+    time+=48*3600000;
+    tick();start();answer(3);
+    await import('../term-test.js?session=paused');
+    assert.deepEqual(current(),paused);
+    assert.match(view.innerHTML,/Test paused/);
+    click('resume');
+    assert.equal(current().deadline,time+paused.remainingMs);
+    assert.equal(current().phase,'active');
+    assert.equal(current().at,1);
+    assert.deepEqual(current().answers,paused.answers);
+    assert.deepEqual(current().flags,paused.flags);
+    assert.equal(elements.examTime.textContent,'49:53');
+    hidden();
     click('finish');click('submit');
     assert.match(view.innerHTML,/Review your paper/);assert.equal(current().phase,'submitted');
     assert.equal((view.innerHTML.match(/<strong>Reasoning/g)||[]).length,20);
