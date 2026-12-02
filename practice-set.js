@@ -1,3 +1,4 @@
+import {recordCheck,figureText} from './attempt-store.js';
 import {pythonPanel} from './python-panel.js';
 import {defaultConfig,subjects,levels,generate,VERSION,configOK} from './generator.js?v=sets-2';
 import {figure,esc,icon} from './diagrams.js';
@@ -101,6 +102,10 @@ function check(){const q=deck[index],a=attempts[index];let correct=false;
   if(!correct)a.feedback=extra?'Recheck '+extra+'. '+q.steps[0]:'Your selections are correct so far. At least one more belongs in the answer.';
  }
  if(correct){a.solved=true;a.feedback='Correct. '+q.steps.at(-1);}
+ recordCheck('Generator · '+q.subject,q.title,correct?'Correct':'Incorrect',[
+  q.prompt,figureText(q.figure),q.choices?'Options: '+q.choices.join(' / '):'','Your answer: '+(q.type==='number'?a.input:a.picks.join(', ')),a.feedback,
+  'Question '+(index+1)+' of '+deck.length+' · '+q.level+' · Seed '+cfg.seed
+ ]);
 }
 function printSet(solutions){const el=document.createElement('section');el.id='printset';el.innerHTML='<h1>Discrete Lab · '+(solutions?'Worked solutions':'Practice questions')+'</h1><p>'+esc(cfg.subject)+' · '+esc(cfg.level)+' · Seed '+esc(cfg.seed)+'</p>'+deck.map((q,i)=>'<article><h2>'+(i+1)+'. '+esc(q.title)+'</h2><p>'+esc(q.prompt)+'</p>'+figure(q.figure)+(q.type==='selection'?'<p>Options: '+q.choices.map((choice,j)=>String.fromCharCode(65+j)+'. '+esc(choice)).join(' &nbsp; ')+'</p>':'')+(solutions?'<ol>'+q.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':'<p>Answer: _____________________________________</p>')+'</article>').join('');document.body.append(el);window.addEventListener('afterprint',()=>el.remove(),{once:true});window.print();}
 export function wireGenerator(root){

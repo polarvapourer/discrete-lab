@@ -1,3 +1,4 @@
+import {recordCheck,figureText} from './attempt-store.js';
 import {pythonPanel} from './python-panel.js';
 import {workspacePython} from './workspace-python.js';
 import {guidanceCheckbox, guidanceEnabled, saveGuidance} from './guided.js';
@@ -40,7 +41,7 @@ function render(focus){
  header();if(page==='generator'){app.innerHTML=generatorView(render,guided);if(focus)app.querySelector(focus)?.focus({preventScroll:true});return;}stopPlayback();app.innerHTML=tabs()+(page==='guide'?guide():`<div class="sectionhead"><h2>${t().heading}</h2><div class="minitabs" role="group" aria-label="Workspace mode">${['practice','explore'].map(k=>`<button class="${k===mode?'selected':''}" data-mode="${k}" aria-pressed="${k===mode}">${k==='practice'?'Practice':'Explore'}</button>`).join('')}</div></div><div class="workspace">${mode==='practice'?exercise():explore(topic)}<aside>${notes()}${library()}</aside></div>`);
  if(focus)app.querySelector(focus)?.focus({preventScroll:true});
 }
-function progress(){ $('modalTitle').textContent='Your progress';$('modalBody').innerHTML='<p class="modalcopy">Exercises you have answered correctly on this browser.</p>'+topics.map((t,i)=>{const n=t.questions.filter((_,j)=>solved.has(i+'-'+j)).length;return `<div class="prow"><strong>${t.name}</strong><span>${n} of ${t.questions.length}</span></div><progress class="progressfill" max="${t.questions.length}" value="${n}" aria-label="${esc(t.name)} progress"></progress>`;}).join('');modal.showModal();}
+function progress(){ $('modalTitle').textContent='Your progress';$('modalBody').innerHTML='<p class="modalcopy">Exercises you have answered correctly on this browser. <a href="./history.html">View attempt history</a></p>'+topics.map((t,i)=>{const n=t.questions.filter((_,j)=>solved.has(i+'-'+j)).length;return `<div class="prow"><strong>${t.name}</strong><span>${n} of ${t.questions.length}</span></div><progress class="progressfill" max="${t.questions.length}" value="${n}" aria-label="${esc(t.name)} progress"></progress>`;}).join('');modal.showModal();}
 function clearSharedURL(){if(location.search)history.replaceState(null,'',location.pathname);}
 function openWorkspace(){clearSharedURL();page='workspace';mode='practice';render();}
 function goQuestion(i){position[topic]=i;page='workspace';mode='practice';render('#questionTitle');$('questionTitle')?.scrollIntoView({block:'nearest'});}
@@ -52,6 +53,9 @@ function check(){const a=attempt(),x=q(),extra=a.picks.find(i=>!x.correct.includ
   else a.feedback='Recheck “'+x.choices[extra]+'”. '+x.hint;
  }else if(a.picks.length<x.correct.length)a.feedback='Every selection so far is correct. There is at least one more to include.';
  else {a.good=true;a.feedback='Correct. '+x.solution;solved.add(id());save();}
+ if(a.picks.length)recordCheck('Workspace · '+t().name,x.title,a.good?'Correct':'Incorrect',[
+   x.prompt,figureText(x.figure),'Options: '+x.choices.join(' / '),'Your answer: '+a.picks.map(i=>x.choices[i]).join(', '),a.feedback
+ ]);
  render('[data-check]');
 }
 app.addEventListener('click',e=>{

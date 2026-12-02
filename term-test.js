@@ -1,3 +1,4 @@
+import {saveRecord,figureText} from './attempt-store.js';
 import {esc,figure} from './diagrams.js';
 import {makePaper,paperVersion} from './term-questions.js';
 
@@ -37,7 +38,7 @@ function read() {
       Array.isArray(s.answers) && s.answers.length===size && s.answers.every((x,i)=>validAnswer(x,paperFor(s.seed,format)[i])) &&
       Array.isArray(s.flags) && s.flags.length===size && s.flags.every(x=>typeof x==='boolean') &&
       ['active','paused','submitted','expired'].includes(s.phase)) {
-      return {format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:[...s.answers],flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
+      return {startedAt:Number.isSafeInteger(s.startedAt)?s.startedAt:null,format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:[...s.answers],flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;
@@ -46,6 +47,15 @@ let state=read(), paper=state?paperFor(state.seed,state.format):[], confirming=f
 function save() {
   try {localStorage.setItem(key, JSON.stringify(state));}
   catch {storageAvailable=false;}
+  if(state.phase==='active'||state.phase==='paused')recordOpenPaper();
+}
+function recordTerm(result,rows) {
+  saveRecord('term-'+state.seed+'-'+(state.startedAt??'earlier'),{kind:'paper',source:'Term test',
+    date:state.startedAt,title:'End-of-term practice paper',result,rows});
+}
+function recordOpenPaper() {
+  recordTerm((state.phase==='paused'?'Paused':'Last saved in progress')+' · '+countAnswers()+'/'+size+' answered',
+    [{label:'Current attempt',details:['Open the Term test tab to continue this paper or see its final result.']}]);
 }
 function focusTitle() {view.querySelector('[data-title]')?.focus();}
 function expiry() {
@@ -80,7 +90,7 @@ function intro() {
     <p id="extraTime">The standard test is 50 minutes. If you have approved extra time, enter your total allowance here.</p>
     <button class="primary" type="submit">Generate practice paper</button>
     ${state?'<button class="secondary" type="button" data-act="results">Back to my results</button>':''}</form>
-    <p>The timer starts when you generate the paper. Select Pause test before you leave to save your remaining time. Otherwise the timer keeps running while the tab is closed. Generating another paper replaces your previous results on this browser.</p></section>
+    <p>The timer starts when you generate the paper. Select Pause test before you leave to save your remaining time. Otherwise the timer keeps running while the tab is closed. You can revisit past results in <a href="./history.html">Attempt history</a>.</p></section>
     <aside class="notes"><div class="notetitle">Test conditions</div><p>The rescheduled term test is Thursday 3 December 2026, in your allocated lab slot.</p><p>Closed book except for one A4 notes/formula sheet. Use pen and paper for working. Jape, truth-table software and AI tools are prohibited. Select answers online. Handwritten proofs are not submitted for marking.</p>
     <p>These are original practice questions covering teaching through Week 9 (19 November). Week 10 is for consolidation.</p></aside></div>`;
 }
@@ -128,6 +138,18 @@ function results() {
   const sum=xs=>xs.reduce((a,b)=>a+b,0);
   const display=x=>Number(x.toFixed(2));
   const score=sum(marks),logic=sum(marks.slice(0,logicCount));
+  recordTerm((state.phase==='expired'?'Time expired':'Submitted')+' · '+display(score)+'/'+(size*max)+' marks',
+    paper.map((q,i)=>{
+      const answer=state.answers[i];
+      const picks=answer===null?[]:multi?answer:[answer];
+      const solution=multi?q.choices.filter((_,j)=>q.options[j].correct):[q.choices[q.answer]];
+      const details=[q.data,figureText(q.figure),
+        ...q.proof.map((l,j)=>'  '.repeat(l.depth)+(j+1)+'. '+l.formula+' · '+l.reason),
+        'Your answer: '+(picks.length?picks.map(j=>q.choices[j]).join(' / '):'Unanswered'),
+        'Correct answer: '+solution.join(' / '),q.explanation,
+        ...(multi?q.options.map((o,j)=>choiceLetter(j)+'. '+o.text+' — '+(o.correct?'True. ':'False. ')+o.why):[])];
+      return {label:'Q'+(i+1)+' · '+display(marks[i])+'/'+max+' · '+q.prompt,details:details.filter(Boolean)};
+    }));
   const missed=paper.map((_,i)=>i).filter(i=>!correct[i]);
   function review(q,i) {
     const answer=state.answers[i];const result=correct[i]?'Correct':answer===null?'Unanswered':marks[i]>0?'Partially correct':'Incorrect';
@@ -175,7 +197,7 @@ view.addEventListener('submit',event=>{
   let seed=crypto.getRandomValues(new Uint32Array(1))[0];
   if(seed===state?.seed)seed=(seed+1)>>>0;
   paper=paperFor(seed,'multi');
-  state={format:'multi',seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
+  state={startedAt:Date.now(),format:'multi',seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
   confirming=false;configuring=false;save();render(true);
 });
 view.addEventListener('change',event=>{
@@ -231,4 +253,5 @@ view.addEventListener('click',event=>{
 window.addEventListener('storage',event=>{if(event.key===key)sync();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();clock();}});
 render();
+if(state?.phase==='active'||state?.phase==='paused')recordOpenPaper();
 setInterval(clock,500);
