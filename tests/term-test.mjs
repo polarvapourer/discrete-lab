@@ -1,6 +1,7 @@
 // Run with node --test tests/term-test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {makeMultiPaper,multiMarks} from '../term-multi.js';
 import {makePaper} from '../term-questions.js';
 
 test('every seed produces a repeatable 14 + 6 paper with one keyed option per item',()=>{
@@ -37,12 +38,12 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
   let time=fakeDate(),tick;
   const globals={document:{getElementById:id=>elements[id],addEventListener(){}},window:{addEventListener(){}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
-    FormData:class { get(){return '50';} },setInterval:fn=>{tick=fn;}};
+    FormData:class { get(name){return name==='format'?'multi':'50';} },setInterval:fn=>{tick=fn;}};
   const originals=new Map(Object.keys(globals).map(k=>[k,globalThis[k]]));
   const current=()=>JSON.parse([...storage.values()][0]);
   function start(){handlers.submit({target:{id:'startExam'},preventDefault(){}});}
   function click(act){handlers.click({target:{closest:()=>({dataset:{act}})}});}
-  function answer(n){handlers.change({target:{name:'answer',value:String(n)}});}
+  function answer(n,checked=true){handlers.change({target:{name:'answer',value:String(n),checked}});}
   function hidden(){assert.doesNotMatch(view.innerHTML,/Correct answer|Reasoning<|exam-review|\/20 answered correctly/);}
   try{
     Object.assign(globalThis,globals);
@@ -52,17 +53,20 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     start();
     const seed=current().seed;
     assert.equal(current().deadline,time+50*60000);
-    assert.match(view.innerHTML,/Select one answer \(A-D\)/);
+    assert.match(view.innerHTML,/Tick all true options/);
     assert.match(view.innerHTML,/exam-option-letter">A<\/span>/);
+    answer(0);answer(0,false);assert.equal(current().answers[0],null);
     answer(0);answer(2);click('next');answer(1);
     await import('../term-test.js?session=2');
-    assert.equal(current().at,1);assert.deepEqual(current().answers.slice(0,2),[2,1]);hidden();
+    assert.equal(current().at,1);assert.deepEqual(current().answers.slice(0,2),[[0,2],[1]]);hidden();
     click('finish');hidden();assert.match(view.innerHTML,/18 unanswered/);click('back');
     handlers.change({target:{id:'flagQuestion',checked:true}});
     assert.equal(current().flags[1],true);
     click('finish');click('submit');
     assert.match(view.innerHTML,/Review your paper/);assert.equal(current().phase,'submitted');
     assert.equal((view.innerHTML.match(/<strong>Reasoning/g)||[]).length,20);
+    assert.match(view.innerHTML,/Missed true statement/);
+    assert.match(view.innerHTML,/\/ 100/);
     click('new');start();assert.notEqual(current().seed,seed);assert.ok(current().answers.every(x=>x===null));hidden();
     time+=50*60000+100;
     answer(3);tick();assert.equal(current().phase,'expired');assert.equal(current().answers[0],null);assert.match(view.innerHTML,/Time is up/);
@@ -70,4 +74,30 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     Date.now=fakeDate;
     for(const [k,v] of originals){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
   }
+});
+
+
+test('multi-select papers preserve the split and grade every tick combination',()=>{
+  const structures=new Set(['Relations','Functions','Sets','Graphs','Directed graphs']);
+  for(let seed=0;seed<1500;seed++){
+    const items=makeMultiPaper(seed);
+    assert.equal(items.length,20);
+    for(const [i,q] of items.entries()){
+      assert.equal(structures.has(q.topic),i>=14);
+      assert.ok([4,5].includes(q.choices.length));
+      assert.equal(new Set(q.choices).size,q.choices.length);
+      const key=q.options.flatMap((o,j)=>o.correct?[j]:[]);
+      assert.ok(key.length>=2 && key.length<q.choices.length);
+      assert.ok(q.options.every(o=>o.why));
+      assert.equal(multiMarks(q,key),5);
+      assert.equal(multiMarks(q,null),0);
+      for(let bits=0;bits<2**q.choices.length;bits++){
+        const selected=q.choices.flatMap((_,j)=>bits&(1<<j)?[j]:[]);
+        const right=selected.filter(j=>key.includes(j)).length,wrong=selected.length-right;
+        const expected=5*Math.max(0,right/key.length-wrong/(q.choices.length-key.length));
+        assert.ok(Math.abs(multiMarks(q,selected)-expected)<1e-10);
+      }
+    }
+  }
+  assert.deepEqual(makeMultiPaper(873),makeMultiPaper(873));
 });
