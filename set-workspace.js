@@ -1,3 +1,4 @@
+import {recordCheck} from './attempt-store.js';
 import {esc} from './diagrams.js';
 import {readSet, showSet, setProblem} from './set-expression.js';
 import {pythonPanel} from './python-panel.js';
@@ -60,6 +61,10 @@ form.addEventListener('submit', event => {
       if (extra !== undefined) status.textContent = 'Check '+extra+' again. It does not belong in this result.';
       else if (guess.size < problem.value.size) status.textContent = 'Your members are correct so far. At least one is missing.';
       else status.textContent = 'Correct. The result is '+showSet(problem.value)+'.';
+      recordCheck('Set calculator',problem.label,extra===undefined && guess.size===problem.value.size?'Correct':'Incorrect',[
+        ...['A','B','C','U'].filter(k=>form.elements[k].value.trim()).map(k=>k+' = '+form.elements[k].value),
+        'Your answer: '+showSet(guess),status.textContent
+      ]);
     } catch(e) {status.textContent = e.message;}
     return;
   }

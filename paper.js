@@ -1,3 +1,4 @@
+import {newAttemptId,saveRecord} from './attempt-store.js';
 import {pythonPanel} from './python-panel.js';
 import {paperPython, proofNote} from './paper-python.js';
 import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js';
@@ -24,6 +25,7 @@ function validIds(ids) {
 
 function newSession(ids, style='study', guided=false, minutes=null) {
   return {
+    attemptId:newAttemptId(),startedAt:Date.now(),
     ids:ids.map(id => bank.get(id).id), index:0, style, guided, minutes, reviewing:false, attempts:new Map(),
     deadline:style === 'timed' ? Date.now() + minutes * 60000 : null,
   };
@@ -57,6 +59,8 @@ function readState() {
           });
         }
         return {
+          attemptId:typeof saved.attemptId==='string' && /^[a-f0-9]{32}$/.test(saved.attemptId)?saved.attemptId:newAttemptId(),
+          startedAt:Number.isSafeInteger(saved.startedAt)?saved.startedAt:null,
           ids:saved.ids.map(id => bank.get(id).id), index:Number(saved.index), style:timed ? 'timed' : 'study',
           guided:saved.guided === true, reviewing:saved.reviewing === true,
           minutes:timed ? Number(saved.minutes) : null, deadline:timed ? saved.deadline : null, attempts,
@@ -75,6 +79,19 @@ function save() {
   }
 }
 
+function recordPaper() {
+  const {completed,marked}=progressLabel();
+  const review=state.style==='study'||state.reviewing;
+  const result=completed+'/'+state.ids.length+' attempted'+(review?' · '+marked+'/'+totalMarks()+' self-awarded marks':'');
+  const rows=state.ids.map((id,i)=>{
+    const q=bank.get(id),a=state.attempts.get(id);
+    const details=[...q.data,...q.tasks,a?.done?'Marked as attempted':'Unattempted'];
+    if(review && (a?.done||a?.marks.length))details.push((a?.marks.length??0)+'/'+q.marks.length+' self-awarded marks');
+    return {label:(i+1)+'. '+q.title,details};
+  });
+  saveRecord('written-'+state.attemptId,{kind:'paper',source:'Paper practice',date:state.startedAt,
+    title:state.style==='timed'?'Timed written paper':'Untimed written paper',result,rows});
+}
 function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -115,6 +132,7 @@ function openPaper(session) {
   shareMessage = '';
   if (location.search) history.replaceState(null, '', location.pathname);
   save();
+  recordPaper();
   render('currentQuestion');
 }
 
@@ -143,7 +161,7 @@ function setupPage() {
           <label id="paperMinutes" hidden>Time limit in minutes<input name="minutes" type="number" min="1" max="180" value="25" required disabled></label>
           <label id="setupGuided"><input type="checkbox" name="guided" checked> Guided mode</label>
           <p class="prompt" id="setupHelp">Guided mode gives you a starting prompt and optional hints while you work.</p>
-          ${replacing ? '<p class="message">Starting a new paper replaces your saved session. Print the paper or copy its link if you want to revisit the questions.</p>' : ''}
+          ${replacing ? '<p class="message">Starting a new paper ends this session. You can find its questions and recorded marks in Attempt history.</p>' : ''}
           <div class="actions"><button class="primary">Start paper</button>${state ? '<button type="button" class="secondary" data-action="resume">Back to my paper</button>' : ''}</div>
         </form>
         <div class="actions"><button class="secondary" data-action="openfile">Open saved paper</button>
@@ -420,6 +438,7 @@ view.addEventListener('change', event => {
     attempt.marks = attempt.marks.filter(mark => mark !== i);
     if (control.checked) attempt.marks.push(i);
     save();
+    recordPaper();
     const {completed, marked} = progressLabel();
     document.getElementById('paperScore').textContent = completed+'/'+state.ids.length+' attempted · '+marked+'/'+totalMarks()+' marks';
   }
@@ -483,6 +502,7 @@ view.addEventListener('click', async event => {
   else if (action === 'replay') attempt.steps = 1;
   else if (action === 'play' && !wasPlaying && attempt.steps < q.marks.length) play(q, attempt);
   save();
+  if(action==='done'||action==='finish')recordPaper();
   render();
   const replacement = view.querySelector('[data-action="'+action+'"]:not(:disabled)');
   (replacement ?? document.getElementById('schemeTitle') ?? document.getElementById('currentQuestion')).focus();
@@ -497,5 +517,9 @@ document.addEventListener('keydown', event => {
   }
 });
 
+if(state && !params.has('set')){
+  save();
+  recordPaper();
+}
 setInterval(updateClock, 1000);
 render();

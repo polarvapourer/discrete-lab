@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeMultiPaper,multiMarks} from '../term-multi.js';
+import {historyPrefix} from '../attempt-store.js';
 import {makePaper} from '../term-questions.js';
 
 test('every seed produces a repeatable 14 + 6 paper with one keyed option per item',()=>{
@@ -41,6 +42,7 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     FormData:class { get(name){assert.equal(name,'minutes');return '50';} },setInterval:fn=>{tick=fn;}};
   const originals=new Map(Object.keys(globals).map(k=>[k,globalThis[k]]));
   const current=()=>JSON.parse([...storage.values()][0]);
+  const archived=()=>[...storage.entries()].filter(([k])=>k.startsWith(historyPrefix)).map(([,v])=>JSON.parse(v));
   function start(){handlers.submit({target:{id:'startExam'},preventDefault(){}});}
   function click(act){handlers.click({target:{closest:()=>({dataset:{act}})}});}
   function answer(n,checked=true){handlers.change({target:{name:'answer',value:String(n),checked}});}
@@ -68,6 +70,9 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     const paused=current();
     assert.equal(paused.remainingMs,50*60000-7123);
     assert.equal(paused.deadline,null);
+    assert.equal(archived().length,1);
+    assert.match(archived()[0].result,/Paused · 2\/20 answered/);
+    assert.doesNotMatch(JSON.stringify(archived()),/Correct answer:|Your answer:|self-awarded/);
     assert.match(view.innerHTML,/Resume test/);
     assert.doesNotMatch(view.innerHTML,/name="answer"|Reasoning/);
     time+=48*3600000;
@@ -88,9 +93,18 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     assert.equal((view.innerHTML.match(/<strong>Reasoning/g)||[]).length,20);
     assert.match(view.innerHTML,/Missed true statement/);
     assert.match(view.innerHTML,/\/ 100/);
+    const [submitted]=archived();
+    assert.equal(submitted.rows.length,20);
+    assert.match(submitted.result,/Submitted/);
+    assert.ok(submitted.rows.every(r=>r.details.some(s=>s.startsWith('Correct answer: '))));
+    await import('../term-test.js?session=review');
+    assert.deepEqual(archived(),[submitted]);
     click('new');start();assert.notEqual(current().seed,seed);assert.ok(current().answers.every(x=>x===null));hidden();
     time+=50*60000+100;
     answer(3);tick();assert.equal(current().phase,'expired');assert.equal(current().answers[0],null);assert.match(view.innerHTML,/Time is up/);
+    assert.deepEqual(archived()[0],submitted);
+    assert.equal(archived().length,2);
+    assert.match(archived()[1].result,/Time expired/);
   }finally{
     Date.now=fakeDate;
     for(const [k,v] of originals){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}

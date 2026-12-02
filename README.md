@@ -12,6 +12,10 @@ Open the [question generator](https://polarvapourer.github.io/discrete-lab/?gene
 
 You can type numerical answers, select elements, check partial attempts and reveal solutions one step at a time. Moving between questions or refreshing keeps your saved answers on this browser. Use **Copy question link** or **Copy set link** to share the same questions without sharing answers or progress. Printing questions and printing worked solutions produce separate sheets.
 
+## Attempt history
+
+[Open Attempt history](https://polarvapourer.github.io/discrete-lab/history.html) to revisit earlier papers or individual answer checks in this browser. Each check in the workspace, generator and set calculator records the question, the answer you tried and the feedback you received. A term test has one entry that updates when you pause, submit or run out of time. After the test ends, expand the entry to see the marks and reasoning for each question. Written practice papers keep the questions you marked as attempted and your self-awarded marks. Starting another paper keeps the earlier entry. Clearing site data removes the history.
+
 ## End-of-term practice
 
 Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.html) and choose **Generate practice paper**. Each paper contains 14 logic and six discrete structures questions. The generator uses original tick-all-that-apply questions with 5 marks each, partial credit and deductions for incorrect ticks. A question cannot score below zero. Review explains each option after submission. Select answers online, flag questions and return to them before submitting. The default time limit is 50 minutes and can be adjusted for approved extra time. Select **Pause test** before leaving to freeze the timer. Reopen the Term test tab in the same browser and choose **Resume test** to continue on the same question with your answers and flags saved. Submitting or running out of time opens the score, explanations and lecture reading for each question. Generate a new paper from the review screen.
