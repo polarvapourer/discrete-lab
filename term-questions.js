@@ -2,14 +2,14 @@ import {composition} from './diagrams.js';
 
 // Keep version 1 deterministic so a saved attempt restores exactly the same paper.
 export const paperVersion = 1;
-function random(seed) {
+export function random(seed) {
   let state = seed >>> 0;
   return () => {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
     return state / 4294967296;
   };
 }
-function shuffled(items, rng) {
+export function shuffled(items, rng) {
   const out = [...items];
   for (let i=out.length-1; i>0; i--) {
     const j = Math.floor(rng()*(i+1));
@@ -35,7 +35,7 @@ const equivalent = [
   ['p → q','¬q → ¬p','The implication and its contrapositive fail on precisely the same row.'],
   ['p ↔ q','(p → q) ∧ (q → p)','The two implications together require the letters to have equal truth values.'],
 ];
-const references = {
+export const references = {
   'Truth tables':'Weeks 1–2 lecture slides · truth tables and implication',
   'Equivalence':'Weeks 2–3 lecture slides · equivalence and comparing truth-table columns',
   'Counterexamples':'Weeks 2–3 lecture slides · arguments and counterexamples',

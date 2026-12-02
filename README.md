@@ -14,7 +14,7 @@ You can type numerical answers, select elements, check partial attempts and reve
 
 ## End-of-term practice
 
-Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.html) and choose **Generate practice paper**. Each paper contains 14 logic and six discrete structures questions. Select answers online, flag questions and return to them before submitting. The default time limit is 50 minutes and can be adjusted for approved extra time. The current paper and deadline are saved in the browser. Submitting or running out of time opens the score, explanations and lecture reading for each question. Generate a new paper from the review screen.
+Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.html) and choose **Generate practice paper**. Each paper contains 14 logic and six discrete structures questions. The default Practice B format uses original tick-all-that-apply questions with 5 marks each, partial credit and deductions for incorrect ticks. A question cannot score below zero. Review explains each option after submission. Single-answer practice remains available in the format selector. Select answers online, flag questions and return to them before submitting. The default time limit is 50 minutes and can be adjusted for approved extra time. The current paper and deadline are saved in the browser. Submitting or running out of time opens the score, explanations and lecture reading for each question. Generate a new paper from the review screen.
 
 ## Paper practice
 

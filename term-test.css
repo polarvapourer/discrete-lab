@@ -34,3 +34,8 @@
 .exam-review .reading {color:var(--muted)}
 #exam button:focus-visible,#exam input:focus-visible,#exam summary:focus-visible {outline:3px solid #a46a1c;outline-offset:2px}
 @media(max-width:700px){.exam-layout{grid-template-columns:1fr}.exam-index{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#exam select {display:block;max-width:100%;margin:.4rem 0 1rem;padding:.55rem;font:inherit}
+.exam-proof .proof-formula,.exam-proof .inside {display:flex;flex-direction:column}
+.exam-proof .inside {flex:1}
+.exam-option-review {padding-left:1.35rem}
+.exam-option-review li {margin:.65rem 0}
