@@ -89,7 +89,7 @@ function intro() {
     <h1 data-title tabindex="-1">End-of-term practice paper</h1>
     <p>Generate your own paper with 14 logic questions and six discrete structures questions. Select your answers online, then review the reasoning after you finish.</p></section>
     <div class="exam-layout"><section class="exam-card"><h2>Generate a practice paper</h2>
-    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. Tick every statement you judge to be true. Each question is worth 5 marks. Correct ticks share the 5 marks equally. Wrong ticks share a 5-mark deduction equally. Unticked statements earn zero, and the lowest score for a question is zero.</p>
+    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. Tick every statement you judge to be true. Each question is worth 5 marks. The 5 marks are split equally between the true statements. A separate 5-mark penalty is split equally between the false statements. Each false tick deducts its share. For example, if there are two true and two false statements, each true tick earns 2.5 marks and each false tick loses 2.5. Leaving a box blank earns zero. Your score for a question cannot fall below zero.</p>
     <form id="startExam"><label for="examMinutes"><strong>Time allowance in minutes</strong></label>
     <input id="examMinutes" name="minutes" type="number" min="1" max="240" step="1" required value="${state?.minutes??50}" aria-describedby="extraTime">
     <p id="extraTime">The standard test is 50 minutes. If you have approved extra time, enter your total allowance here.</p>
@@ -160,7 +160,7 @@ function results() {
     const answer=state.answers[i];const result=correct[i]?'Correct':answer===null?'Unanswered':marks[i]>0?'Partially correct':'Incorrect';
     const choiceReview=multi?'<ul class="exam-option-review">'+q.options.map((option,j)=>{
       const ticked=answer?.includes(j)??false;
-      const status=option.correct?(ticked?'Correct tick':'Missed true statement'):(ticked?'Incorrect tick':'Correctly left blank');
+      const status=option.correct?(ticked?'True · You ticked this':'True · You left this blank'):(ticked?'False · You ticked this':'False · You left this blank');
       return '<li><strong>'+choiceLetter(j)+'. '+esc(option.text)+'</strong><br>'+status+' · '+esc(option.why)+'</li>';
     }).join('')+'</ul>':'';
     return `<details class="exam-card exam-review" ${!correct[i]?'open':''}><summary><strong>Q${i+1} · ${result}${multi?' · '+display(marks[i])+'/5':''}</strong> · ${esc(q.topic)}</summary>
@@ -172,7 +172,7 @@ function results() {
   return `<section class="exam-intro"><span class="kicker">${state.phase==='expired'?'Time is up':'Paper submitted'}</span><h1 data-title tabindex="-1">${display(score)} / ${size*max}</h1>
     <p>Logic ${display(logic)}/${logicCount*max} · Discrete structures ${display(score-logic)}/${(size-logicCount)*max}. ${multi?'Each question is worth 5 marks. Totals use unrounded marks.':'Each practice question is worth one point.'} Unanswered questions score zero.</p></section>
     <div class="sectionhead"><h2>Review your paper</h2><button class="primary" data-act="new">Generate another paper</button></div>
-    <p>${missed.length?'Review the reasoning for the questions you missed first. Correct answers are grouped below.':'You answered every question correctly. Open a question to review its reasoning.'}</p>
+    <p>${missed.length?'Questions where you lost marks appear first. Open any question to see your choices and the explanation.':'You answered every question correctly. Open a question to review its reasoning.'}</p>
     ${missed.map(i=>review(paper[i],i)).join('')}${paper.map((q,i)=>correct[i]?review(q,i):'').join('')}
     <p>Optional reading for logic: Huth and Ryan, <i>Logic in Computer Science</i>, chapter 1 on propositional logic.</p>`;
 }

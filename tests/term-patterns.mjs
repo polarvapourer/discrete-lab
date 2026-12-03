@@ -72,14 +72,16 @@ test('truth-table, equivalence and counterexample keys agree with the displayed 
     if(!['Truth tables','Equivalence','Counterexamples'].includes(topic))continue;
     for(let i=0;i<size;i++){
       const q=patternQuestion(f,i,37);
-      const [first,second]=q.data.slice(q.data.indexOf('. ')+2).replace(/^Compare |\.$/g,'').split(/ with | ⊢ /);
+      const [first,second]=q.data.split('\n').slice(1).map(line=>line.split(': ')[1]);
       for(const o of q.options){
-        const row=o.text.slice(4,7),a=evaluate(first,row);
+        const row=[...o.text.matchAll(/[PQR] = ([TF])/g)].map(m=>m[1]).join('');
+        assert.equal(row.length,3);
+        const a=evaluate(first,row);
         if(topic==='Truth tables')assert.equal(o.correct,a===o.text.endsWith('T.'));
         else{
           const b=evaluate(second,row);
-          if(topic==='Equivalence')assert.equal(o.correct,(a===b)===o.text.endsWith(' agrees.'));
-          else assert.equal(o.correct,(a&&!b)===o.text.includes(' refutes the argument.'));
+          if(topic==='Equivalence')assert.equal(o.correct,(a===b)===o.text.endsWith('the formulas have the same value.'));
+          else assert.equal(o.correct,(a&&!b)===o.text.endsWith('this row is a counterexample.'));
         }
       }
     }

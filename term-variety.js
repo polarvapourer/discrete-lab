@@ -66,15 +66,15 @@ export function makeVariedPaper(seed,plan){
     rows.map(([x,y],i)=>{const value=op(x,!y),guess=i%2===0?value:!value;return [row([x,y])+' gives '+tf(guess),guess===value,'After negation the inputs are '+tf(x)+' and '+tf(!y)+', giving '+tf(value)+'.'];}),
     'Negate the second letter before combining the values.');
   const deMorgan=pick(['∧','∨']),dual=deMorgan==='∧'?'∨':'∧';
-  add('Equivalence','Which replacements preserve the value of the negated expression?', '¬('+p+' '+deMorgan+' '+q+')',[
+  add('Equivalence','Which formulas have the same truth value as the given expression on every row?', '¬('+p+' '+deMorgan+' '+q+')',[
     ['¬'+p+' '+dual+' ¬'+q,true,'De Morgan’s law switches the connective and negates both operands.'],
     ['¬('+q+' '+deMorgan+' '+p+')',true,'Swapping the operands inside these brackets preserves their value.'],
     ['¬'+p+' '+deMorgan+' ¬'+q,false,'Set the letters to different truth values to separate the columns.'],
     [p+' '+deMorgan+' '+q,false,'This is the formula inside the negation.']], 'Compare the columns or apply De Morgan’s law.');
-  add('Counterexamples','Which rows refute the proposed entailment?',p+' ∨ '+q+' ⊢ '+p+' ∧ '+q,
+  add('Counterexamples','On which rows is the premise true and the conclusion false?',p+' ∨ '+q+' ⊢ '+p+' ∧ '+q,
     rows.map(pair=>{const [x,y]=pair;return [row(pair),x!==y,'The premise is '+tf(x||y)+' and the conclusion is '+tf(x&&y)+'.'];}),
     'Look for a true premise and a false conclusion on the same row.');
-  add('Counterexamples','Which changes would make this invalid inference valid?',p+' → '+q+', '+q+' ⊢ '+p,[
+  add('Counterexamples','Which changes would make the argument valid? Consider each change separately.',p+' → '+q+', '+q+' ⊢ '+p,[
     ['Add '+q+' → '+p+' as a premise.',true,'Apply the added implication to the given consequent.'],
     ['Replace the conclusion with '+q+'.',true,'That conclusion is already a premise.'],
     ['Add '+p+' ∨ '+q+' as a premise.',false,row([false,true])+' still refutes it.'],
@@ -82,7 +82,7 @@ export function makeVariedPaper(seed,plan){
   add('Formal deduction','Which strings can be built from the starting string?', 'Start with '+p+'. Each move either appends '+q+' or doubles the entire current string.',[
     [p+q+p+q,true,'Append once, then double.'],[p+p+q,true,'Double first, then append.'],
     [q+p,false,'Every obtainable string starts with '+p+'.'],[p+p+p,false,'Without appending, its length is a power of two. An appended letter can never disappear.']], 'Track the first letter and what happens to existing letters after each move.');
-  add('Box proofs','Which statements justify filling the gap on line 4?', 'Goal: '+r,[
+  add('Box proofs','Which statements about the missing formula on line 3 and the rule on line 4 are true?', 'Goal: '+r,[
     [q+' belongs on line 3.',true,'Extract the right conjunct of line 1.'],
     ['Line 4 can use → elim 3,2.',true,'Line 3 supplies '+q+'. Line 2 supplies '+q+' → '+r+'.'],
     [p+' is sufficient on line 3 to apply line 2.',false,'The antecedent of line 2 is '+q+'.'],
@@ -93,7 +93,7 @@ export function makeVariedPaper(seed,plan){
     ['Derive ⊥ there, then infer '+q+'.',true,'The branch assumption contradicts the second premise.'],
     ['Use ⊥ as the common conclusion of the two cases.',false,'The second branch supplies '+q+' and has no contradiction.'],
     ['Copy the first branch’s contradiction into the second branch.',false,'The first assumption is out of scope there.']], 'From a contradiction inside a case you can derive the common goal there.');
-  add('Negation','Which steps establish the negation of the antecedent?',p+' → '+q+', ¬'+q+' ⊢ ¬'+p,[
+  add('Negation','Which steps can you use to prove the conclusion by negation introduction?',p+' → '+q+', ¬'+q+' ⊢ ¬'+p,[
     ['Assume '+p+' to open the box.',true,'Negation introduction requires a contradiction under this assumption.'],
     ['Infer '+q+' inside the box.',true,'Apply the implication premise to the assumption.'],
     ['Discharge the box to conclude '+p+'.',false,'Negation introduction yields the negation of its assumption.'],
@@ -108,13 +108,13 @@ export function makeVariedPaper(seed,plan){
     [p+' ⊢ '+p+' ∨ ¬'+p,true,'Introduce the disjunction from its left side.'],
     ['⊢ '+p+' ∨ ¬'+p,false,'Excluded middle for an arbitrary atom requires a classical principle.'],
     [p+' ∨ '+q+' ⊢ '+q,false,row([true,false])+' refutes this even classically.']], 'Check whether the premises already support a constructive derivation.');
-  add('Box proofs','Which final lines can immediately follow this closed box?', 'Line 3 is the final line inside the box.',[
+  add('Box proofs','Which steps can you take when closing this box or working after it?', 'Use → intro to close the box immediately after line 3. For each proposed copy, decide whether its source line is still available after the box closes.',[
     [p+' → '+q+' by → intro 2–3',true,'This discharges the assumption at line 2.'],
-    [q+' ∧ '+r+' by copying line 1',true,'Line 1 is an undischarged premise.'],
+    [q+' ∧ '+r+' by copying line 1',true,'Line 1 is a premise outside the box. You can still copy it after closing the box.'],
     [p+' by copying line 2',false,'The temporary assumption is out of scope.'],
     [q+' by copying line 3',false,'Line 3 lies inside the closed box.']], 'Check the cited line as well as the proposed formula.',
     [box(q+' ∧ '+r,'premise'),box(p,'assumption',1,true),box(q,'∧ elim 1',1)]);
-  add('Proof by cases','Which added premises would each suffice to finish the second case?',p+' ∨ '+q+', '+p+' → '+r+' ⊢ '+r,[
+  add('Proof by cases','Which extra premises would let you prove the goal in the second case? Try each one on its own.',p+' ∨ '+q+', '+p+' → '+r+' ⊢ '+r,[
     [q+' → '+r,true,'Apply this implication to the second assumption.'],
     [r+' ∧ '+q,true,'The left conjunct supplies the goal directly.'],
     [r+' → '+q,false,'An implication cannot be applied backwards.'],

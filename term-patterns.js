@@ -9,7 +9,7 @@ const operators=['∧','∨','→','↔'];
 function combine(i,x,y){return [x&&y,x||y,!x||y,x===y][i];}
 const rows=Array.from({length:8},(_,i)=>[!bits(i,2),!bits(i,1),!bits(i,0)]);
 const inputs=['P','Q','R'];
-const rowName=i=>rows[i].map(tf).join('');
+const rowName=i=>rows[i].map((value,j)=>inputs[j]+' = '+tf(value)).join(', ');
 const refs=[
   ['P ↔ R',(p,q,r)=>p===r],['P → Q',(p,q)=>!p||q],
   ['Q ∧ R',(p,q,r)=>q&&r],['¬Q',(p,q)=>!q]
@@ -44,21 +44,21 @@ function logicTask(topic,index,rng){
   const compare=rows.map(row=>evalOther(...row));
   const positions=shuffled([0,1,2,3,4,5,6,7],rng).slice(0,4);
   const facts=positions.map(i=>{
-    const value=tf(values[i]), second=tf(compare[i]), prefix='Row '+rowName(i);
+    const value=tf(values[i]), second=tf(compare[i]), prefix=rowName(i)+' — ';
     if(topic==='Equivalence'){
       const same=value===second;
-      return [prefix+(same?' agrees.':' differs.'),prefix+(same?' differs.':' agrees.'),'The two final values on this row are '+value+' and '+second+'.'];
+      return [prefix+(same?'the formulas have the same value.':'the formulas have different values.'),prefix+(same?'the formulas have different values.':'the formulas have the same value.'),'The two final values on this row are '+value+' and '+second+'.'];
     }
     if(topic==='Counterexamples'){
       const refutes=values[i]&&!compare[i];
-      return [prefix+(refutes?' refutes the argument.':' fails to refute the argument.'),prefix+(refutes?' fails to refute the argument.':' refutes the argument.'),'On this row the premise is '+value+' and the conclusion is '+second+'.'];
+      return [prefix+(refutes?'this row is a counterexample.':'this row is not a counterexample.'),prefix+(refutes?'this row is not a counterexample.':'this row is a counterexample.'),'On this row the premise is '+value+' and the conclusion is '+second+'.'];
     }
-    return [prefix+' gives '+value+'.',prefix+' gives '+tf(!values[i])+'.',working[i]];
+    return [prefix+'the formula is '+value+'.',prefix+'the formula is '+tf(!values[i])+'.',working[i]];
   });
-  const data='Rows give P, Q, R in that order. ';
-  if(topic==='Equivalence')return {prompt:'Which comparisons of the two truth-table columns are correct?',data:data+'Compare '+text+' with '+other+'.',facts,explanation:'Two formulas are equivalent exactly when their columns agree on every row.'};
-  if(topic==='Counterexamples')return {prompt:'Which verdicts about the proposed counterexamples are correct?',data:data+text+' ⊢ '+other,facts,explanation:'A counterexample requires a true premise and a false conclusion together.'};
-  return {prompt:'Which entries belong in the final column?',data:data+text,facts,explanation:'Start with the two left-hand literals, apply the inner connective and its negation if present, then evaluate the outer brackets.'};
+  const data='T means true. F means false.\n';
+  if(topic==='Equivalence')return {prompt:'For each row, do the two formulas have the same truth value? Tick the correct statements.',data:data+'First formula: '+text+'\nSecond formula: '+other,facts,explanation:'Two formulas are equivalent exactly when their columns agree on every row.'};
+  if(topic==='Counterexamples')return {prompt:'Does each row give a counterexample to the argument? Tick the correct descriptions.',data:data+'Premise: '+text+'\nConclusion: '+other,facts,explanation:'A counterexample requires a true premise and a false conclusion together.'};
+  return {prompt:'Which rows give the stated truth value for this formula?',data:data+'Formula: '+text,facts,explanation:'Work out the value inside the innermost brackets first. A ¬ in front of brackets reverses the value of everything inside.'};
 }
 const setOps=['∩','∪','∖','△'];
 function setTask(index,rng,cardinality){
@@ -79,10 +79,10 @@ function setTask(index,rng,cardinality){
     expr='('+expr+' '+setOps[op]+' '+labels[i]+')';
     steps.push(expr+' = '+set(result));
   }
-  const data='U = '+set(universe)+'. '+sets.map((s,i)=>names[i]+' = '+set(s)).join(', ')+'. Let S = '+expr+'. Complements use U. △ means symmetric difference.';
+  const data='U = '+set(universe)+'\n'+sets.map((s,i)=>names[i]+' = '+set(s)).join('    ')+'\nS = '+expr+'\nA complement (ᶜ) is taken in U. △ keeps the elements that belong to exactly one of its two sets.';
   const facts=cardinality?[result,universe.filter(v=>!result.includes(v)),result.filter(v=>sets[0].includes(v)),result.filter(v=>!sets[3].includes(v))].map((s,i)=>[...numberFact(['|S|','|Sᶜ|','|S ∩ A|','|S ∖ D|'][i],s.length).slice(0,2),'The elements counted are '+set(s)+'.']):
     shuffled(universe,rng).slice(0,4).map(v=>{const inside=result.includes(v);return [v+(inside?' ∈ S.':' ∉ S.'),v+(inside?' ∉ S.':' ∈ S.'),'The final set is '+set(result)+'.'];});
-  return {prompt:cardinality?'Which cardinalities follow from the set expression?':'Which membership statements follow from the set expression?',data,facts,explanation:steps.join('. ')+'.'};
+  return {prompt:cardinality?'Work out S. Which statements give the correct number of elements?':'Work out S. Which statements about its elements are true?',data,facts,explanation:steps.join('. ')+'.'};
 }
 const functions=[
   ['x + 2',x=>x+2],['2x',x=>2*x],['−x',x=>-x],['|x|',Math.abs],['x²',x=>x*x]
@@ -94,9 +94,9 @@ function functionTask(index){
   const facts=[-2,-1,1,2].map(x=>{
     const trace=[x];for(const op of ops)trace.push(functions[op][1](trace.at(-1)));
     const value=trace.at(-1),lhs='(h ∘ g ∘ f)('+x+') = ';
-    return [lhs+value+'.',lhs+(value+1)+'.','Successive values: '+trace.join(' → ')+'.'];
+    return [lhs+value+'.',lhs+(value+1)+'.','Start at '+x+'. Applying f gives '+trace[1]+', then g gives '+trace[2]+', then h gives '+value+'.'];
   });
-  return {prompt:'Which evaluations of the composition are correct?',data,facts,explanation:'Apply f first, feed its output into g, then apply h.'};
+  return {prompt:'Which values of (h ∘ g ∘ f)(x) are correct?',data,facts,explanation:'Apply f first, feed its output into g, then apply h.'};
 }
 const predicates=[
   ['u ≤ v',(u,v)=>u<=v],['u = v',(u,v)=>u===v],['u + v is even',(u,v)=>(u+v)%2===0],
@@ -113,13 +113,27 @@ for(const mode of [0,1,2]){
 function relationTask(index){
   const [mode,left,right]=relationRules[index];
   const [s,f]=predicates[left],[t,g]=predicates[right];
-  const symbols=['and','or','and it is false that'];
+  const opposites=['u > v','u ≠ v','u + v is odd','u does not divide v','|u − v| ≠ 1','u + v ≤ 5'];
   const R=(u,v)=>[f(u,v)&&g(u,v),f(u,v)||g(u,v),f(u,v)&&!g(u,v)][mode];
   const X=[1,2,3,4],pairs=X.flatMap(u=>X.map(v=>[u,v]));
   const failures=[X.find(u=>!R(u,u)),pairs.find(([u,v])=>R(u,v)&&!R(v,u)),pairs.find(([u,v])=>u!==v&&R(u,v)&&R(v,u)),pairs.flatMap(([u,v])=>X.map(w=>[u,v,w])).find(([u,v,w])=>R(u,v)&&R(v,w)&&!R(u,w))];
   const names=['reflexive','symmetric','antisymmetric','transitive'];
-  const facts=names.map((name,i)=>{const failed=failures[i]!==undefined;return ['R is '+(failed?'not ':'')+name+'.','R is '+(failed?'':'not ')+name+'.',failed?'A witness violating '+name+' is '+String(failures[i])+'.':'Checking the defining condition over all four elements gives no violation.'];});
-  return {prompt:'Which classifications of the relation are correct?',data:'On {1, 2, 3, 4}, u R v exactly when ('+s+') '+symbols[mode]+' ('+t+').',facts,explanation:'The ordered pairs in R are '+set(pairs.filter(([u,v])=>R(u,v)).map(p=>'('+p.join(', ')+')'))+'.'};
+  const holds=['Every element is related to itself.','Every pair in R also appears in reverse.',
+    'No two different elements are related in both directions.','Whenever u R v and v R w, the pair (u, w) also belongs to R.'];
+  function explain(i){
+    const failure=failures[i];
+    if(failure===undefined)return holds[i];
+    if(i===0)return '('+failure+', '+failure+') is missing, so this element is not related to itself.';
+    const [u,v,w]=failure;
+    if(i===1)return u+' R '+v+' holds, but '+v+' R '+u+' does not.';
+    if(i===2)return u+' and '+v+' are different and are related in both directions.';
+    return u+' R '+v+' and '+v+' R '+w+' both hold, but '+u+' R '+w+' does not.';
+  }
+  const facts=names.map((name,i)=>{
+    const failed=failures[i]!==undefined;
+    return ['R is '+(failed?'not ':'')+name+'.','R is '+(failed?'':'not ')+name+'.',explain(i)];
+  });
+  return {prompt:'Which statements about the properties of R are true?',data:'For u and v in {1, 2, 3, 4}, the pair (u, v) belongs to R exactly when '+(mode===1?'at least one of these conditions holds':'both of these conditions hold')+'.\n1. '+s+'\n2. '+(mode===2?opposites[right]:t),facts,explanation:'The ordered pairs in R are '+set(pairs.filter(([u,v])=>R(u,v)).map(p=>'('+p.join(', ')+')'))+'.'};
 }
 // The mandatory chain makes the topological order unique. Two different shortcut
 // masks therefore give non-isomorphic directed graphs, even with labels removed.
@@ -147,8 +161,9 @@ function graphTask(index,rng,task){
     }
     facts=targets.map(v=>{
       const label=shortest?'The shortest path length from A to '+vertices[v]:'The number of directed paths from A to '+vertices[v];
-      const pred=edges.filter(e=>e[1]===v).map(e=>vertices[e[0]]+' ('+values[e[0]]+')');
-      return [...numberFact(label,values[v]).slice(0,2),'Immediate predecessors and their values: '+pred.join(', ')+'. '+(shortest?'Take the minimum and add one.':'Add their path counts.')];});
+      const pred=edges.filter(e=>e[1]===v).map(e=>e[0]);
+      const why='To reach '+vertices[v]+', the last arrow must come from '+pred.map(p=>vertices[p]).join(' or ')+'. '+(shortest?'The shortest distance to any of those vertices is '+(values[v]-1)+'. Add one edge to get '+values[v]+'.':'Paths reaching those vertices give '+pred.map(p=>values[p]).join(' + ')+' = '+values[v]+' paths to '+vertices[v]+'.');
+      return [...numberFact(label,values[v]).slice(0,2),why];});
     prompt=shortest?'Which shortest path lengths are correct? Count edges.':'Which counts of directed paths are correct?';explanation='Work from A towards F, recording each vertex’s value once its predecessors have been processed.';
   }
   return {prompt,data,facts,explanation};
@@ -206,13 +221,24 @@ function proofTask(topic,index){
     final='P → '+formula;rule='→ intro '+assumption+'–'+hole;
   }
   line(final,'[rule]');
+  const last=steps.at(-1), prev=proof[hole-2].formula;
+  let missingReason;
+  if(last.rule==='→ elim'){
+    missingReason='Line '+(hole-1)+' gives '+prev+'. Line '+last.premise+' gives '+premises[last.premise-1]+'. Applying that implication gives '+formula+'.';
+  }else if(last.rule==='∧ intro'){
+    missingReason='Join '+prev+' from line '+(hole-1)+' and '+premises[last.premise-1]+' from line '+last.premise+' to get '+formula+'.';
+  }else if(last.rule==='∨ intro'){
+    missingReason='Line '+(hole-1)+' gives '+prev+', the left side of '+formula+'. Disjunction introduction gives the whole disjunction.';
+  }else{
+    missingReason='Line '+(hole-1)+' gives '+prev+'. Conjunction elimination lets you take '+formula+' from it.';
+  }
   const facts=[
-    ['[X] is '+formula+'.','[X] is ¬'+formula+'.','The '+steps.at(-1).rule+' step produces '+formula+'.'],
+    ['[X] is '+formula+'.','[X] is ¬'+formula+'.',missingReason],
     ['The final justification is '+rule+'.','The final justification is ∧ elim '+hole+'.','The rule discharging the indicated box or boxes is '+rule+'.'],
     ['Line '+assumption+' is in scope at line '+hole+'.','Line '+assumption+' is already out of scope at line '+hole+'.','Both lines lie in the same open box.'],
     ['Line '+hole+' cannot be copied directly outside its box.','Line '+hole+' can be copied directly outside its box.','Its derivation uses the temporary assumption at line '+assumption+'.']
   ];
-  return {prompt:'Which statements correctly complete or justify the displayed proof?',data:'Fill the formula [X] and the final rule.',facts,proof,explanation:'The successive formulas inside the first box are '+[start,...steps.map(s=>s.out)].join(', ')+'. The last line uses '+rule+'.'};
+  return {prompt:'Which statements about the missing steps and the lines you may use are true?',data:'[X] is the missing formula on line '+hole+'. [rule] is the missing justification on line '+proof.length+'.',facts,proof,explanation:'The successive formulas inside the first box are '+[start,...steps.map(s=>s.out)].join(', ')+'. The last line uses '+rule+'.'};
 }
 function formalTask(index){
   const symbols=['○','◆','□'];
@@ -222,14 +248,14 @@ function formalTask(index){
   for(let i=0;i<3;i++){
     const op=index%3;index=Math.floor(index/3);
     const s=symbols[i];
-    rules.push(['prefix '+s,'append '+s,'double the current string'][op]);
+    rules.push(['add '+s+' at the start','add '+s+' at the end','write the whole string twice in a row'][op]);
     available=[...new Set([...available,...available.map(x=>[s+x,x+s,x+x][op])])];
   }
   // Near misses use the same alphabet and differ in order or multiplicity.
   const final=available.at(-1);
   const misses=[...new Set([final.split('').reverse().join(''),final+'A','A'+final,final+final,final+'AA',final+'AAA'])].filter(x=>!available.includes(x));
   const candidates=[available[1],final,...misses.slice(0,2)];
-  return {prompt:'Which strings can be reached under these formal rules?',data:'Start with A. In order, you may apply or skip each instruction once: '+rules.join(', ')+'.',
+  return {prompt:'Which statements about the strings you can make are true?',data:'Start with A. Read the steps in order. At each step, either follow the instruction once or skip it.\n'+rules.map((rule,i)=>(i+1)+'. '+rule).join('\n'),
     facts:candidates.map(v=>{const ok=available.includes(v);return [v+(ok?' is reachable.':' is unreachable.'),v+(ok?' is unreachable.':' is reachable.'),'The reachable strings after all three choices are '+available.join(', ')+'.'];}),
     explanation:'At each stage keep every current string and also add the result of applying the next instruction to it.'};
 }
@@ -250,7 +276,7 @@ function treeTask(index){
     [...numberFact('The longest simple path length',longest).slice(0,2),'Join the tips of the two longest arms through the centre.'],
     [...numberFact('The degree sum',2*edges).slice(0,2),'Every one of the '+edges+' edges contributes two.']
   ];
-  return {prompt:'Which counts describe this undirected tree?',data:'Paths of lengths '+arms.join(', ')+' edges start at one common centre and share no other vertices.',facts,explanation:'Sketch one arm at a time. The graph is connected and acyclic.'};
+  return {prompt:'Which counts describe this undirected tree?',data:'Draw a central vertex with '+arms.length+' arms. The arms contain '+arms.join(', ')+' edges respectively. They meet only at the centre.',facts,explanation:'Sketch one arm at a time. The graph is connected and acyclic.'};
 }
 // Family lengths count structures. Seeded changes in option order or sampled rows
 // do not contribute to these totals. Ranges are append-only for saved attempts.

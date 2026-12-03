@@ -70,14 +70,14 @@ export function makeMultiPaper(seed, ordered=false) {
   add('Counterexamples','Which sequents are classically valid?','The expressions before ⊢ are premises. The expression after it is the conclusion.',
     inferences.map(([s,p,g])=>{const fails=rows.find(r=>p(...r)&&!g(...r));return fails?no(s,`${assignment(fails)} makes the premises true and the conclusion false.`):yes(s,`The conclusion holds on every premise-true row: ${rows.filter(r=>p(...r)).map(assignment).join(' or ')}.`);}),
     'A single counterexample refutes validity. Ignore rows on which any premise is false.');
-  add('Counterexamples','Which observations correctly test this argument?',`${imp}, ${c} ⊢ ${b}`,
+  add('Counterexamples','Which statements about counterexamples to this argument are true?',`${imp}, ${c} ⊢ ${b}`,
     [yes(`${a} = F, ${b} = F, ${c} = T refutes it.`, 'Both premises hold while the conclusion is false.'),
      yes('A true conclusion on one row is compatible with an invalid argument.','Validity requires all rows with true premises to have a true conclusion.'),
      yes(`Every counterexample has ${c} = T.`,`${c} is a premise.`),
      no(`Every row with ${b} = F refutes it.`,`If ${c} = F, a premise fails.`),
      no(`Setting ${a} = T and ${b} = F gives a counterexample.`,`That makes ${imp} false.`)],
      'Write one column per premise and one for the conclusion.');
-  add('Formal deduction','Which conclusions can this calculus derive?',`Start with ${a} and ${b}. Rule 1: from X and Y write [X | Y]. Rule 2: from [X | Y] write ◇Y. You may reuse any available line. These are the only rules.`,
+  add('Formal deduction','Which expressions can you build using only these two rules?',`Start with ${a} and ${b}. Rule 1: from X and Y write [X | Y]. Rule 2: from [X | Y] write ◇Y. You may reuse any available line. These are the only rules.`,
     [yes(`◇${a}`,`Build [${b} | ${a}], then use rule 2.`),yes(`[◇${b} | ${a}]`,`Build [${a} | ${b}], obtain ◇${b}, then pair it with ${a}.`),
      yes(`◇◇${a}`,`After deriving ◇${a}, use it as the right entry of another pair, then apply rule 2.`),
      no(`${c}`,`Neither rule introduces a fresh atomic letter.`),no(`[${a} | ${c}]`,`Building this pair would require ${c}.`)],
@@ -112,7 +112,7 @@ export function makeMultiPaper(seed, ordered=false) {
     [yes(`${a} → (${b} → ${a})`,'Keep the outer assumption available inside the inner box, then discharge both.'),yes(`(${a} ∧ ${b}) → (${b} ∨ ${c})`,'Extract the second conjunct and introduce the left disjunct.'),yes(`${a} → ¬¬${a}`,`Assume ${a} and then ¬${a}. The contradiction discharges the inner assumption.`),
      no(`¬¬${a} → ${a}`,'Removing double negation for an arbitrary proposition needs a classical principle.'),no(`(${a} ∨ ${b}) → ${a}`,`Even classically, ${a} = F and ${b} = T refutes this implication.`)],
      'For an implication, open a box for the antecedent and try to derive the consequent inside it.');
-  add('Box proofs','Which lines may be cited where indicated?',`The intended final rule is → introduction. Follow the indentation.`,
+  add('Box proofs','Which statements correctly describe where each proof line can be used?',`The intended final rule is → introduction. Follow the indentation.`,
     [yes('Line 2 is in scope at line 4.','The outer box is still open.'),yes('Line 1 is in scope at line 6.','A premise can be used throughout the proof.'),
      no('Line 3 can be copied at line 5.','Line 5 is outside the inner box.'),no('Line 4 can be copied at line 6.','The inner assumption has already been discharged.'),
      yes('Line 5 can cite the whole box 3–4.','A closed subproof can justify an implication even though its internal lines cannot be copied.')],
@@ -134,10 +134,10 @@ export function makeMultiPaper(seed, ordered=false) {
      no(`B ∖ A = ${fmt([h])}.`,`The only member exclusive to B is ${l}.`),no(`|A ∪ B| = 6.`,`The union contains ${fmt([h,j,k,l])}.`)],
     'Split the universe into A only, both, B only and neither.');
   const n=pick([2,3,4,5,6,7]);
-  add('Sets','Which statements describe these sets?',`S = {x ∈ ℤ : |x| = ${n}}. Let T = {x + 1 : x ∈ S}.`,
+  add('Sets','Which statements about S and T are true?',`S = {x ∈ ℤ : |x| = ${n}}. Let T = {x + 1 : x ∈ S}, the set formed by adding 1 to each element of S.`,
     [yes(`S has two elements.`,`Its elements are −${n} and ${n}.`),yes(`T = ${fmt([1-n,n+1])}.`,'Add one to each member.'),yes(`{${n}} ⊆ S.`,`Its only member, ${n}, belongs to S.`),
-     no(`0 ∈ S.`,`The absolute value of zero is 0.`),no(`S ∩ T = S.`,`The positive member ${n} is absent from T.`)],
-    'List the members of S before applying the rule defining T.');
+     no(`0 ∈ S.`,`The absolute value of zero is 0.`),no(`S ∩ T = S.`,`S = ${fmt([-n,n])} and T = ${fmt([1-n,n+1])}. They have no elements in common, so S ∩ T = ∅.`)],
+    'List both integers with the given absolute value, then add 1 to each one to get T.');
   const x=pick([1,2,3,4]),y=x+1,z=x+2;
   const loops=rng()<.5;
   add('Relations','Which properties hold for R?',`X = ${set([x,y,z])}. For u,v in X, u R v exactly when u ${loops?'≤':'<'} v.`,
