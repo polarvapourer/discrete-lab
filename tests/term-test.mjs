@@ -90,16 +90,21 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     assert.deepEqual(current().flags,paused.flags);
     assert.equal(elements.examTime.textContent,'49:53');
     hidden();
+    time+=65000;
     click('finish');click('submit');
+    assert.equal(current().elapsedMs,72123);
+    assert.match(view.innerHTML,/Time taken: 1 min 12 sec/);
     assert.match(view.innerHTML,/Review your paper/);assert.equal(current().phase,'submitted');
     assert.equal((view.innerHTML.match(/<strong>Reasoning/g)||[]).length,20);
     assert.match(view.innerHTML,/True · You left this blank/);
     assert.match(view.innerHTML,/\/ 100/);
     const [submitted]=archived();
     assert.equal(submitted.rows.length,20);
-    assert.match(submitted.result,/Submitted/);
+    assert.match(submitted.result,/Submitted.*Time taken: 1 min 12 sec/);
+    time+=86400000;
     assert.ok(submitted.rows.every(r=>r.details.some(s=>s.startsWith('Correct answer: '))));
     await import('../term-test.js?session=review');
+    assert.match(view.innerHTML,/Time taken: 1 min 12 sec/);
     assert.deepEqual(archived(),[submitted]);
     click('new');start();assert.notEqual(current().seed,seed);assert.ok(current().answers.every(x=>x===null));hidden();
     assert.ok(current().plan.every(id=>!firstPlan.includes(id)));
@@ -107,7 +112,12 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     answer(3);tick();assert.equal(current().phase,'expired');assert.equal(current().answers[0],null);assert.match(view.innerHTML,/Time is up/);
     assert.deepEqual(archived()[0],submitted);
     assert.equal(archived().length,2);
-    assert.match(archived()[1].result,/Time expired/);
+    assert.match(archived()[1].result,/Time expired.*Time taken: 50 min 0 sec/);
+    assert.match(view.innerHTML,/Time taken: 50 min 0 sec/);
+    const older={...current(),phase:'submitted'};
+    storage.set([...storage.keys()][0],JSON.stringify(older));
+    await import('../term-test.js?session=legacyDuration');
+    assert.match(view.innerHTML,/Time taken was not recorded/);
   }finally{
     Date.now=fakeDate;
     for(const [k,v] of originals){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
