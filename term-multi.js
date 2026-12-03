@@ -16,7 +16,7 @@ export function multiMarks(q,picks) {
   return 5*Math.max(0,(right*wrong-(picks.length-right)*total)/(total*wrong));
 }
 
-export function makeMultiPaper(seed) {
+export function makeMultiPaper(seed, ordered=false) {
   const rng=random(seed);
   const mix=xs=>shuffled(xs,rng);
   const pick=xs=>xs[Math.floor(rng()*xs.length)];
@@ -168,5 +168,5 @@ export function makeMultiPaper(seed) {
      {text:`The indegree of ${s} is 3.`,correct:!back,why:`The arrows entering ${s} start at ${w}, ${e}${back?'':` and ${v}`}.`},
      no(`There is a directed path from ${d} to ${e}.`,`No arrow leaves ${d}.`)],
      'Count only arrowheads entering a vertex for its indegree. Follow arrow directions when checking a path.');
-  return [...mix(logic),...mix(structures)];
+  return ordered ? [...logic,...structures] : [...mix(logic),...mix(structures)];
 }

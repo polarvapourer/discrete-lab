@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeMultiPaper,multiMarks} from '../term-multi.js';
+import {choosePlan,makeVariedPaper,validPlan,originalPlan} from '../term-variety.js';
 import {historyPrefix} from '../attempt-store.js';
 import {makePaper} from '../term-questions.js';
 
@@ -54,7 +55,8 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     assert.match(view.innerHTML,/Generate practice paper/);
     assert.doesNotMatch(view.innerHTML,/examFormat|Practice B|<select/);
     start();
-    const seed=current().seed;
+    const seed=current().seed, firstPlan=current().plan;
+    assert.ok(validPlan(firstPlan));
     assert.equal(current().deadline,time+50*60000);
     assert.match(view.innerHTML,/Tick all true options/);
     assert.match(view.innerHTML,/exam-option-letter">A<\/span>/);
@@ -100,6 +102,7 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     await import('../term-test.js?session=review');
     assert.deepEqual(archived(),[submitted]);
     click('new');start();assert.notEqual(current().seed,seed);assert.ok(current().answers.every(x=>x===null));hidden();
+    assert.ok(current().plan.every(id=>!firstPlan.includes(id)));
     time+=50*60000+100;
     answer(3);tick();assert.equal(current().phase,'expired');assert.equal(current().answers[0],null);assert.match(view.innerHTML,/Time is up/);
     assert.deepEqual(archived()[0],submitted);
@@ -135,4 +138,27 @@ test('multi-select papers preserve the split and grade every tick combination',(
     }
   }
   assert.deepEqual(makeMultiPaper(873),makeMultiPaper(873));
+});
+
+test('successive papers replace every template and preserve grading, coverage and replay',()=>{
+  let previous=originalPlan;
+  const seen=new Set();
+  for(let seed=0;seed<150;seed++){
+    const plan=choosePlan(seed,previous);
+    assert.ok(validPlan(plan));
+    assert.ok(plan.every(id=>!previous.includes(id)));
+    const paper=makeVariedPaper(seed,plan);
+    assert.deepEqual(paper,makeVariedPaper(seed,JSON.parse(JSON.stringify(plan))));
+    for(const [i,q] of paper.entries()){
+      assert.equal(['Sets','Relations','Functions','Graphs','Directed graphs'].includes(q.topic),i>=14);
+      assert.equal(new Set(q.choices).size,q.options.length);
+      const correct=q.options.flatMap((o,j)=>o.correct?[j]:[]);
+      assert.ok(correct.length>=2 && correct.length<q.options.length);
+      assert.equal(multiMarks(q,correct),5);
+      seen.add(plan[i]);
+    }
+    previous=plan;
+  }
+  assert.equal(seen.size,47);
+  assert.equal(validPlan(Array(20).fill(0)),false);
 });

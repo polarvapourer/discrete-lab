@@ -4,10 +4,14 @@ import {makePaper,paperVersion} from './term-questions.js';
 
 import {makeMultiPaper,multiMarks} from './term-multi.js';
 
+import {choosePlan,makeVariedPaper,originalPlan,validPlan} from './term-variety.js';
+
 let cached;
-function paperFor(seed,format) {
-  if(cached?.seed!==seed || cached.format!==format) {
-    cached={seed,format,items:format==='multi'?makeMultiPaper(seed):makePaper(seed)};
+function paperFor(seed,format,plan) {
+  const layout=plan?.join(',');
+  if(cached?.seed!==seed || cached.format!==format || cached.layout!==layout) {
+    const items=format==='varied'?makeVariedPaper(seed,plan):format==='multi'?makeMultiPaper(seed):makePaper(seed);
+    cached={seed,format,layout,items};
   }
   return cached.items;
 }
@@ -29,22 +33,22 @@ function read() {
     if(!raw || raw.length>65536)return null;
     const s=safeParse(raw);
     const format=s?.format??'single';
-    if (s && ['single','multi'].includes(format) && Number.isSafeInteger(s.seed) && s.seed>=0 && s.seed<=0xffffffff &&
+    if (s && ['single','multi','varied'].includes(format) && (format!=='varied' || validPlan(s.plan)) && Number.isSafeInteger(s.seed) && s.seed>=0 && s.seed<=0xffffffff &&
       Number.isInteger(s.minutes) && s.minutes>0 && s.minutes<=240 &&
       (s.phase==='paused'
         ? s.deadline===null && Number.isSafeInteger(s.remainingMs) && s.remainingMs>0 && s.remainingMs<=s.minutes*60000
         : Number.isSafeInteger(s.deadline) && s.deadline>0) &&
       Number.isInteger(s.at) && s.at>=0 && s.at<size &&
-      Array.isArray(s.answers) && s.answers.length===size && s.answers.every((x,i)=>validAnswer(x,paperFor(s.seed,format)[i])) &&
+      Array.isArray(s.answers) && s.answers.length===size && s.answers.every((x,i)=>validAnswer(x,paperFor(s.seed,format,format==='varied'?s.plan:undefined)[i])) &&
       Array.isArray(s.flags) && s.flags.length===size && s.flags.every(x=>typeof x==='boolean') &&
       ['active','paused','submitted','expired'].includes(s.phase)) {
       const startedAt=Number.isSafeInteger(s.startedAt)&&s.startedAt>=0&&s.startedAt<=8640000000000000?s.startedAt:null;
-      return {startedAt,format,seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:s.answers.map(x=>Array.isArray(x)?[...x]:x),flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
+      return {startedAt,format,...(format==='varied'?{plan:s.plan}:{}),seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:s.answers.map(x=>Array.isArray(x)?[...x]:x),flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;
 }
-let state=read(), paper=state?paperFor(state.seed,state.format):[], confirming=false, configuring=!state;
+let state=read(), paper=state?paperFor(state.seed,state.format,state.plan):[], confirming=false, configuring=!state;
 function save() {
   try {localStorage.setItem(key, JSON.stringify(state));}
   catch {storageAvailable=false;}
@@ -133,7 +137,7 @@ function active() {
     ${storageAvailable?'':'<p>This browser cannot save your attempt. Keep this tab open.</p>'}</aside></div>`;
 }
 function results() {
-  const multi=state.format==='multi',max=multi?5:1;
+  const multi=state.format!=='single',max=multi?5:1;
   const marks=paper.map((q,i)=>multi?multiMarks(q,state.answers[i]):Number(q.answer===state.answers[i]));
   const correct=marks.map(m=>m===max);
   const sum=xs=>xs.reduce((a,b)=>a+b,0);
@@ -182,8 +186,8 @@ function render(focus=false) {
 function sync() {
   const latest=read();
   if(latest && JSON.stringify(latest)!==JSON.stringify(state)){
-    const changedPaper=latest.seed!==state?.seed || latest.format!==state?.format;
-    state=latest;if(changedPaper)paper=paperFor(state.seed,state.format);
+    const changedPaper=latest.seed!==state?.seed || latest.format!==state?.format || latest.plan?.join(',')!==state?.plan?.join(',');
+    state=latest;if(changedPaper)paper=paperFor(state.seed,state.format,state.plan);
     confirming=false;configuring=false;render();return false;
   }
   if(expiry()){render(true);return false;}
@@ -197,8 +201,10 @@ view.addEventListener('submit',event=>{
   if(!Number.isInteger(minutes)||minutes<1||minutes>240)return;
   let seed=crypto.getRandomValues(new Uint32Array(1))[0];
   if(seed===state?.seed)seed=(seed+1)>>>0;
-  paper=paperFor(seed,'multi');
-  state={startedAt:Date.now(),format:'multi',seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
+  const previous=state?.plan??(state?.format==='multi'?originalPlan:[]);
+  const plan=choosePlan(seed,previous);
+  paper=paperFor(seed,'varied',plan);
+  state={startedAt:Date.now(),format:'varied',plan,seed,minutes,deadline:Date.now()+minutes*60000,phase:'active',at:0,answers:Array(size).fill(null),flags:Array(size).fill(false)};
   confirming=false;configuring=false;save();render(true);
 });
 view.addEventListener('change',event=>{
