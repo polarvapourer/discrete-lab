@@ -43,7 +43,8 @@ function read() {
       Array.isArray(s.flags) && s.flags.length===size && s.flags.every(x=>typeof x==='boolean') &&
       ['active','paused','submitted','expired'].includes(s.phase)) {
       const startedAt=Number.isSafeInteger(s.startedAt)&&s.startedAt>=0&&s.startedAt<=8640000000000000?s.startedAt:null;
-      return {startedAt,format,...(format==='varied'?{plan:s.plan}:{}),seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:s.answers.map(x=>Array.isArray(x)?[...x]:x),flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{})};
+      const recordedTime=s.phase==='submitted' && Number.isSafeInteger(s.elapsedMs) && s.elapsedMs>=0 && s.elapsedMs<=s.minutes*60000;
+      return {startedAt,format,...(format==='varied'?{plan:s.plan}:{}),seed:s.seed,minutes:s.minutes,deadline:s.deadline,phase:s.phase,at:s.at,answers:s.answers.map(x=>Array.isArray(x)?[...x]:x),flags:[...s.flags],...(s.phase==='paused'?{remainingMs:s.remainingMs}:{}),...(recordedTime?{elapsedMs:s.elapsedMs}:{})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;
@@ -136,14 +137,21 @@ function active() {
     <p>Shaded numbers are answered. An asterisk marks a flagged question.</p><button class="secondary" data-act="finish">Finish and review</button>
     ${storageAvailable?'':'<p>This browser cannot save your attempt. Keep this tab open.</p>'}</aside></div>`;
 }
+function durationLabel(){
+  const ms=state.phase==='expired'?state.minutes*60000:state.elapsedMs;
+  if(ms===undefined)return 'Time taken was not recorded';
+  const seconds=Math.floor(ms/1000);
+  return 'Time taken: '+Math.floor(seconds/60)+' min '+(seconds%60)+' sec';
+}
 function results() {
+  const duration=durationLabel();
   const multi=state.format!=='single',max=multi?5:1;
   const marks=paper.map((q,i)=>multi?multiMarks(q,state.answers[i]):Number(q.answer===state.answers[i]));
   const correct=marks.map(m=>m===max);
   const sum=xs=>xs.reduce((a,b)=>a+b,0);
   const display=x=>Number(x.toFixed(2));
   const score=sum(marks),logic=sum(marks.slice(0,logicCount));
-  recordTerm((state.phase==='expired'?'Time expired':'Submitted')+' · '+display(score)+'/'+(size*max)+' marks',
+  recordTerm((state.phase==='expired'?'Time expired':'Submitted')+' · '+display(score)+'/'+(size*max)+' marks · '+duration,
     paper.map((q,i)=>{
       const answer=state.answers[i];
       const picks=answer===null?[]:multi?answer:[answer];
@@ -170,6 +178,7 @@ function results() {
       <p><strong>Reasoning</strong> · ${esc(q.explanation)}</p><p class="reading">${esc(q.reading)}</p></details>`;
   }
   return `<section class="exam-intro"><span class="kicker">${state.phase==='expired'?'Time is up':'Paper submitted'}</span><h1 data-title tabindex="-1">${display(score)} / ${size*max}</h1>
+    <p><strong>${duration}</strong></p>
     <p>Logic ${display(logic)}/${logicCount*max} · Discrete structures ${display(score-logic)}/${(size-logicCount)*max}. ${multi?'Each question is worth 5 marks. Totals use unrounded marks.':'Each practice question is worth one point.'} Unanswered questions score zero.</p></section>
     <div class="sectionhead"><h2>Review your paper</h2><button class="primary" data-act="new">Generate another paper</button></div>
     <p>${missed.length?'Questions where you lost marks appear first. Open any question to see your choices and the explanation.':'You answered every question correctly. Open a question to review its reasoning.'}</p>
@@ -246,7 +255,13 @@ view.addEventListener('click',event=>{
   }
   else if(act==='finish')confirming=true;
   else if(act==='back')confirming=false;
-  else if(act==='submit'&&confirming){state.phase='submitted';confirming=false;}
+  else if(act==='submit'&&confirming){
+    const allowance=state.minutes*60000;
+    const remaining=state.deadline-Date.now();
+    if(remaining<=0){render(true);return;}
+    state.elapsedMs=Math.max(0,allowance-remaining);
+    state.phase='submitted';confirming=false;
+  }
   else if(act==='next')state.at=Math.min(size-1,state.at+1);
   else if(act==='prev')state.at=Math.max(0,state.at-1);
   else if(button.hasAttribute('data-jump')){
