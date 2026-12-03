@@ -93,7 +93,7 @@ test('attempt resumes, feedback waits for submission, expiry locks answers and a
     click('finish');click('submit');
     assert.match(view.innerHTML,/Review your paper/);assert.equal(current().phase,'submitted');
     assert.equal((view.innerHTML.match(/<strong>Reasoning/g)||[]).length,20);
-    assert.match(view.innerHTML,/Missed true statement/);
+    assert.match(view.innerHTML,/True · You left this blank/);
     assert.match(view.innerHTML,/\/ 100/);
     const [submitted]=archived();
     assert.equal(submitted.rows.length,20);
