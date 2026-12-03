@@ -88,26 +88,26 @@ export function makeMultiPaper(seed, ordered=false) {
      yes(`[II] is ${c}.`,`Line 4 takes the right conjunct.`),yes('The premise on line 1 is still used in the final derivation.','Only the assumption at line 2 is discharged.'),
      no(`Line 3 is available as a standalone result after line 5.`,'Line 3 is inside a closed box.'),no(`Line 5 should cite only line 4.`,'Implication introduction cites the whole assumption box.')],
     'Read the formula after the arrow before extracting either conjunct.',
-    [line(`${a} → (${compound})`,'premise'),line(a,'assumption',1,true),line('[I]','→ elim 1,2',1),line('[II]','∧ elim 3',1),line(`${a} → ${c}`,'→ intro 2–4')]);
+    [line(`${a} → (${compound})`,'premise'),line(a,'assumption',1,true),line('[I]','→ elim 2,1',1),line('[II]','∧ elim 3',1),line(`${a} → ${c}`,'→ intro 2–4')]);
   const goal=`${a} ∨ ${c}`;
   add('Proof by cases','Which statements justify the conclusion after both cases?',`Fill [I] and [II] so the same goal follows on line 7.`,
     [yes(`[I] and [II] are both ${goal}.`,'Both branches must end with the formula claimed outside them.'),yes('Line 7 uses lines 1, 3–4 and 5–6.','Cite the disjunction and both complete cases.'),
      no(`Line 4 must establish ${c} by itself.`,`The assumption ${a} already supports the left disjunct of the goal.`),no('Line 3 may be reused in the other case.','Its scope ends at line 4.'),no('The two branch conclusions may be different.','Disjunction elimination requires a common conclusion.')],
     'Each case may take a different route. Check the last formula in each box.',
-    [line(`${a} ∨ ${b}`,'premise'),line(`${b} → (${goal})`,'premise'),line(a,'assumption',1,true),line('[I]','∨ intro 3',1),line(b,'assumption',1,true),line('[II]','→ elim 2,5',1),line(goal,'[rule]')]);
+    [line(`${a} ∨ ${b}`,'premise'),line(`${b} → (${goal})`,'premise'),line(a,'assumption',1,true),line('[I]','∨ intro 3',1),line(b,'assumption',1,true),line('[II]','→ elim 5,2',1),line(goal,'[rule]')]);
   add('Negation','Which claims about the two nested boxes are true?','The goal is to finish line 7. Each assumption opens a box.',
     [yes(`[I] is ${b}.`,'Line 4 uses the premise on line 1 and the outer assumption.'),yes(`[II] is ¬¬${b}.`,`Line 6 negates the inner assumption ¬${b}.`),
      yes(`Line 7 gives ${a} → ¬¬${b}.`,'The outer box still contains the conclusion of the inner deduction.'),
      no('Line 6 discharges both assumptions.','It cites only lines 3–5.'),no('The inner box hides the outer assumption.','An open enclosing box remains in scope.')],
     'Check which assumption each rule discharges. Negation introduction negates that assumption.',
-    [line(imp,'premise'),line(a,'assumption',1,true),line(`¬${b}`,'assumption',2,true),line('[I]','→ elim 1,2',2),line('⊥','¬ elim 3,4',2),line('[II]','¬ intro 3–5',1),line('[III]','→ intro 2–6')]);
+    [line(imp,'premise'),line(a,'assumption',1,true),line(`¬${b}`,'assumption',2,true),line('[I]','→ elim 2,1',2),line('⊥','¬ elim 4,3',2),line('[II]','¬ intro 3–5',1),line('[III]','→ intro 2–6')]);
   add('Classical reasoning','Which claims about the final step are correct?',`The intended conclusion is ${a}.`,
     [yes(`The box must assume ¬${a}.`,'Classical contradiction assumes the negation of its goal.'),yes('Line 5 uses contra (classical) on lines 3–4.','Those lines give a contradiction under the negated goal.'),
      yes(`Ordinary ¬ introduction on the box would give ¬¬${a}.`,'It prefixes another negation to the temporary assumption.'),
      no('Line 4 is a contradiction independent of line 3.','The premise on line 1 needs the temporary assumption to produce the contradiction.'),
      no(`Line 5 can copy ${a} from line 2.`,`Line 2 is ${b}, a different proposition.`)],
     'Identify the assumption, the contradiction reached inside its box, and the rule that discharges it.',
-    [line(`¬${a} → ⊥`,'premise'),line(b,'premise'),line('[assumption]','assumption',1,true),line('⊥','→ elim 1,3',1),line(a,'[rule]')]);
+    [line(`¬${a} → ⊥`,'premise'),line(b,'premise'),line('[assumption]','assumption',1,true),line('⊥','→ elim 3,1',1),line(a,'[rule]')]);
   add('Classical reasoning','Which formulas have a constructive proof with no premises?',`Use the usual introduction and elimination rules, including reasoning from ⊥. Omit contra (classical).`,
     [yes(`${a} → (${b} → ${a})`,'Keep the outer assumption available inside the inner box, then discharge both.'),yes(`(${a} ∧ ${b}) → (${b} ∨ ${c})`,'Extract the second conjunct and introduce the left disjunct.'),yes(`${a} → ¬¬${a}`,`Assume ${a} and then ¬${a}. The contradiction discharges the inner assumption.`),
      no(`¬¬${a} → ${a}`,'Removing double negation for an arbitrary proposition needs a classical principle.'),no(`(${a} ∨ ${b}) → ${a}`,`Even classically, ${a} = F and ${b} = T refutes this implication.`)],

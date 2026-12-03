@@ -159,6 +159,6 @@ test('successive papers replace every template and preserve grading, coverage an
     }
     previous=plan;
   }
-  assert.equal(seen.size,47);
+  assert.ok(seen.size>200);
   assert.equal(validPlan(Array(20).fill(0)),false);
 });

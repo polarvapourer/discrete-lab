@@ -1,3 +1,4 @@
+import {families,patternQuestion} from './term-patterns.js';
 import {makeMultiPaper} from './term-multi.js';
 import {random,shuffled,references} from './term-questions.js';
 
@@ -6,17 +7,35 @@ import {random,shuffled,references} from './term-questions.js';
 const topics=['Truth tables','Truth tables','Equivalence','Counterexamples','Counterexamples','Formal deduction','Box proofs','Proof by cases','Negation','Classical reasoning','Classical reasoning','Box proofs','Proof by cases','Equivalence','Sets','Sets','Relations','Functions','Graphs','Directed graphs'];
 const extraTopics=['Truth tables','Truth tables','Equivalence','Counterexamples','Counterexamples','Formal deduction','Box proofs','Proof by cases','Negation','Classical reasoning','Classical reasoning','Box proofs','Proof by cases','Equivalence','Sets','Sets','Relations','Functions','Graphs','Directed graphs','Functions','Relations','Graphs','Directed graphs','Sets','Truth tables','Box proofs'];
 const bankTopics=[...topics,...extraTopics];
+const groups=bankTopics.map((topic,id)=>({topic,start:id,size:1}));
+let total=bankTopics.length;
+for(const [topic,size] of families){
+  groups.push({topic,start:total,size});
+  total+=size;
+}
+export const templateCount=total;
+function groupOf(id){
+  return groups.find(g=>id>=g.start && id<g.start+g.size);
+}
 export const originalPlan=topics.map((_,i)=>i);
 export function validPlan(plan){
   return Array.isArray(plan) && plan.length===20 && new Set(plan).size===20 &&
-    plan.every((id,i)=>Number.isInteger(id) && id>=0 && id<bankTopics.length &&
-      topics.slice(i<14?0:14,i<14?14:20).includes(bankTopics[id])) &&
-    topics.every(t=>plan.filter(id=>bankTopics[id]===t).length===topics.filter(x=>x===t).length);
+    plan.every((id,i)=>Number.isInteger(id) && id>=0 && id<templateCount &&
+      topics.slice(i<14?0:14,i<14?14:20).includes(groupOf(id).topic)) &&
+    topics.every(t=>plan.filter(id=>groupOf(id).topic===t).length===topics.filter(x=>x===t).length);
 }
 export function choosePlan(seed,previous=[]){
   const rng=random(seed^0x21f763de);
-  const available=shuffled(bankTopics.map((_,i)=>i).filter(id=>!previous.includes(id)),rng);
-  const picked=topics.map(t=>available.splice(available.findIndex(id=>bankTopics[id]===t),1)[0]);
+  const recent=new Set(previous.map(groupOf));
+  const used=new Set();
+  const picked=topics.map(topic=>{
+    const candidates=groups.filter(g=>g.topic===topic && !used.has(g));
+    const fresh=candidates.filter(g=>!recent.has(g));
+    const pool=fresh.length?fresh:candidates;
+    const group=pool[Math.floor(rng()*pool.length)];
+    used.add(group);
+    return group.start+Math.floor(rng()*group.size);
+  });
   return [...shuffled(picked.slice(0,14),rng),...shuffled(picked.slice(14),rng)];
 }
 export function makeVariedPaper(seed,plan){
@@ -65,7 +84,7 @@ export function makeVariedPaper(seed,plan){
     [q+p,false,'Every obtainable string starts with '+p+'.'],[p+p+p,false,'Without appending, its length is a power of two. An appended letter can never disappear.']], 'Track the first letter and what happens to existing letters after each move.');
   add('Box proofs','Which statements justify filling the gap on line 4?', 'Goal: '+r,[
     [q+' belongs on line 3.',true,'Extract the right conjunct of line 1.'],
-    ['Line 4 can use → elim on lines 2 and 3.',true,'Line 3 supplies the antecedent.'],
+    ['Line 4 can use → elim 3,2.',true,'Line 3 supplies '+q+'. Line 2 supplies '+q+' → '+r+'.'],
     [p+' is sufficient on line 3 to apply line 2.',false,'The antecedent of line 2 is '+q+'.'],
     ['Line 4 must open an assumption box.',false,'Both inputs for implication elimination are already available.']], 'Match the antecedent to a complete earlier line.',
     [box(p+' ∧ '+q,'premise'),box(q+' → '+r,'premise'),box('[I]','∧ elim 1'),box(r,'[rule]')]);
@@ -157,5 +176,9 @@ export function makeVariedPaper(seed,plan){
     ['Copy line 1.',true,'The premise is still available.'],['Apply ∧ elim to line 3.',true,'Its right conjunct is the goal.'],
     ['Apply → intro to lines 2–3.',false,'There is no assumption box here.'],['Use ∧ intro on lines 1 and 2.',false,'That would produce a conjunction.']], 'Check both the rule and its resulting formula.',
     [box(p,'premise'),box(q,'premise'),box(q+' ∧ '+p,'∧ intro 2,1'),box(p,'[rule]')]);
-  return plan.map(id=>bank[id]);
+  return plan.map(id=>{
+    if(id<bank.length)return bank[id];
+    const group=groupOf(id);
+    return patternQuestion(groups.indexOf(group)-bank.length,id-group.start,seed^Math.imul(id,2654435761));
+  });
 }
