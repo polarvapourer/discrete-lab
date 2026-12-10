@@ -11,7 +11,7 @@ export function icon(name){const body=Object.hasOwn(icons,name)?icons[name]:'';r
 export const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textAt=(x,y,value,attr='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${attr}>${esc(value)}</text>`;
 function board(name,content,caption){return `<div class="board"><div class="boardtop"><span>${esc(name)}</span><span aria-hidden="true">＋</span></div>${content}<div class="legend">${esc(caption)}</div></div>`;}
-function svg(view,body,description){return `<svg class="fig" viewBox="${view}" role="img" aria-label="${esc(description)}" fill="#263f30">${body}</svg>`;}
+function svg(view,body,description){return `<svg class="fig" viewBox="${view}" role="img" aria-label="${esc(description)}" fill="#26200d">${body}</svg>`;}
 export const baseSets = {A:[1,2,3,4], B:[3,4,5,6]};
 export const universe=[1,2,3,4,5,6,7,8];
 export const fmt = xs=>xs.length?'{'+xs.join(', ')+'}':'∅';
@@ -22,13 +22,13 @@ export function vennFigure(sets=baseSets,selected=[],interactive=false){
  function numbers(group,cx,cy){
   const cols=group.length>4?2:1,rows=Math.ceil(group.length/cols),dy=Math.min(25,75/Math.max(1,rows-1));
   return group.map((n,i)=>{const x=cx+((i%cols)-(cols-1)/2)*17,y=cy+(Math.floor(i/cols)-(rows-1)/2)*dy;
-   return (interactive?`<g data-venn="${n}"><circle cx="${x}" cy="${y-5}" r="12" fill="transparent"/>`:'')+(selected.includes(n)?`<circle cx="${x}" cy="${y-5}" r="10" fill="#345c43"/>`:'')+textAt(x,y,n,`font-size="16" font-family="monospace" fill="${selected.includes(n)?'#fff':'#293e30'}"`)+(interactive?'</g>':'');}).join('');
+   return (interactive?`<g data-venn="${n}"><circle cx="${x}" cy="${y-5}" r="12" fill="transparent"/>`:'')+(selected.includes(n)?`<circle cx="${x}" cy="${y-5}" r="10" fill="#26200d"/>`:'')+textAt(x,y,n,`font-size="16" font-family="monospace" fill="${selected.includes(n)?'#fff':'#26200d'}"`)+(interactive?'</g>':'');}).join('');
  }
  const caption='A = '+fmt(sets.A)+'     ·     B = '+fmt(sets.B);
- const content='<circle cx="199" cy="99" r="83" fill="#d0e4cd" fill-opacity=".88" stroke="#699572" stroke-width="1.6"/><circle cx="295" cy="99" r="83" fill="#f4dca9" fill-opacity=".7" stroke="#ae9059" stroke-width="1.6"/>'+textAt(155,45,'A','font-family="Georgia" font-size="21" font-style="italic"')+textAt(338,45,'B','font-family="Georgia" font-size="21" font-style="italic"')+textAt(53,30,'U','font-family="Georgia" font-size="19" font-style="italic"')+numbers(groups[0],182,108)+numbers(groups[1],247,108)+numbers(groups[2],313,108)+numbers(groups[3],414,104);
+ const content='<circle cx="199" cy="99" r="83" fill="#f7d54a" fill-opacity=".88" stroke="#b88a00" stroke-width="1.6"/><circle cx="295" cy="99" r="83" fill="#c9b98a" fill-opacity=".7" stroke="#7c6a3a" stroke-width="1.6"/>'+textAt(155,45,'A','font-family="Georgia" font-size="21" font-style="italic"')+textAt(338,45,'B','font-family="Georgia" font-size="21" font-style="italic"')+textAt(53,30,'U','font-family="Georgia" font-size="19" font-style="italic"')+numbers(groups[0],182,108)+numbers(groups[1],247,108)+numbers(groups[2],313,108)+numbers(groups[3],414,104);
  return board('Venn diagram',svg('35 0 420 194',content,caption+'; U contains the integers 1 to 8.'),caption+'     ·     U = {1, …, 8}');
 }
-const marker='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4e745e"/></marker></defs>';
+const marker='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c4500"/></marker></defs>';
 export function relationFigure(pairs,editable=false){
  const rows=[1,2,3],header='<tr><th scope="col">R</th>'+rows.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr>';
  const body=rows.map(a=>'<tr><th scope="row">'+a+'</th>'+rows.map(b=>{const pair=''+a+b,yes=pairs.includes(pair);return '<td>'+(editable?`<button class="matrixbtn" data-pair="${pair}" aria-label="Pair (${a}, ${b})" aria-pressed="${yes}">${yes?'✓':'·'}</button>`:`<span aria-label="${yes?'present':'absent'}">${yes?'✓':'–'}</span>`)+'</td>';}).join('')+'</tr>').join('');
@@ -37,10 +37,10 @@ export function relationFigure(pairs,editable=false){
 export function mappingFigure(values,targets){
  const letters=['a','b','c'], yy=(i,n)=>n===1?94:48+110*i/(n-1);
  let body=marker+textAt(130,20,'Domain','font-size="14"')+textAt(330,20,'Codomain','font-size="14"');
- values.forEach((v,i)=>{body+=`<path d="M146 ${yy(i,3)} L311 ${yy(v-1,targets)}" stroke="#4e745e" stroke-width="2" marker-end="url(#arrow)"/>`;});
- function node(x,y,v,color){return `<circle cx="${x}" cy="${y}" r="15" fill="${color}" stroke="#80947d"/>`+textAt(x,y+5,v,'font-size="16"');}
- values.forEach((_,i)=>body+=node(130,yy(i,3),letters[i],'#d7e8d2'));
- for(let i=0;i<targets;i++)body+=node(330,yy(i,targets),i+1,'#f6e2b7');
+ values.forEach((v,i)=>{body+=`<path d="M146 ${yy(i,3)} L311 ${yy(v-1,targets)}" stroke="#5c4500" stroke-width="2" marker-end="url(#arrow)"/>`;});
+ function node(x,y,v,color){return `<circle cx="${x}" cy="${y}" r="15" fill="${color}" stroke="#9a7a1a"/>`+textAt(x,y+5,v,'font-size="16"');}
+ values.forEach((_,i)=>body+=node(130,yy(i,3),letters[i],'#fbe48a'));
+ for(let i=0;i<targets;i++)body+=node(330,yy(i,targets),i+1,'#fffdf3');
  const caption=values.map((v,i)=>letters[i]+' ↦ '+v).join('     ·     ');
  return board('Mapping diagram',svg('55 0 350 185',body,caption+'. Codomain: 1 to '+targets),caption);
 }
@@ -48,8 +48,8 @@ export function graphFigure(edges,directed){
  const xy={A:[80,105],B:[164,29],C:[328,46],D:[383,138],E:[204,158]};
  let body=marker;
  for(const [from,to] of edges){const [x,y]=xy[from],[a,b]=xy[to],len=Math.hypot(a-x,b-y),dx=(a-x)/len,dy=(b-y)/len;
- body+=`<line x1="${x+dx*18}" y1="${y+dy*18}" x2="${a-dx*19}" y2="${b-dy*19}" stroke="#4e745e" stroke-width="2.3" ${directed?'marker-end="url(#arrow)"':''}/>`;}
- for(const [k,[x,y]] of Object.entries(xy)){body+=`<circle cx="${x}" cy="${y}" r="17" fill="#d4e5cd" stroke="#708f70" stroke-width="1.7"/>`+textAt(x,y+6,k,'font-size="17"');}
+ body+=`<line x1="${x+dx*18}" y1="${y+dy*18}" x2="${a-dx*19}" y2="${b-dy*19}" stroke="#5c4500" stroke-width="2.3" ${directed?'marker-end="url(#arrow)"':''}/>`;}
+ for(const [k,[x,y]] of Object.entries(xy)){body+=`<circle cx="${x}" cy="${y}" r="17" fill="#fbe48a" stroke="#9a7a1a" stroke-width="1.7"/>`+textAt(x,y+6,k,'font-size="17"');}
  const caption=edges.map(e=>e[0]+(directed?' → ':'—')+e[1]).join('   ·   ')||'No edges';
  return board(directed?'Directed graph':'Undirected graph',svg('48 0 375 182',body,caption),caption);
 }

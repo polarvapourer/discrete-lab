@@ -93,15 +93,15 @@ function drawing(caption, viewBox, contents) {
 }
 
 function network(points, links, directed=false) {
-  const marker = directed ? '<defs><marker id="paperArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#264a3e"/></marker></defs>' : '';
+  const marker = directed ? '<defs><marker id="paperArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#26200d"/></marker></defs>' : '';
   const edges = links.map(([a,b]) => {
     const [x,y] = points[a], [u,v] = points[b];
     const length = Math.hypot(u-x,v-y);
     const dx = (u-x)/length, dy = (v-y)/length;
-    return `<line x1="${x+14*dx}" y1="${y+14*dy}" x2="${u-14*dx}" y2="${v-14*dy}" stroke="#264a3e" stroke-width="2" ${directed?'marker-end="url(#paperArrow)"':''}/>`;
+    return `<line x1="${x+14*dx}" y1="${y+14*dy}" x2="${u-14*dx}" y2="${v-14*dy}" stroke="#26200d" stroke-width="2" ${directed?'marker-end="url(#paperArrow)"':''}/>`;
   });
   const nodes = Object.entries(points).map(([label,[x,y]]) =>
-    `<circle cx="${x}" cy="${y}" r="13" fill="#eef3ec" stroke="#264a3e"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="middle" fill="#183f34">${label}</text>`);
+    `<circle cx="${x}" cy="${y}" r="13" fill="#fdf6d6" stroke="#26200d"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="middle" fill="#26200d">${label}</text>`);
   return marker+edges.join('')+nodes.join('');
 }
 
@@ -109,7 +109,7 @@ const diagrams = {
   'sets-venn': {
     after:3,
     html:drawing('Venn diagram showing all four regions', '0 0 310 170',
-      '<rect x="8" y="8" width="294" height="154" rx="8" fill="#fff" stroke="#183f34"/><circle cx="120" cy="86" r="50" fill="#dceadb" fill-opacity=".8" stroke="#264a3e"/><circle cx="184" cy="86" r="50" fill="#f3dfb0" fill-opacity=".55" stroke="#735d31"/><g fill="#183f34" font-size="14" text-anchor="middle"><text x="99" y="31">French</text><text x="205" y="31">Spanish</text><text x="102" y="90">12</text><text x="152" y="90">7</text><text x="204" y="90">9</text><text x="265" y="135">6</text></g>'),
+      '<rect x="8" y="8" width="294" height="154" rx="8" fill="#fff" stroke="#26200d"/><circle cx="120" cy="86" r="50" fill="#f7d54a" fill-opacity=".8" stroke="#26200d"/><circle cx="184" cy="86" r="50" fill="#c9b98a" fill-opacity=".55" stroke="#7c6a3a"/><g fill="#26200d" font-size="14" text-anchor="middle"><text x="99" y="31">French</text><text x="205" y="31">Spanish</text><text x="102" y="90">12</text><text x="152" y="90">7</text><text x="204" y="90">9</text><text x="265" y="135">6</text></g>'),
   },
   'relations-hasse': {
     after:2,

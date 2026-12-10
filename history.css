@@ -1,7 +1,7 @@
 .history {padding-block:1.5rem 3rem}
 .history h1 {font:normal clamp(2rem,5vw,3rem)/1.12 var(--serif);color:var(--ink)}
 .history select {font:inherit;padding:.4rem}
-.history-entry {margin:.6rem 0;padding:.85rem 1rem;background:white;border:1px solid var(--rule);border-radius:8px;overflow-wrap:anywhere}
+.history-entry {margin:.6rem 0;padding:.85rem 1rem;background:#fffdf3;border:1px solid var(--rule);border-radius:8px;overflow-wrap:anywhere}
 .history-entry summary {cursor:pointer}
 .history-entry summary strong,.history-entry summary span {display:block;margin:.25rem 0}
 .history-entry summary small {font-weight:normal;color:var(--muted)}
