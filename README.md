@@ -44,4 +44,4 @@ The exercises follow the topics and conventions in Søren Riis’s ECS407U Week 
 
 ## License
 
-This project is licensed under the [License](https://github.com/polarvapourer/discrete-lab/blob/main/LICENSE).
+This project is licensed under the [License](https://github.com/polarvapourer/discrete-lab#).
