@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "term-test.html"
+        ],
+        "createdAt": "2026-12-10T23:30:21.277Z",
+        "reason": "Warm yellow-tinted surfaces are the palette the user explicitly requested (yellow UI); not a reflex default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sets.html"
+        ],
+        "createdAt": "2026-12-10T23:30:21.431Z",
+        "reason": "Warm yellow-tinted surfaces are the palette the user explicitly requested (yellow UI); not a reflex default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "paper.html"
+        ],
+        "createdAt": "2026-12-10T23:30:21.561Z",
+        "reason": "Warm yellow-tinted surfaces are the palette the user explicitly requested (yellow UI); not a reflex default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-10T23:30:21.696Z",
+        "reason": "Warm yellow-tinted surfaces are the palette the user explicitly requested (yellow UI); not a reflex default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "history.html"
+        ],
+        "createdAt": "2026-12-10T23:30:21.803Z",
+        "reason": "Warm yellow-tinted surfaces are the palette the user explicitly requested (yellow UI); not a reflex default"
+      }
+    ]
+  }
+}
