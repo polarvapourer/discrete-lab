@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./style.css?v=sets-2"><link rel="stylesheet" href="./term-test.css">
+<title>Notes page · Discrete Lab</title>
+<style>
+#notesView .exam-card h1 {font-size:1.75rem;margin:0 0 .5rem 0;font-weight:normal}
+#notesView .exam-card h2 {font-size:1.1rem;color:var(--text-muted);margin:0 0 .75rem 0;font-weight:500}
+</style>
+</head>
+<body>
+<header><div class="top wrap"><a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a><div class="divider"></div>
+<nav aria-label="Main navigation"><a href="./">Workspace</a><a href="./exam.html">January exam</a><a href="./term-test.html">Term test</a><a href="./history.html">Attempt history</a></nav></div></header>
+<main class="wrap" id="notesView"><section class="exam-intro"><h1>Exam preparation notes</h1><p>Quick reference for logic and discrete structures topics.</p></section>
+<div class="exam-layout">
+<section class="exam-card"><h1>Logic</h1>
+<h2>Truth tables</h2>
+<ul><li><strong>Implication (p → q)</strong>: False only when p=T, q=F. Otherwise true.</li>
+<li><strong>Biconditional (p ↔ q)</strong>: True when both sides have same truth value.</li>
+<li><strong>Contrapositive: (p → q) ≡ (¬q → ¬p)</strong></li>
+</ul>
+<h2>De Morgan's Laws</h2>
+<ul>
+<li>¬(p ∧ q) ≡ ¬p ∨ ¬q</li>
+<li>¬(p ∨ q) ≡ ¬p ∧ ¬q</li>
+</ul>
+<h2>Negation of Quantifiers</h2>
+<ul><li>¬∀x P(x) ≡ ∃x ¬P(x)</li>
+<li>¬∃x P(x) ≡ ∀x ¬P(x)</li>
+</ul>
+<h2>Proof rules</h2>
+<ul>
+<li><strong>Modus ponens</strong>: p→q, p ⊢ q</li>
+<li><strong>Hypothetical syllogism</strong>: p→q, q→r ⊢ p→r</li>
+<li><strong>Proof by cases (∨ elim)</strong>: p∨q, p→r, q→r ⊢ r</li>
+</ul>
+</section>
+
+<section class="exam-card"><h1>Discrete Structures</h1>
+<h2>Sets</h2>
+<ul><li>∩ : intersection, elements in both</li>
+<li>∪ : union, elements in either</li>
+<li>ᶜ : complement, elements not in set</li>
+<li>|A ∩ B| = |A| + |B| - |A ∪ B| (inclusion-exclusion)</li>
+</ul>
+<h2>Relations</h2>
+<ul>
+<li><strong>Reflexive</strong>: (a,a) ∈ R for all a</li>
+<li><strong>Symmetric</strong>: (a,b) ∈ R ⇒ (b,a) ∈ R</li>
+<li><strong>Transitive</strong>: (a,b),(b,c) ∈ R ⇒ (a,c) ∈ R</li>
+<li><strong>Equivalence class</strong>: [a] = {x : xRa}</li>
+</ul>
+<h2>Functions</h2>
+<ul>
+<li><strong>Injective</strong>: f(a)=f(b) ⇒ a=b (one-to-one)</li>
+<li><strong>Surjective</strong>: for every y in codomain, ∃x with f(x)=y</li>
+<li><strong>Bijective</strong>: both injective and surjective</li>
+<li>Composition: (f∘g)(x) = f(g(x))</li>
+</ul>
+<h2>Graphs</h2>
+<ul>
+<li><strong>Tree</strong>: connected, acyclic, n vertices ⇒ n-1 edges</li>
+<li><strong>Directed graph</strong>: edge has direction A→B</li>
+<li><strong>Out-degree</strong>: number of edges leaving a vertex</li>
+</ul>
+</section>
+
+<aside class="notes"><p><strong>Print tip</strong>: Use browser print dialog, select "A4" paper size, and ensure "Background graphics" is enabled for colors.</p>
+<p><strong>Time-saving</strong>: Print double-sided; Logic section fits half of one page.</p></aside>
+</div></main>
+</body></html>
