@@ -1,7 +1,8 @@
 import {saveRecord,figureText} from './attempt-store.js';
 import {esc,figure} from './diagrams.js';
-import {makeExam,examSize,logicCount} from './exam-questions.js';
+import {makeExam,examSize,logicCount,marksPerQuestion} from './exam-questions.js';
 import {examDate,examVenue,examDurationMinutes} from './exam-config.js';
+import {multiMarks} from './term-multi.js';
 
 const key = 'discrete-lab-exam-v1';
 const view = document.getElementById('examView');
@@ -17,7 +18,23 @@ function paperFor(seed) {
 }
 function validAnswer(answer, q) {
   if(answer === null) return true;
-  return Number.isInteger(answer) && answer >= 0 && answer < q.choices.length;
+  if (!Array.isArray(answer)) return false;
+  return answer.every(idx => Number.isInteger(idx) && idx >= 0 && idx < q.choices.length);
+}
+
+// Migrate legacy single-answer format to multi-select format
+function migrateAnswers(rawAnswers, paper) {
+  if (!Array.isArray(rawAnswers) || rawAnswers.length !== examSize) return null;
+  const migrated = rawAnswers.map((x, i) => {
+    // Old format: single integer answer
+    if (Number.isInteger(x) && x >= 0 && x < paper[i].choices.length) {
+      return [x];
+    }
+    // New format: already an array
+    if (Array.isArray(x)) return x;
+    return null;
+  });
+  return migrated?.every(arr => arr !== null) ? migrated : null;
 }
 
 function read() {
@@ -32,12 +49,16 @@ function read() {
         ? s.deadline === null && Number.isSafeInteger(s.remainingMs) && s.remainingMs > 0 && s.remainingMs <= s.minutes * 60000
         : Number.isSafeInteger(s.deadline) && s.deadline > 0) &&
       Number.isInteger(s.at) && s.at >= 0 && s.at < examSize &&
-      Array.isArray(s.answers) && s.answers.length === examSize && s.answers.every((x, i) => validAnswer(x, paperFor(s.seed)[i])) &&
+      Array.isArray(s.answers) && s.answers.length === examSize &&
       Array.isArray(s.flags) && s.flags.length === examSize && s.flags.every(x => typeof x === 'boolean') &&
       ['active', 'paused', 'submitted', 'expired'].includes(s.phase)) {
+      const paper = paperFor(s.seed);
+      const migrated = migrateAnswers(s.answers, paper);
+      if (!migrated) return null;
       const startedAt = Number.isSafeInteger(s.startedAt) && s.startedAt >= 0 && s.startedAt <= 8640000000000000 ? s.startedAt : null;
       const recordedTime = s.phase === 'submitted' && Number.isSafeInteger(s.elapsedMs) && s.elapsedMs >= 0 && s.elapsedMs <= s.minutes * 60000;
-      return {startedAt, format: 'single', seed: s.seed, minutes: s.minutes, deadline: s.deadline, phase: s.phase, at: s.at, answers: [...s.answers], flags: [...s.flags], ...(s.phase === 'paused' ? {remainingMs: s.remainingMs} : {}), ...(recordedTime ? {elapsedMs: s.elapsedMs} : {})};
+      const format = s.format === 'single' ? 'multi' : s.format;
+      return {startedAt, format, seed: s.seed, minutes: s.minutes, deadline: s.deadline, phase: s.phase, at: s.at, answers: migrated, flags: [...s.flags], ...(s.phase === 'paused' ? {remainingMs: s.remainingMs} : {}), ...(recordedTime ? {elapsedMs: s.elapsedMs} : {})};
     }
   } catch { /* A browser with storage disabled can still run a paper. */ }
   return null;
@@ -52,7 +73,7 @@ function save() {
 }
 
 function countAnswers() {
-  return state.answers.filter(x => x !== null).length;
+  return state.answers.filter(selections => selections?.length).length;
 }
 
 function recordExam(result, rows) {
@@ -91,7 +112,7 @@ function problem(q) {
     let formula = esc(line.formula);
     for(let depth = line.depth; depth > 0; depth--) {
       const opens = line.start && line.depth === depth;
-      const closes = !next || next.depth < depth || (next.start && next.depth === depth);
+      const closes = !next || next.depth < depth || (next.start && line.depth === depth);
       const classes = ['inside', opens ? 'starts' : '', closes ? 'ends' : ''].filter(Boolean).join(' ');
       formula = '<span class="' + classes + '">' + formula + '</span>';
     }
@@ -114,7 +135,7 @@ function intro() {
     <h1 data-title tabindex="-1">January practice exam</h1>
     <p>Generate your own paper with 14 logic questions and six discrete structures questions. Select your answers online, then review the reasoning after you finish.</p></section>
     <div class="exam-layout"><section class="exam-card"><h2>Generate a practice paper</h2>
-    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. Select one answer (A-D) for each question. Each question is worth 1 mark. Answer every question before submitting.</p>
+    <p>Work through truth tables, equivalence, counterexamples and box proofs, followed by sets, relations, functions, graphs, trees and directed graphs. Select all that apply for each question. Each question is worth ${marksPerQuestion} marks. Incorrect selections subtract marks. Leave unanswered questions score zero.</p>
     <form id="startExam"><label for="examMinutes"><strong>Time allowance in minutes</strong></label>
     <input id="examMinutes" name="minutes" type="number" min="1" max="240" step="1" required value="${state?.minutes ?? examDurationMinutes}" aria-describedby="extraTime">
     <p id="extraTime">The standard exam is 150 minutes (2 hours 30 minutes). The timer starts when you generate the paper.</p>
@@ -128,25 +149,29 @@ function intro() {
 
 function active() {
   if(confirming) return statusBar() + `<section class="exam-card"><h2 data-title tabindex="-1">Submit your paper?</h2>
-    <p>You have answered ${countAnswers()} of ${examSize} questions. ${examSize - countAnswers()} unanswered · ${state.flags.filter(Boolean).length} flagged. Submitting ends this attempt and opens the explanations.</p>
+    <p>You have selected ${countAnswers()} of ${examSize} questions. ${examSize - countAnswers()} unanswered · ${state.flags.filter(Boolean).length} flagged. Submitting ends this attempt and opens the explanations.</p>
     <div class="actions"><button class="primary" data-act="submit">Submit paper</button><button class="secondary" data-act="back">Keep working</button></div></section>`;
   const i = state.at, q = paper[i];
+  const picks = state.answers[i] ?? [];
   return statusBar() + `<div class="exam-layout"><section class="exam-card">
     <span class="kicker">${i < logicCount ? 'Logic' : 'Discrete structures'} · Question ${i + 1} of ${examSize}</span>
     <h2 data-title tabindex="-1">${esc(q.prompt)}</h2>${problem(q)}
-    <fieldset><legend>Select one answer (A-D)</legend>${q.choices.map((choice, j) => `<label class="exam-option"><input name="answer" type="radio" value="${j}" ${state.answers[i] === j ? 'checked' : ''}>
-      <span class="exam-option-letter">${String.fromCharCode(65 + j)}</span><span>${esc(choice)}</span></label>`).join('')}</fieldset>
+    <fieldset><legend>Select all that apply (A-D). Each option is worth ${marksPerQuestion} marks. Incorrect selections subtract marks.</legend>${q.choices.map((choice, j) => {
+      const checked = picks.includes(j);
+      return `<label class="exam-option"><input name="answer" type="checkbox" value="${j}" ${checked ? 'checked' : ''}>
+        <span class="exam-option-letter">${String.fromCharCode(65 + j)}</span><span>${esc(choice)}</span></label>`;
+    }).join('')}</fieldset>
     <label><input type="checkbox" id="flagQuestion" ${state.flags[i] ? 'checked' : ''}> Flag for review</label>
     <div class="genpaging"><button class="secondary" data-act="prev" ${i === 0 ? 'disabled' : ''}>Previous</button>
     ${i === examSize - 1 ? '<button class="primary" data-act="finish">Finish paper</button>' : '<button class="primary" data-act="next">Next question</button>'}</div></section>
-    <aside class="exam-card"><h3>Your paper</h3><p id="answeredCount">${countAnswers()} of ${examSize} answered</p><div id="examNav" class="exam-index">${paper.map((_, j) => navButton(j)).join('')}</div>
-    <p>Shaded numbers are answered. An asterisk marks a flagged question.</p><button class="secondary" data-act="finish">Finish and review</button>
+    <aside class="exam-card"><h3>Your paper</h3><p id="answeredCount">${countAnswers()} of ${examSize} questions answered</p><div id="examNav" class="exam-index">${paper.map((_, j) => navButton(j)).join('')}</div>
+    <p>Shaded numbers show selected answers. An asterisk marks a flagged question.</p><button class="secondary" data-act="finish">Finish and review</button>
     ${storageAvailable ? '' : '<p>This browser cannot save your attempt. Keep this tab open.</p>'}</aside></div>`;
 }
 
 function navButton(i) {
-  const answered = state.answers[i] !== null, flagged = state.flags[i];
-  return `<button type="button" class="${answered ? 'answered' : ''} ${flagged ? 'flagged' : ''}" data-jump="${i}" aria-label="Question ${i + 1}, ${answered ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}" ${i === state.at ? 'aria-current="step"' : ''}>${i + 1}${flagged ? '*' : ''}</button>`;
+  const selections = state.answers[i], answered = selections?.length > 0, flagged = state.flags[i];
+  return `<button type="button" class="${answered ? 'answered' : ''} ${flagged ? 'flagged' : ''}" data-jump="${i}" aria-label="Question ${i + 1}, ${answered ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}" ${i === state.at ? 'aria-current="step"' : ''}>${i + 1}${selections?.length > 0 ? ' ✓' : ''}${flagged ? '*' : ''}</button>`;
 }
 
 function durationLabel(){
@@ -158,24 +183,30 @@ function durationLabel(){
 
 function results() {
   const duration = durationLabel();
-  const marks = paper.map((q, i) => Number(q.answer === state.answers[i]));
+  const marks = paper.map((q, i) => multiMarks(q, state.answers[i]));
   const score = marks.reduce((a, b) => a + b, 0);
   const logic = marks.slice(0, logicCount).reduce((a, b) => a + b, 0);
-  const correct = marks.map(m => m === 1);
+  const correct = paper.map((q, i) => {
+    const picks = state.answers[i] ?? [];
+    const correctIndices = q.options.map((o, j) => o.correct).map((c, j) => c ? j : -1).filter(x => x >= 0).sort((a, b) => a - b);
+    const selectedIndices = picks.sort((a, b) => a - b);
+    return JSON.stringify(correctIndices) === JSON.stringify(selectedIndices);
+  });
 
-  recordExam((state.phase === 'expired' ? 'Time expired' : 'Submitted') + ' · ' + score + '/' + examSize + ' marks · ' + duration,
+  recordExam((state.phase === 'expired' ? 'Time expired' : 'Submitted') + ' · ' + score + '/' + (examSize * marksPerQuestion) + ' marks · ' + duration,
     paper.map((q, i) => {
-      const answer = state.answers[i];
-      const picks = answer === null ? [] : [answer];
-      const solution = [q.choices[q.answer]];
+      const picks = state.answers[i] ?? [];
+      const m = marks[i];
+      const correctIndices = q.options.map((o, j) => o.correct).map((c, j) => c ? j : -1).filter(x => x >= 0);
       const details = [
-        q.data, figureText(q.figure),
-        'Your answer: ' + (picks.length ? picks.map(j => q.choices[j]).join(' / ') : 'Unanswered'),
-        'Correct answer: ' + solution.join(' / '),
-        q.explanation,
-        ...(q.proof ? q.proof.map((l, j) => '  '.repeat(l.depth) + (j + 1) + '. ' + l.formula + ' · ' + l.reason) : [])
+        esc(q.data||''), esc(figureText(q.figure)),
+        'Selected: ' + (picks.length ? picks.map(j => String.fromCharCode(65 + j) + ': ' + esc(q.choices[j])).join(', ') : 'None'),
+        'Correct: ' + (correctIndices.length ? correctIndices.map(j => String.fromCharCode(65 + j)).join(', ') : 'None'),
+        'Score: ' + m + ' of ' + marksPerQuestion + ' marks',
+        esc(q.explanation||''),
+        ...(q.proof ? q.proof.map((l, j) => '  '.repeat(l.depth) + (j + 1) + '. ' + esc(l.formula) + ' · ' + esc(l.reason)) : [])
       ].filter(Boolean);
-      return {label: 'Q' + (i + 1) + ' · ' + score + '/' + examSize + ' marks · ' + q.prompt, details};
+      return {label: 'Q' + (i + 1) + ' · ' + m + '/' + marksPerQuestion + ' marks · ' + esc(q.prompt), details};
     }));
 
   const wrongIndices = paper.map((_, i) => i).filter(i => !correct[i]);
@@ -184,23 +215,29 @@ function results() {
   const correctIndices = paper.map((_, i) => i).filter(i => correct[i]);
   const flaggedIndices = paper.map((_, i) => i).filter(i => state.flags[i]);
 
-  return `<section class="exam-intro"><span class="kicker">${state.phase === 'expired' ? 'Time is up' : 'Paper submitted'}</span><h1 data-title tabindex="-1">${score} / ${examSize}</h1>
+  return `<section class="exam-intro"><span class="kicker">${state.phase === 'expired' ? 'Time is up' : 'Paper submitted'}</span><h1 data-title tabindex="-1">${score}/${examSize * marksPerQuestion}</h1>
     <p><strong>${duration}</strong></p>
-    <p>Logic ${logic}/${logicCount} · Discrete structures ${score - logic}/${examSize - logicCount}. Each practice question is worth 1 mark. Unanswered questions score zero.</p></section>
+    <p>Logic ${logic}/${logicCount * marksPerQuestion} · Discrete structures ${score - logic}/${marksPerQuestion * (examSize - logicCount)}. Unanswered questions score zero.</p></section>
     <div class="sectionhead"><h2>Review your paper</h2><button class="primary" data-act="new">Generate another paper</button></div>
-    <p>${examSize - score ? 'Questions where you lost marks appear first. Open any question to see the explanation.' : 'You answered every question correctly. Open a question to review its reasoning.'}</p>
-    ${wrongIndices.map(i => review(paper[i], i, correct)).join('')}${correctIndices.map(i => review(paper[i], i, correct)).join('')}
-    ${flagged ? '<div class="sectionhead"><h2>Flagged questions review</h2><p>Questions you marked for review:</p>' + flaggedIndices.map(i => review(paper[i], i, correct)).join('') + '</div>' : ''}
+    <p>${examSize - correctIndices.length ? 'Questions where you lost marks appear first. Open any question to see the explanation.' : 'You answered every question correctly. Open a question to review its reasoning.'}</p>
+    ${wrongIndices.map(i => review(paper[i], i, marks[i])).join('')}${correctIndices.map(i => review(paper[i], i, marks[i])).join('')}
+    ${flagged ? '<div class="sectionhead"><h2>Flagged questions review</h2><p>Questions you marked for review:</p>' + flaggedIndices.map(i => review(paper[i], i, marks[i])).join('') + '</div>' : ''}
     <p>Optional reading for logic: Huth and Ryan, <i>Logic in Computer Science</i>, chapter 1 on propositional logic.</p>`;
 }
 
-function review(q, i, correct) {
-  const answer = state.answers[i];
-  const isCorrect = correct[i];
-  const result = isCorrect ? 'Correct' : answer === null ? 'Unanswered' : 'Incorrect';
-  return `<details class="exam-card exam-review" ${!isCorrect ? 'open' : ''}><summary><strong>Q${i + 1} · ${result}</strong> · ${esc(q.topic || 'Question')}</summary>
+function review(q, i, mark) {
+  const picks = state.answers[i] ?? [];
+  const isCorrect = pick => {
+    const correctIndices = q.options.map((o, j) => o.correct).map((c, j) => c ? j : -1).filter(x => x >= 0);
+    const selectedIndices = pick.sort((a, b) => a - b);
+    return JSON.stringify(correctIndices) === JSON.stringify(selectedIndices);
+  };
+  const result = isCorrect(picks) ? 'Correct' : picks.length === 0 ? 'Unanswered' : 'Incorrect';
+  const correctIndices = q.options.map((o, j) => o.correct).map((c, j) => c ? j : -1).filter(x => x >= 0);
+  return `<details class="exam-card exam-review" ${!isCorrect(picks) ? 'open' : ''}><summary><strong>Q${i + 1} · ${result}</strong> · ${esc(q.topic || 'Question')}</summary>
     <h3>${esc(q.prompt)}</h3>${problem(q)}
-    ${answer === null ? '<p><strong>Your answer</strong> · Unanswered</p>' : `<p><strong>Your answer</strong> · ${String.fromCharCode(65 + answer)} · ${esc(q.choices[answer])}</p>${!isCorrect ? '<p><strong>Correct answer</strong> · ' + String.fromCharCode(65 + q.answer) + ' · ' + esc(q.choices[q.answer]) + '</p>' : ''}`}
+    ${picks.length === 0 ? '<p><strong>Your answer</strong> · Unanswered</p>' : `<p><strong>Your answer</strong> · ${picks.map(j => String.fromCharCode(65 + j) + ': ' + esc(q.choices[j])).join(', ')}</p>`}
+    ${!isCorrect(picks) ? `<p><strong>Correct answer</strong> · ${correctIndices.map(j => String.fromCharCode(65 + j)).join(', ')}</p>` : ''}
     ${q.explanation ? '<p><strong>Reasoning</strong> · ' + esc(q.explanation) + '</p>' : ''}
     <p class="reading">${esc(q.reading)}</p></details>`;
 }
@@ -240,7 +277,7 @@ view.addEventListener('submit', event => {
   let seed = crypto.getRandomValues(new Uint32Array(1))[0];
   if(seed === state?.seed) seed = (seed + 1) >>> 0;
   paper = paperFor(seed);
-  state = {startedAt: Date.now(), format: 'single', seed, minutes, deadline: Date.now() + minutes * 60000, phase: 'active', at: 0, answers: Array(examSize).fill(null), flags: Array(examSize).fill(false)};
+  state = {startedAt: Date.now(), format: 'multi', seed, minutes, deadline: Date.now() + minutes * 60000, phase: 'active', at: 0, answers: Array(examSize).fill(null), flags: Array(examSize).fill(false)};
   confirming = false; configuring = false; save(); render(true);
 });
 
@@ -250,7 +287,13 @@ view.addEventListener('change', event => {
     const choice = Number(event.target.value);
     const q = paper[state.at];
     if(!Number.isInteger(choice) || choice < 0 || choice >= q.choices.length) return;
-    state.answers[state.at] = choice;
+    if(!state.answers[state.at]) state.answers[state.at] = [];
+    const idx = state.answers[state.at].indexOf(choice);
+    if(event.target.checked) {
+      if(idx === -1) state.answers[state.at].push(choice);
+    } else {
+      if(idx > -1) state.answers[state.at].splice(idx, 1);
+    }
   }
   else if(event.target.id === 'flagQuestion') state.flags[state.at] = Boolean(event.target.checked);
   else return;

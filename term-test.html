@@ -3,11 +3,30 @@
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5c518"><title>Term test practice · Discrete Lab</title>
-<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css?v=sets-2"><link rel="stylesheet" href="./term-test.css">
-<script type="module" src="./term-test.js"></script>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css?v=sets-2">
+<link rel="stylesheet" href="./term-test.css">
 </head>
 <body>
-<header><div class="top wrap"><a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a><div class="divider"></div>
-<nav aria-label="Main navigation"><a href="./">Workspace</a><a href="./?generator=1">Generator</a><a href="./paper.html">Paper practice</a><a href="./term-test.html" aria-current="page">Term test</a><a href="./sets.html">Set calculator</a><a href="./history.html">Attempt history</a></nav></div></header>
+<header>
+<div class="top wrap">
+<a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a>
+<div class="divider"></div>
+<nav aria-label="Main navigation" id="mainNav">
+<a href="./">Workspace</a>
+<a href="./?generator=1">Generator</a>
+<a href="./paper.html">Paper practice</a>
+<a href="./term-test.html" aria-current="page">Term test</a>
+<a href="./exam.html">January exam</a>
+<a href="./sets.html">Set calculator</a>
+<button id="guide">Study guide</button>
+<a href="./history.html">Attempt history</a>
+</nav>
+</div>
+</header>
 <main class="wrap" id="exam"><div id="examView"></div><noscript><p>Enable JavaScript to generate and sit a practice paper.</p></noscript></main>
-</body></html>
+<dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close dialog">✕</button></div><div id="modalBody"></div></dialog>
+<script type="module" src="./nav-init.js"></script>
+<script type="module" src="./term-test.js"></script>
+</body>
+</html>

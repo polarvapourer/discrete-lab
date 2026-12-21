@@ -10,8 +10,23 @@
 </style>
 </head>
 <body>
-<header><div class="top wrap"><a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a><div class="divider"></div>
-<nav aria-label="Main navigation"><a href="./">Workspace</a><a href="./exam.html">January exam</a><a href="./term-test.html">Term test</a><a href="./history.html">Attempt history</a></nav></div></header>
+<header>
+<div class="top wrap">
+<a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a>
+<div class="divider"></div>
+<nav aria-label="Main navigation" id="mainNav">
+<button id="practice" aria-current="page">Workspace</button>
+<a id="generate" href="./?generator=1">Generator</a>
+<a id="paper" href="./paper.html">Paper practice</a>
+<a id="term-test" href="./term-test.html">Term test</a>
+<a id="exam" href="./exam.html">January exam</a>
+<a id="sets" href="./sets.html">Set calculator</a>
+<button id="guide">Study guide</button>
+<a id="history" href="./history.html">Attempt history</a>
+</nav>
+<button id="progress" class="progress"><span class="baricon" aria-hidden="true">▥</span><span id="total"></span></button>
+</div>
+</header>
 <main class="wrap" id="notesView"><section class="exam-intro"><h1>Exam preparation notes</h1><p>Quick reference for logic and discrete structures topics.</p></section>
 <div class="exam-layout">
 <section class="exam-card"><h1>Logic</h1>
@@ -69,4 +84,5 @@
 <aside class="notes"><p><strong>Print tip</strong>: Use browser print dialog, select "A4" paper size, and ensure "Background graphics" is enabled for colors.</p>
 <p><strong>Time-saving</strong>: Print double-sided; Logic section fits half of one page.</p></aside>
 </div></main>
+<script type="module" src="./nav-init.js"></script>
 </body></html>
