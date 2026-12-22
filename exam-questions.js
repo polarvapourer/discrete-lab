@@ -1,290 +1,559 @@
-// Exam questions for January exam mode
-// 150-minute full-length practice exam, tick-all format
-// Uses existing topics: Logic, Sets, Relations, Functions, Graphs
-// Pool: 30 logic + 16 discrete = 46 questions; papers draw 14 + 6 = 20 with no repeats
+// January exam question bank and paper generator, tick-all format.
+// Every string is plain text. The page escapes it once when it renders.
+import {random,shuffled,references} from './term-questions.js';
+import {choosePlan,makeVariedPaper} from './term-variety.js';
+import {examQuestionCount,examLogicCount} from './exam-config.js';
 
-import {random, shuffled, references} from './term-questions.js';
-import {esc} from './diagrams.js';
-
-export const paperVersion = 2;
-const examSize = 20;
-const logicCount = 14;
+// Raise this whenever a change to the bank alters the paper that a seed produces.
+export const paperVersion = 3;
 export const marksPerQuestion = 5;
 
+const discreteTopics = new Set(['Sets','Relations','Functions','Graphs','Trees','Directed graphs']);
+export const isLogic = q => !discreteTopics.has(q.topic);
+
+const yes = (text, why) => ({text, why, correct: true});
+const no = (text, why) => ({text, why, correct: false});
+const line = (formula, reason, depth = 0, start = false) => ({formula, reason, depth, start});
+const sets = pages => 'Week 8 lecture handout, PDF pages ' + pages;
+const structures = pages => 'Week 9 lecture slides, PDF pages ' + pages;
+
 // Ids are stable: correct a question in place and keep its id.
-function buildPools() {
-  const logicPool = [];
-  const discretePool = [];
-
-  function yes(text, why) { return {text, why, correct: true}; }
-  function no(text, why) { return {text, why, correct: false}; }
-
-  // Convert single-answer question to tick-all: correct choice becomes only correct option
-  function add(id, topic, prompt, choices, answer, explanation) {
-    if (!Array.isArray(choices) || choices.length < 1) {
-      throw new Error('Choices array required');
-    }
-    const options = choices.map((c, i) =>
-      i === answer ? yes(esc(c), explanation) : no(esc(c), 'This option is not selected in the correct answer.')
-    );
-    const q = {id, topic, prompt: esc(prompt), options, choices: choices.map(esc), reading: references[topic]};
-    if (logicPool.length < 30) {
-      logicPool.push(q);
-    } else {
-      discretePool.push(q);
-    }
-    return q;
-  }
-
-  // === LOGIC QUESTIONS (30 in pool, draw 14) ===
-
-  // Q1: Truth tables - implication
-  add('exam-q01', 'Truth tables', 'Which row(s) make (p → q) false?',
-    ['TT and FF', 'TF only', 'FT only', 'FF only'], 1,
-    'An implication p → q is false only when p is true and q is false (TF row).');
-
-  // Q2: Truth tables - biconditional
-  add('exam-q02', 'Truth tables', 'Which rows make (p ↔ q) true?',
-    ['TT, FF', 'TF, FT', 'TT, TF, FT, FF', 'TT only'], 0,
-    'A biconditional is true when both sides have the same truth value: both true (TT) or both false (FF). Both TT and FF give true, so the answer is "TT, FF".');
-
-  // Q3: Negation/Double negation
-  add('exam-q03', 'Negation', 'What is the negation of "All integers n satisfy n² ≥ 0"?',
-    ['No integers satisfy n² ≥ 0', 'Some integers satisfy n² < 0', 'All integers satisfy n² < 0', 'Cannot determine'], 1,
-    'The negation of ∀x P(x) is ∃x ¬P(x). So "not all integers n satisfy n² ≥ 0" means "there exists an integer n such that n² < 0".');
-
-  // Q4: De Morgan's law
-  add('exam-q04', 'Equivalence', '¬(p ∧ q) is equivalent to:',
-    ['¬p ∧ ¬q', '¬p ∨ ¬q', 'p ∨ ¬q', '¬(p ∨ q)'], 1,
-    'De Morgan\'s law: ¬(p ∧ q) ≡ ¬p ∨ ¬q. The negation of a conjunction becomes the disjunction of negations.');
-
-  // Q5: Logical argument validity
-  add('exam-q05', 'Counterexamples', 'An argument has premises: p → q, q → r, p, conclusion: r. Is it valid?',
-    ['No, the premises contradict', 'Yes, by hypothetical syllogism and modus ponens', 'Yes, by disjunctive syllogism', 'Cannot determine'], 1,
-    'This is valid. Hypothetical syllogism: p → q, q → r gives p → r. Then modus ponens gives r.');
-
-  // Q6: Box proofs - premise assumption
-  add('exam-q06', 'Box proofs', 'From p → (q ∨ r) and p, which rule gives q ∨ r?',
-    ['∧ intro', '→ elimination (modus ponens)', '∨ intro', '∧ elim'], 1,
-    'Implication elimination (modus ponens): from p → (q ∨ r) and p, infer q ∨ r.');
-
-  // Q7: Proof by cases
-  add('exam-q07', 'Proof by cases', 'From p ∨ q, p → r, q → r, which rule gives r?',
-    ['Modus ponens', 'Disjunctive syllogism', 'Proof by cases (∨ elim)', 'Conjunction elimination'], 2,
-    '∨ elim (proof by cases): from p ∨ q and (p → r) and (q → r), conclude r.');
-
-  // Q8: Counterexample to universal claim
-  add('exam-q08', 'Counterexamples', 'Claim: ∀n∈ℕ, n² + n + 41 is prime. Which n disproves it?',
-    ['n = 1', 'n = 2', 'n = 40', 'n = 41'], 2,
-    'For n = 40: 40² + 40 + 41 = 1681 = 41 × 41. This is not prime, so the claim is false.');
-
-  // Q9: Sets - basic operations
-  add('exam-q09', 'Sets', 'Given A = {1, 2, 3, 4}, B = {3, 4, 5, 6}, what is A ∩ B?',
-    ['{1, 2, 3, 4}', '{3, 4}', '{4, 5, 6}', '{1, 2, 5, 6}'], 1,
-    'The intersection A ∩ B contains elements in both sets. Common elements are 3 and 4, so A ∩ B = {3, 4}.');
-
-  // Q10: Sets - complement
-  add('exam-q10', 'Sets', 'If U = {1,2,3,4,5,6,7,8} and A = {2,4,6,8}, what is Aᶜ?',
-    ['{2, 4, 6, 8}', '{1, 3, 5, 7}', '{8}', '{0, 1, ..., 8}'], 1,
-    'The complement Aᶜ contains elements in U not in A. U \\ A = {1, 3, 5, 7}.');
-
-  // Q11: Sets - Venn diagram
-  add('exam-q11', 'Sets', 'In a group of 36 students, 20 study History, 16 study Geography, 8 study both. How many study neither?',
-    ['2', '4', '8', '12'], 2,
-    'Inclusion-exclusion: |H ∪ G| = 20 + 16 - 8 = 28. Neither = 36 - 28 = 8 students.');
-
-  // Q12: Sets - set builder
-  add('exam-q12', 'Sets', 'Which expresses even integers between -8 and 8?',
-    ['{x ∈ ℤ | -8 ≤ x ≤ 8}', '{x ∈ ℤ | x = 2k, -4 ≤ k ≤ 4}', '{x ∈ ℤ | x is even}', 'Both B and C'], 1,
-    'Option B: {x ∈ ℤ | x = 2k, -4 ≤ k ≤ 4} = {-8, -6, -4, -2, 0, 2, 4, 6, 8}.');
-
-  // Q13: Relations - reflexivity/symmetry
-  add('exam-q13', 'Relations', 'R = {(1,1),(2,2),(3,3),(1,2),(2,1)} on A = {1,2,3}. Properties?',
-    ['Reflexive only', 'Reflexive and symmetric only', 'Reflexive and transitive only', 'All properties'], 3,
-    'Reflexive: all diagonal pairs present. Symmetric: (1,2) and (2,1) both present. Transitive: (1,2),(2,1) and (1,1) exists, so verified.');
-
-  // Q14: Relations - equivalence
-  add('exam-q14', 'Relations', 'On {0,1,2,3,4,5}, aRb iff a ≡ b (mod 3). Which is NOT in class of 0?',
-    ['1', '2', '3', '4'], 1,
-    'Class of 0: {0, 3}. Element 1 has remainder 1, so it is not in the class of 0.');
-
-  // Q15: Functions - classify
-  add('exam-q15', 'Functions', 'Let f: ℤ → ℤ, f(n) = 2n. Classification?',
-    ['Surjective only', 'Injective only', 'Both', 'Neither'], 1,
-    'Injective: 2a = 2b ⇒ a = b. Surjective: codomain element 1 has no integer preimage (2n is always even).');
-
-  // Q16: Functions - inverse
-  add('exam-q16', 'Functions', 'If f(x) = 3x - 6, what is f⁻¹(0)?',
-    ['2', '0', '-2', '6'], 0,
-    'y = 3x - 6 → x = (y+6)/3. For y=0: f⁻¹(0) = 6/3 = 2. Check: f(2) = 0.');
-
-  // Q17: Functions - composition
-  add('exam-q17', 'Functions', 'f(x) = x + 4, g(x) = 2x. Compute (f ∘ g)(3).',
-    ['7', '8', '10', '14'], 2,
-    '(f ∘ g)(x) = f(g(x)) = f(2x) = 2x + 4. (f ∘ g)(3) = 2(3) + 4 = 10.');
-
-  // Q18: Graphs - tree
-  add('exam-q18', 'Trees', 'A tree has 12 vertices. How many edges?',
-    ['10', '11', '12', 'Cannot determine'], 1,
-    'A tree with n vertices has n - 1 edges. For n = 12, edges = 11.');
-
-  // Q19: Graphs - directed
-  add('exam-q19', 'Directed graphs', 'Digraph with A→B, B→C, C→A. Out-degree of B?',
-    ['0', '1', '2', '3'], 1,
-    'Out-degree counts arrows leaving a vertex. B→C is the only arrow leaving B, so out-degree = 1.');
-
-  // Q20: Graphs/Relations - connectivity
-  add('exam-q20', 'Relations', 'Graph with edges AB, BC, CD, DE, AC. Any bridge?',
-    ['AB or CD', 'None - 2-edge-connected', 'CD and DE', 'All are bridges'], 2,
-    'The graph contains cycle A-B-C-A. Edge AB is in cycle ABC, so not a bridge. Edges CD and DE are on the path C-D-E; removing CD disconnects E from the cycle, making CD a bridge. Removing DE disconnects E entirely, making DE a bridge. The bridges are CD and DE.');
-
-  // Q21-Q30: Additional pool questions (Logic)
-
-  // Q21: Truth tables - tautology
-  add('exam-q21', 'Truth tables', 'Which formula is a tautology?',
-    ['p → q', 'p → (p ∧ q)', 'p ∨ ¬p', 'p ∧ ¬p'], 2,
-    'p ∨ ¬p is always true regardless of p\'s value. This is the law of excluded middle.');
-
-  // Q22: Logical equivalence - implication
-  add('exam-q22', 'Equivalence', 'p → q is equivalent to:',
-    ['¬p ∧ q', '¬p ∨ q', 'p ∨ ¬q', '¬(p ∧ q)'], 1,
-    'Implication p → q means "if p then q", which is equivalent to "not p or q".');
-
-  // Q23: De Morgan's law - extended
-  add('exam-q23', 'Equivalence', 'Which is equivalent to ¬(A ∧ B ∧ C)?',
-    ['¬A ∧ ¬B ∧ ¬C', '¬A ∨ ¬B ∨ ¬C', 'A ∨ B ∨ C', 'ABC'], 1,
-    'De Morgan\'s law extends to multiple variables: ¬(A ∧ B ∧ C) ≡ ¬A ∨ ¬B ∨ ¬C.');
-
-  // Q24: Counterexample - divisibility
-  add('exam-q24', 'Counterexamples', 'Claim: For all n, n² ≥ 2n. Which disproves it?',
-    ['n = 1', 'n = 2', 'n = 3', 'None - always true'], 0,
-    'For n = 1: 1² = 1 and 2(1) = 2. Since 1 < 2, the claim is false.');
-
-  // Q25: Box proofs - double contradiction
-  add('exam-q25', 'Box proofs', 'Which formula can be derived from the contradiction at lines 3-5 assuming ¬P?',
-    ['P', '¬P', '⊥', 'Cannot determine'], 0,
-    'Classical contradiction: from ⊥ (contradiction) under assumption ¬P, we can derive ¬¬P, which classically gives P.');
-
-  // Q26: Proof structure
-  add('exam-q26', 'Proof by cases', 'A proof by cases divides possibilities into disjoint cases covering all options. What is this principle?',
-    ['Law of excluded middle', 'Deduction theorem', 'Proof by cases (∨ elim)', 'Double negation'], 2,
-    '∨ elim (proof by cases) states that if we have p ∨ q, and a proof of r from p, and a proof of r from q, then r follows.');
-
-  // Q27: Negation of quantifiers
-  add('exam-q27', 'Negation', 'What is the negation of "There exists an integer n such that n² < 0"?',
-    ['∀n, n² < 0', '∀n, n² ≥ 0', '∃n, n² = 0', 'No integers have negative squares'], 1,
-    'The negation of ∃x P(x) is ∀x ¬P(x). So "not (there exists n with n² < 0)" means "for all n, n² ≥ 0".');
-
-  // Q28: Logical equivalence - contrapositive
-  add('exam-q28', 'Equivalence', 'Which pair has the same truth values on all rows?',
-    ['(p → q) and (q → p)', '(p ∧ q) and (q ∧ p)', '(p ∨ r) and (p ∧ r)', '(p → q) and (¬q → ¬p)'], 3,
-    'Contrapositive: p → q is equivalent to ¬q → ¬p. This is called contraposition.');
-
-  // Q29: Box proofs - subproof scope
-  add('exam-q29', 'Box proofs', 'After line 4 closes the assumption box, which lines can be used?',
-    ['Lines 2 and 3', 'Lines 2, 3, 4', 'Only line 1', 'Lines 1, 3, 4'], 0,
-    'A closed assumption box cannot be referenced internally. After line 4 closes the box, only lines 1 and 2 (outside the box) may be used.');
-
-  // Q30: Sets - inclusion-exclusion
-  add('exam-q30', 'Sets', 'If |A| = 5, |B| = 7, and |A ∩ B| = 2, what is |A ∪ B|?',
-    ['10', '12', '14', 'Cannot determine'], 0,
-    'Inclusion-exclusion: |A ∪ B| = |A| + |B| - |A ∩ B| = 5 + 7 - 2 = 10.');
-
-  // Q31-Q40: Discrete pool (16 questions, draw 6)
-
-  // Q31: Relations - equivalence classes
-  add('exam-q31', 'Relations', 'For aRb where a ≡ 2 (mod 4) on {0,1,2,3,4}, which are in the same class as 0?',
-    ['1', '2', '4', '0, 4'], 3,
-    'Class of 0: {x | x ≡ 0 (mod 4)} = {0, 4}. Both 0 and 4 give remainder 0 when divided by 4.');
-
-  // Q32: Functions - injection
-  add('exam-q32', 'Functions', 'Which function is injective but not surjective from ℤ to ℤ?',
-    ['f(n) = n²', 'f(n) = 2n', 'f(n) = n + 1', 'f(n) = |n|'], 1,
-    'f(n) = 2n is injective (2a = 2b ⇒ a = b) but not surjective (odd integers have no preimage).');
-
-  // Q33: Graphs - handshaking lemma
-  add('exam-q33', 'Graphs', 'A graph has vertices with degrees 3, 3, 3, 3. How many edges?',
-    ['6', '12', '4', 'Cannot determine'], 1,
-    'Handshaking lemma: sum of degrees = 2|E|. So 3+3+3+3 = 12 = 2|E|, giving |E| = 6 edges.');
-
-  // Q34: Graph theory - bipartite
-  add('exam-q34', 'Graphs', 'Which graph is bipartite?',
-    ['Odd cycle', 'Even cycle', 'Complete graph K₅', 'Star graph'], 1,
-    'An even cycle can be 2-colored, making it bipartite. Odd cycles are not bipartite.');
-
-  // Q35: Relations - partial order
-  add('exam-q35', 'Relations', 'Which relation is a partial order on {1,2,3,4}?',
-    ['x R y if x ≤ y', 'x R y if x divides y', 'Both', 'Neither'], 2,
-    'Both ≤ and divisibility are partial orders: reflexive, antisymmetric, and transitive.');
-
-  // Q36: Functions - surjection
-  add('exam-q36', 'Functions', 'Which is a surjective function f: {1,2,3} → {a,b}?',
-    ['f(1)=a, f(2)=a, f(3)=a', 'f(1)=a, f(2)=b, f(3)=a', 'f(1)=a, f(2)=b, f(3)=b', 'None are surjective'], 2,
-    'For surjectivity, every codomain element must appear as output. f(2)=b gives b, and f(1)=a gives a.');
-
-  // Q37: Graphs - Euler trail
-  add('exam-q37', 'Graphs', 'A connected graph has exactly two vertices of odd degree. What can be said?',
-    ['It has an Euler circuit', 'It has an Euler trail', 'It has no trail', 'It has a Hamiltonian cycle'], 1,
-    'A connected graph has an Euler trail iff it has 0 or 2 vertices of odd degree. With 2 odd-degree vertices, it has an Euler trail.');
-
-  // Q38: Relations - comparability
-  add('exam-q38', 'Relations', 'In the partial order ≤ on {1,2,3}, which pairs are comparable?',
-    ['(1,2) and (2,1)', '(1,3) and (3,1)', 'All pairs', 'None are comparable'], 2,
-    'In a partial order, all elements are comparable to themselves, and 1 ≤ 2, 1 ≤ 3, 2 ≤ 3, etc. All pairs are comparable.');
-
-  // Q39: Functions - composition
-  add('exam-q39', 'Functions', 'Let f: A → B and g: B → C. What is g ∘ f?',
-    ['Domain A, codomain C', 'Domain B, codomain C', 'Domain A, codomain B', 'Cannot compose'], 0,
-    'g ∘ f maps A to C: for each a in A, f(a) in B, then g(f(a)) in C. Domain is A, codomain is C.');
-
-  // Q40: Graphs - trees and leaves
-  add('exam-q40', 'Trees', 'A tree has 10 vertices. How many leaves (degree 1) at minimum?',
-    ['1', '2', '9', 'Cannot determine'], 1,
-    'A tree with n ≥ 2 vertices has at least 2 leaves. This is a fundamental property of trees.');
-
-  // Q41: Box proofs - classical contradiction
-  add('exam-q41', 'Box proofs', 'Classical contradiction proves what?',
-    ['Direct proofs', 'Proofs by cases', 'Proofs by contradiction', 'All of the above'], 2,
-    'Classical contradiction: to prove P, assume ¬P, derive a contradiction, then conclude P. It proves proofs by contradiction.');
-
-  // Q42: Set operations
-  add('exam-q42', 'Sets', 'If A ⊆ B, which is always true?',
-    ['A ∩ B = A', 'A ∪ B = B', 'A - B = B', 'Both A and B'], 3,
-    'If A ⊆ B, then A ∩ B = A (intersection) and A ∪ B = B (union). Both are true.');
-
-  // Q43: Relations - transitivity test
-  add('exam-q43', 'Relations', 'R = {(1,2), (2,3), (1,3)} on {1,2,3}. Is it transitive?',
-    ['Yes', 'No', 'Cannot tell', 'Only if more pairs'], 0,
-    'Transitivity requires: if (a,b) and (b,c) are in R, then (a,c) must be in R. (1,2) and (2,3) are in R, and (1,3) is also in R. So transitive.');
-
-  // Q44: Graphs - connectivity
-  add('exam-q44', 'Graphs', 'A connected graph with 6 vertices and 8 edges is:',
-    ['Always a tree', 'Never connected', 'Maybe connected', 'Always connected'], 2,
-    'A tree has n-1 edges. With 6 vertices, a tree has 5 edges. With 8 edges (more), the graph may have cycles but can still be connected.');
-
-  // Q45: Functions - well-defined test
-  add('exam-q45', 'Functions', 'Is f(x) = x/2 well-defined as f: ℤ → ℤ?',
-    ['Yes', 'No', 'Only for even', 'Only for integers divisible by 2'], 1,
-    'If x is odd, x/2 is not an integer. So f does not map ℤ to ℤ. It is not well-defined as ℤ → ℤ.');
-
-  // Q46: Graphs - biconnected
-  add('exam-q46', 'Graphs', 'A connected graph has no bridges. What is this called?',
-    ['Tree', 'Biconnected', 'Circuit graph', 'Euler graph'], 1,
-    'A graph with no bridges is called biconnected. Removing any single edge leaves the graph connected.');
-
-  return {logicPool, discretePool};
+export const examBank = [];
+function add(id, topic, prompt, options, explanation, {data = '', proof = [], reading = references[topic]} = {}) {
+  examBank.push({id, topic, prompt, data, proof, options, explanation, reading});
 }
 
-const {logicPool, discretePool} = buildPools();
-export const examBank = [...logicPool, ...discretePool];
+// Q1: Truth tables - implication
+add('exam-q01', 'Truth tables', 'Which statements about the truth table of P → Q are true?', [
+  yes('P = T, Q = F makes P → Q false.', 'A true left side with a false right side is the one way an implication fails.'),
+  yes('P = F, Q = T makes P → Q true.', 'The left side is false, so the implication is true.'),
+  yes('P → Q is false on exactly one of the four rows.', 'Only P = T, Q = F makes it false.'),
+  no('P = F, Q = F makes P → Q false.', 'The left side is false, so the implication is true on this row.'),
+  no('P → Q is false whenever Q is false.', 'When P = F and Q = F, Q is false but P → Q is true.'),
+], 'P → Q is false only when P is true and Q is false. The other three rows make it true.');
 
+// Q2: Truth tables - biconditional
+add('exam-q02', 'Truth tables', 'Which statements about P ↔ Q are true?', [
+  yes('It is true when P and Q are both false.', 'The two sides agree, so P ↔ Q is true.'),
+  yes('It is true on exactly two of the four rows.', 'It is true on the rows TT and FF.'),
+  no('It is true when P is false and Q is true.', 'The two sides disagree, so P ↔ Q is false.'),
+  no('It is true only when P and Q are both true.', 'It is also true when both are false.'),
+], 'P ↔ Q is true exactly when P and Q have the same truth value. That gives the rows TT and FF.');
+
+// Q3: Negation of an "all" statement
+add('exam-q03', 'Negation', 'Which statements mean the same as the negation of "All integers n satisfy n² ≥ 0"?', [
+  yes('Some integer n satisfies n² < 0.', 'One integer that breaks the claim is exactly what the negation asserts.'),
+  yes('It is not the case that every integer n satisfies n² ≥ 0.', 'This puts "not" in front of the whole claim, which is its negation.'),
+  yes('At least one integer has a negative square.', 'This says "some integer n satisfies n² < 0" in words.'),
+  no('Every integer n satisfies n² < 0.', 'This is stronger than the negation, which needs only one failing integer.'),
+  no('No integer n satisfies n² ≥ 0.', 'This says that every integer fails, but the negation needs only one failing integer.'),
+], 'To negate "all have the property", say "at least one does not". The negation here happens to be false, because squares are never negative.');
+
+// Q4: De Morgan
+add('exam-q04', 'Equivalence', 'Which formulas are equivalent to ¬(P ∧ Q)?', [
+  yes('¬P ∨ ¬Q', 'This is De Morgan’s law: a conjunction fails when at least one part fails.'),
+  yes('P → ¬Q', 'It is false only when P and Q are both true, which is the one row where ¬(P ∧ Q) is false.'),
+  no('¬P ∧ ¬Q', 'When P = T and Q = F it is false, but ¬(P ∧ Q) is true.'),
+  no('¬(P ∨ Q)', 'When P = F and Q = T it is false, but ¬(P ∧ Q) is true.'),
+  no('P ∨ ¬Q', 'When P = T and Q = T it is true, but ¬(P ∧ Q) is false.'),
+], '¬(P ∧ Q) is false only when P and Q are both true. An equivalent formula must match it on all four rows.');
+
+// Q5: Valid argument with chained implications
+add('exam-q05', 'Counterexamples', 'Which statements about this argument are true?', [
+  yes('The conclusion R follows from the premises.', 'P and P → Q give Q. Then Q and Q → R give R.'),
+  yes('Using → elim twice derives R.', 'The first use gives Q and the second gives R.'),
+  yes('Every row that makes all three premises true also makes Q true.', 'P is true and P → Q is true, so Q must be true.'),
+  no('The premises contradict each other.', 'P = T, Q = T, R = T makes all three premises true.'),
+  no('P = T, Q = F, R = F is a counterexample.', 'On this row P → Q is false, so it does not make every premise true.'),
+], 'A counterexample must make every premise true and the conclusion false. Here P forces Q, and Q forces R, so no such row exists.',
+  {data: 'Premises: P → Q, Q → R, P. Conclusion: R.'});
+
+// Q6: Box proofs - implication elimination
+add('exam-q06', 'Box proofs', 'Which statements about continuing this proof are true?', [
+  yes('→ elim on lines 1 and 2 gives Q ∨ R.', 'Line 2 supplies P, the left side of line 1, so the right side follows.'),
+  yes('To use ∨ elim on Q ∨ R to reach a goal G, both cases must end in G.', 'You do not know which of Q and R holds, so each case has to reach the goal.'),
+  no('→ elim on lines 1 and 2 gives Q on its own.', 'The right side of line 1 is the whole formula Q ∨ R, not Q.'),
+  no('∨ intro is the rule that takes lines 1 and 2 to Q ∨ R.', '∨ intro needs Q or R as a line already. Neither has been derived.'),
+  no('∧ elim on line 1 gives Q ∨ R.', 'Line 1 is an implication. ∧ elim needs a conjunction.'),
+], 'Line 1 is an implication and line 2 is its left side, so → elim applies and gives the whole right side.',
+  {proof: [line('P → (Q ∨ R)', 'premise'), line('P', 'premise')]});
+
+// Q7: Proof by cases
+add('exam-q07', 'Proof by cases', 'You have P ∨ Q, P → R and Q → R as premises and want to prove R. Which statements are true?', [
+  yes('∨ elim finishes the proof once both cases end in R.', 'One box assumes P and the other assumes Q. Both must reach R.'),
+  yes('Each case uses → elim to reach R.', 'The P box uses P → R and the Q box uses Q → R.'),
+  yes('The proof does not need the classical rule.', '∨ elim and → elim are enough.'),
+  no('You may assume that P is the true side and skip the other case.', 'P ∨ Q does not say which side holds, so both cases are needed.'),
+  no('→ elim on P → R gives R straight away.', '→ elim also needs P, and P is not a premise.'),
+], 'Split P ∨ Q into two boxes, derive R in each box, and then apply ∨ elim.');
+
+// Q8: Counterexample to a claim about primes
+add('exam-q08', 'Counterexamples', 'Claim: n² + n + 41 is prime for every n ∈ ℕ. Which values of n disprove the claim?', [
+  no('n = 1', '1 + 1 + 41 = 43, which is prime.'),
+  no('n = 2', '4 + 2 + 41 = 47, which is prime.'),
+  no('n = 39', '1521 + 39 + 41 = 1601, which is prime.'),
+  yes('n = 40', '1600 + 40 + 41 = 1681 = 41 × 41, which is not prime.'),
+  yes('n = 41', '1681 + 41 + 41 = 1763 = 41 × 43, which is not prime.'),
+], 'A counterexample is any n for which the value is not prime. When n = 40, n² + n = 40 × 41. When n = 41, every term is a multiple of 41.');
+
+// Q9: Sets - intersection
+add('exam-q09', 'Sets', 'Let A = {1, 2, 3, 4} and B = {3, 4, 5, 6}. Which statements are true?', [
+  yes('A ∩ B = {3, 4}', '3 and 4 are the only elements in both sets.'),
+  yes('3 ∈ A ∩ B', '3 is in A and in B.'),
+  yes('|A ∩ B| = 2', 'The intersection {3, 4} has two elements.'),
+  no('A ∩ B = {1, 2, 5, 6}', 'These elements are each in exactly one of the sets.'),
+  no('5 ∈ A ∩ B', '5 is in B but not in A.'),
+], 'A ∩ B contains the elements that belong to both A and B.', {reading: sets('28–32')});
+
+// Q10: Sets - complement
+add('exam-q10', 'Sets', 'Let U = {1, 2, 3, 4, 5, 6, 7, 8} and A = {2, 4, 6, 8}. Which statements are true?', [
+  yes('Aᶜ = {1, 3, 5, 7}', 'These are the elements of U that are not in A.'),
+  yes('A ∪ Aᶜ = U', 'Each element of U is either in A or not in A.'),
+  yes('(Aᶜ)ᶜ = A', 'Taking the complement twice returns the original set.'),
+  no('A ∩ Aᶜ = {8}', 'No element is both in A and not in A, so the intersection is ∅.'),
+  no('Aᶜ stays the same if U becomes {1, 2, …, 10}.', '9 and 10 would join Aᶜ, because they are in the new U but not in A.'),
+], 'A complement is taken relative to the universe U, so Aᶜ = U \\ A.', {reading: sets('28–32')});
+
+// Q11: Sets - counting with two sets
+add('exam-q11', 'Sets', 'Of 36 students, 20 study History, 16 study Geography and 8 study both. Which statements are true?', [
+  yes('Exactly 8 students study neither subject.', '36 − 28 = 8.'),
+  yes('Exactly 28 students study at least one of the two subjects.', '20 + 16 − 8 = 28.'),
+  yes('Exactly 12 students study History but not Geography.', '20 − 8 = 12.'),
+  no('Exactly 4 students study neither subject.', '28 students study at least one subject, which leaves 8.'),
+  no('Exactly 36 students study at least one of the two subjects.', '20 + 16 = 36 counts the 8 students who study both twice.'),
+], 'Subtract the overlap once: |H ∪ G| = 20 + 16 − 8 = 28. The rest of the 36 study neither.', {reading: sets('43–44')});
+
+// Q12: Sets - set-builder notation
+add('exam-q12', 'Sets', 'Which expressions describe the set of even integers from −8 to 8 inclusive?', [
+  yes('{x ∈ ℤ : x = 2k for some k ∈ ℤ with −4 ≤ k ≤ 4}', 'Doubling −4, …, 4 gives −8, −6, …, 8.'),
+  yes('{2k : k ∈ {−4, −3, −2, −1, 0, 1, 2, 3, 4}}', 'This lists the doubles of the nine integers from −4 to 4.'),
+  no('{x ∈ ℤ : −8 ≤ x ≤ 8}', 'This also contains odd integers such as 1.'),
+  no('{x ∈ ℤ : x is even}', 'This also contains even integers outside the range, such as 10.'),
+  no('{2k : k ∈ ℕ and k ≤ 4}', 'This is {2, 4, 6, 8}. It misses 0 and the negative values.'),
+], 'The description must keep every even integer in the range and nothing else. Both the "even" condition and the bounds are needed.', {reading: sets('9–10')});
+
+// Q13: Relations - properties
+add('exam-q13', 'Relations', 'Let R = {(1,1), (2,2), (3,3), (1,2), (2,1)} on A = {1, 2, 3}. Which statements are true?', [
+  yes('R is reflexive.', '(1,1), (2,2) and (3,3) are all in R.'),
+  yes('R is symmetric.', '(1,2) and (2,1) are both present, and each other pair is its own reverse.'),
+  yes('R is transitive.', 'Every two-step path has its shortcut. For example, 1 to 2 to 1 needs (1,1), which is in R.'),
+  no('R is antisymmetric.', '(1,2) and (2,1) are both in R, but 1 ≠ 2.'),
+  no('R is a partial order.', 'A partial order must be antisymmetric, and R is not.'),
+], 'R is reflexive, symmetric and transitive, so it is an equivalence relation. Its classes are {1, 2} and {3}.', {reading: structures('15–31 and 47–50')});
+
+// Q14: Relations - equivalence classes modulo 3
+add('exam-q14', 'Relations', 'On {0, 1, 2, 3, 4, 5}, let a R b mean a ≡ b (mod 3). Which elements are not in the equivalence class of 0?', [
+  no('0', 'Every element is in its own class.'),
+  yes('1', '1 leaves remainder 1, not 0.'),
+  yes('2', '2 leaves remainder 2, not 0.'),
+  no('3', '3 leaves remainder 0, so it is in the class of 0.'),
+  yes('4', '4 leaves remainder 1, not 0.'),
+], 'The class of 0 is {0, 3}. Every other element of the set lies outside it.', {reading: structures('47–50')});
+
+// Q15: Functions - injective and surjective
+add('exam-q15', 'Functions', 'Let f: ℤ → ℤ be given by f(n) = 2n. Which statements are true?', [
+  yes('f is injective.', 'If 2m = 2n then m = n.'),
+  yes('No integer n satisfies f(n) = 1.', '2n is always even and 1 is odd.'),
+  yes('The image of f is the set of even integers.', 'Every even integer is 2n for some integer n, and every output is even.'),
+  no('f is surjective.', 'The codomain is ℤ, but no odd integer is an output.'),
+  no('f is a bijection.', 'A bijection must be surjective, and f is not.'),
+], 'Different inputs give different outputs, but the odd integers in the codomain are never reached.', {reading: structures('83–92')});
+
+// Q16: Functions - inverse
+add('exam-q16', 'Functions', 'Let f: ℝ → ℝ be given by f(x) = 3x − 6. Which statements are true?', [
+  yes('f⁻¹(0) = 2', 'f(2) = 6 − 6 = 0, so the inverse sends 0 back to 2.'),
+  yes('f⁻¹(y) = (y + 6) / 3', 'Solve y = 3x − 6 for x: add 6, then divide by 3.'),
+  no('f⁻¹(0) = −2', 'f(−2) = −12, not 0.'),
+  no('f⁻¹(y) = (y − 6) / 3', 'Undoing "subtract 6" means adding 6, not subtracting it again.'),
+  no('f⁻¹(0) = −6', 'f(0) = −6. That is the output for input 0, not the input for output 0.'),
+], 'The inverse undoes f in reverse order: add 6, then divide by 3.', {reading: structures('98–103')});
+
+// Q17: Functions - composition
+add('exam-q17', 'Functions', 'Let f(x) = x + 4 and g(x) = 2x be functions from ℤ to ℤ. Which statements are true?', [
+  yes('(f ∘ g)(3) = 10', 'g(3) = 6, then f(6) = 10.'),
+  yes('(g ∘ f)(3) = 14', 'f(3) = 7, then g(7) = 14.'),
+  yes('(f ∘ g)(x) = 2x + 4 for every x ∈ ℤ', 'g gives 2x, then f adds 4.'),
+  no('(f ∘ g)(3) = 14', 'This applies f first. In f ∘ g, g acts first.'),
+  no('f ∘ g and g ∘ f are the same function.', 'They differ at 3, where the values are 10 and 14.'),
+], 'In f ∘ g the function on the right acts first, so (f ∘ g)(x) = f(g(x)).', {reading: structures('93–97')});
+
+// Q18: Trees - edges
+add('exam-q18', 'Trees', 'A tree has 12 vertices. Which statements are true?', [
+  yes('It has 11 edges.', 'A tree with n vertices has n − 1 edges.'),
+  yes('Its degrees add up to 22.', 'The degree sum is twice the number of edges: 2 × 11.'),
+  yes('Every edge is a bridge.', 'A tree has no cycles, so removing any edge disconnects it.'),
+  no('It has 12 edges.', 'A connected graph with 12 vertices and 12 edges contains a cycle.'),
+  no('Removing one edge can leave it connected.', 'Removing an edge from a tree always splits it into two components.'),
+], 'A tree with n vertices has n − 1 edges, so this one has 11.', {reading: structures('126–141')});
+
+// Q19: Directed graphs - degree and reachability
+add('exam-q19', 'Directed graphs', 'A directed graph has vertices A, B, C and arrows A → B, B → C and C → A. Which statements are true?', [
+  yes('B has out-degree 1.', 'The only arrow leaving B is B → C.'),
+  yes('B has in-degree 1.', 'The only arrow entering B is A → B.'),
+  yes('There is a directed path from A to C.', 'Follow A → B → C.'),
+  no('B has out-degree 2.', 'A → B enters B, so it does not count towards the out-degree.'),
+  no('The graph has no directed cycle.', 'A → B → C → A is a directed cycle.'),
+], 'Out-degree counts arrows leaving a vertex and in-degree counts arrows entering it. Paths must follow the arrows.', {reading: structures('146–157')});
+
+// Q20: Graphs - bridges
+add('exam-q20', 'Graphs', 'A graph has vertices A, B, C, D, E and edges AB, BC, CD, DE and AC. Which statements are true?', [
+  yes('CD is a bridge.', 'Without CD, the vertices D and E are cut off from A, B and C.'),
+  yes('DE is a bridge.', 'Without DE, the vertex E is isolated.'),
+  yes('The graph stays connected if you remove AB.', 'A and B are still joined through C.'),
+  no('AB is a bridge.', 'AB lies on the cycle A, B, C, A, so removing it does not disconnect the graph.'),
+  no('AC is a bridge.', 'Without AC, you can still travel from A to C through B.'),
+], 'A bridge is an edge whose removal increases the number of connected components. An edge on a cycle is never a bridge.', {reading: structures('126–128')});
+
+// Q21: Truth tables - tautologies
+add('exam-q21', 'Truth tables', 'Which formulas are tautologies?', [
+  yes('P ∨ ¬P', 'One of P and ¬P is true on every row.'),
+  yes('P → (P ∨ Q)', 'Whenever P is true, P ∨ Q is true, so the implication never fails.'),
+  no('P → Q', 'It is false when P = T and Q = F.'),
+  no('P → (P ∧ Q)', 'When P = T and Q = F, the left side is true and P ∧ Q is false.'),
+  no('P ∧ ¬P', 'It is false on every row, so it is a contradiction.'),
+], 'A tautology is true on every row of its truth table. One false row is enough to rule a formula out.');
+
+// Q22: Equivalence - implication
+add('exam-q22', 'Equivalence', 'Which formulas are equivalent to P → Q?', [
+  yes('¬P ∨ Q', 'It is false only when P = T and Q = F, just like P → Q.'),
+  yes('¬(P ∧ ¬Q)', 'P ∧ ¬Q describes the one row where P → Q fails, so its negation matches.'),
+  no('¬P ∧ Q', 'When P = F and Q = F it is false, but P → Q is true.'),
+  no('P ∨ ¬Q', 'When P = T and Q = F it is true, but P → Q is false.'),
+  no('¬(P ∧ Q)', 'When P = T and Q = T it is false, but P → Q is true.'),
+], 'P → Q is false only when P = T and Q = F. An equivalent formula must be false on that row and true on the others.');
+
+// Q23: Equivalence - De Morgan with three letters
+add('exam-q23', 'Equivalence', 'Which formulas are equivalent to ¬(A ∧ B ∧ C)?', [
+  yes('¬A ∨ ¬B ∨ ¬C', 'A conjunction of three parts fails when at least one part fails.'),
+  yes('(A ∧ B) → ¬C', 'It is false only when A, B and C are all true, which matches the target.'),
+  no('¬A ∧ ¬B ∧ ¬C', 'When only A is true it is false, but the target is true.'),
+  no('A ∨ B ∨ C', 'When all three are true it is true, but the target is false.'),
+  no('A ∧ B ∧ C', 'This is the formula being negated, so it differs on every row.'),
+], 'The target is false on one row only: A, B and C all true.');
+
+// Q24: Counterexample to an inequality
+add('exam-q24', 'Counterexamples', 'Claim: n² ≥ 2n for every n ∈ ℕ, where ℕ = {1, 2, 3, …}. Which statements are true?', [
+  yes('n = 1 disproves the claim.', '1² = 1 and 2 × 1 = 2, and 1 ≥ 2 is false.'),
+  yes('The claim becomes true if n must be at least 2.', 'When n ≥ 2, multiplying both sides by n gives n² ≥ 2n.'),
+  yes('One value of n that fails is enough to disprove the claim.', 'The claim is about every n, so a single failure makes it false.'),
+  no('n = 2 disproves the claim.', '4 ≥ 4 is true, so n = 2 satisfies the claim.'),
+  no('n = 3 disproves the claim.', '9 ≥ 6 is true, so n = 3 satisfies the claim.'),
+], 'Test small values first. The claim fails only at n = 1.');
+
+// Q25: Box proofs - what a contradiction box proves
+add('exam-q25', 'Box proofs', 'Lines 3–5 form a finished box. Which statements about the next line are true?', [
+  yes('contra (classical) on lines 3–5 gives P.', 'The box assumes ¬P and ends in ⊥, so the classical rule concludes P.'),
+  yes('¬ intro on lines 3–5 gives ¬¬P.', '¬ intro puts ¬ in front of the assumption. The assumption is ¬P.'),
+  no('¬ intro on lines 3–5 gives P.', '¬ intro gives ¬¬P. Reaching P from there needs a classical step.'),
+  no('⊥ can be copied to line 6, outside the box.', '⊥ depends on the assumption ¬P, so it cannot leave the box on its own.'),
+  no('Line 4 can still be cited after the box closes.', 'Q was derived using the assumption ¬P. Once the box closes, only the whole box can be cited.'),
+], 'The box shows that ¬P leads to a contradiction. ¬ intro turns that into ¬¬P, and contra (classical) turns it into P.',
+  {proof: [line('¬P → Q', 'premise'), line('¬Q', 'premise'), line('¬P', 'assumption', 1, true), line('Q', '→ elim 3,1', 1), line('⊥', '¬ elim 4,2', 1)]});
+
+// Q26: Proof by cases - requirements of the rule
+add('exam-q26', 'Proof by cases', 'Which statements about using ∨ elim on A ∨ B are true?', [
+  yes('The rule cites the line A ∨ B and both complete boxes.', 'It needs the disjunction, the box that assumes A and the box that assumes B.'),
+  yes('The two boxes must end with the same formula.', 'That shared formula is the conclusion of the rule.'),
+  no('A and B must exclude each other.', 'The rule still works when A and B are both true.'),
+  no('The assumption of the first box can be used in the second box.', 'The first assumption is discharged when its box closes.'),
+  no('One finished box is enough if its assumption is likely to hold.', 'Both cases must be proved. Likelihood plays no part in a proof.'),
+], '∨ elim needs a disjunction, one box for each side, and the same final formula in both boxes.');
+
+// Q27: Negation of a "some" statement
+add('exam-q27', 'Negation', 'Which statements mean the same as the negation of "There is an integer n with n² < 0"?', [
+  yes('Every integer n satisfies n² ≥ 0.', 'If no integer has the property, then every integer fails it.'),
+  yes('No integer has a negative square.', 'This says directly that no such n exists.'),
+  no('Every integer n satisfies n² < 0.', 'The negation says that no integer has this property, not that all do.'),
+  no('Some integer n satisfies n² = 0.', 'This is true, but one example says nothing about the other integers.'),
+  no('Some integer n does not have a negative square.', 'One integer that fails the property does not rule out another that has it.'),
+], 'To negate "at least one has the property", say "none has the property", which means every one fails it.');
+
+// Q28: Equivalence - comparing columns
+add('exam-q28', 'Equivalence', 'Which pairs of formulas have the same truth value on every row?', [
+  yes('P ∧ Q and Q ∧ P', 'The order of the parts does not matter: both need P and Q to be true.'),
+  yes('P → Q and ¬Q → ¬P', 'An implication and its contrapositive both fail only when P = T and Q = F.'),
+  yes('¬(P ∨ Q) and ¬P ∧ ¬Q', 'This is De Morgan’s law: both are true only when P and Q are false.'),
+  no('P → Q and Q → P', 'They differ when P = T and Q = F.'),
+  no('P ∨ R and P ∧ R', 'They differ when P = T and R = F.'),
+], 'Two formulas are equivalent when their final columns match on every row. One row that differs is enough to separate them.');
+
+// Q29: Box proofs - scope after a box closes
+add('exam-q29', 'Box proofs', 'The box on lines 3–4 has just closed. Which items can be cited to justify line 5, outside the box?', [
+  yes('Line 1', 'A premise outside every box stays in scope for the whole proof.'),
+  yes('Line 2', 'It is also a premise outside every box, so it stays in scope even though the box never used it.'),
+  yes('The whole box, lines 3–4', 'A rule such as → intro cites a finished box as one unit.'),
+  no('Line 3 on its own', 'Line 3 is the assumption of the closed box, so it is out of scope.'),
+  no('Line 4 on its own', 'Line 4 depends on the assumption in line 3, so it is out of scope after the box closes.'),
+], 'When a box closes, its individual lines go out of scope. Earlier lines outside the box and the box as a whole can still be cited.',
+  {proof: [line('P → Q', 'premise'), line('R', 'premise'), line('P', 'assumption', 1, true), line('Q', '→ elim 3,1', 1), line('?', 'to be justified')]});
+
+// Q30: Sets - inclusion and exclusion
+add('exam-q30', 'Sets', 'Suppose |A| = 5, |B| = 7 and |A ∩ B| = 2. Which statements are true?', [
+  yes('|A ∪ B| = 10', '5 + 7 − 2 = 10.'),
+  yes('|A \\ B| = 3', 'A has 5 elements and 2 of them are also in B.'),
+  yes('|B \\ A| = 5', 'B has 7 elements and 2 of them are also in A.'),
+  no('|A ∪ B| = 12', '5 + 7 counts the two shared elements twice.'),
+  no('|A ∪ B| = 14', 'The shared elements must be subtracted from 12, not added.'),
+], '|A ∪ B| = |A| + |B| − |A ∩ B|. The three separate regions have 3, 2 and 5 elements.', {reading: sets('43–44')});
+
+// Q31: Relations - equivalence classes modulo 4
+add('exam-q31', 'Relations', 'On {0, 1, 2, 3, 4}, let a R b mean a ≡ b (mod 4). Which statements are true?', [
+  yes('4 is in the class of 0.', '4 − 0 = 4 is a multiple of 4.'),
+  yes('The class of 0 is {0, 4}.', '0 and 4 are the only elements that leave remainder 0.'),
+  yes('There are four equivalence classes.', 'They are {0, 4}, {1}, {2} and {3}.'),
+  no('2 is in the class of 0.', '2 − 0 = 2 is not a multiple of 4.'),
+  no('1 and 4 are in the same class.', '4 − 1 = 3 is not a multiple of 4.'),
+], 'Two numbers are in the same class when they leave the same remainder after division by 4.', {reading: structures('47–50')});
+
+// Q32: Functions - injective but not surjective
+add('exam-q32', 'Functions', 'Which functions from ℤ to ℤ are injective but not surjective?', [
+  yes('f(n) = 2n', 'Different inputs give different outputs, but no odd integer is reached.'),
+  yes('f(n) = 3n − 1', 'Different inputs give different outputs, but 0 is never reached because 3n = 1 has no integer solution.'),
+  no('f(n) = n²', 'It is not injective: 1 and −1 both give 1.'),
+  no('f(n) = n + 1', 'It is injective, but it is also surjective: m is reached from m − 1.'),
+  no('f(n) = |n|', 'It is not injective: 2 and −2 both give 2.'),
+], 'Check the two conditions separately. The function must never repeat an output, and it must miss at least one integer.', {reading: structures('83–92')});
+
+// Q33: Graphs - handshaking
+add('exam-q33', 'Graphs', 'A simple graph has four vertices, each of degree 3. Which statements are true?', [
+  yes('It has 6 edges.', 'The degrees add up to 12, and each edge is counted twice: 12 ÷ 2 = 6.'),
+  yes('Its degrees add up to 12.', '3 + 3 + 3 + 3 = 12.'),
+  yes('It has an even number of vertices of odd degree.', 'All four vertices have odd degree, and 4 is even.'),
+  no('It has 12 edges.', '12 is the degree sum. Each edge adds 1 to the degree at both of its ends, so halve it.'),
+  no('It is a tree.', 'A tree with 4 vertices has 3 edges, and this graph has 6.'),
+], 'The handshaking lemma says that the degree sum is twice the number of edges, so there are 12 ÷ 2 = 6 edges.', {reading: structures('108–112')});
+
+// Q34: Graphs - bipartite
+add('exam-q34', 'Graphs', 'Which graphs are bipartite?', [
+  yes('An even cycle, such as a cycle with 6 vertices', 'Colour the vertices alternately. The colours match up when you return to the start.'),
+  yes('A star graph', 'Put the centre on one side and every other vertex on the other side.'),
+  yes('A tree with 7 vertices', 'A tree has no cycles, so it has no odd cycle. Colour it level by level.'),
+  no('An odd cycle, such as a cycle with 5 vertices', 'Alternating colours fails when you return to the start of an odd cycle.'),
+  no('The complete graph K₅', 'It contains a triangle, which is an odd cycle.'),
+], 'A graph is bipartite when its vertices split into two groups with every edge going between the groups. This is possible exactly when there is no odd cycle.', {reading: 'Week 12 lecture slides, PDF pages 47–48'});
+
+// Q35: Relations - partial orders
+add('exam-q35', 'Relations', 'Which rules define a partial order on {1, 2, 3, 4}?', [
+  yes('x R y means x ≤ y', '≤ is reflexive, antisymmetric and transitive.'),
+  yes('x R y means x divides y', 'Divisibility on positive integers is reflexive, antisymmetric and transitive.'),
+  yes('x R y means x = y', 'Equality is reflexive, antisymmetric and transitive.'),
+  no('x R y means x < y', 'It is not reflexive: 1 < 1 is false.'),
+  no('x R y means x and y are both even or both odd', 'It is not antisymmetric: 1 and 3 are related both ways, but 1 ≠ 3.'),
+], 'A partial order must be reflexive, antisymmetric and transitive. One failed property rules a relation out.', {reading: structures('64–71')});
+
+// Q36: Functions - surjective
+add('exam-q36', 'Functions', 'Which of these functions f: {1, 2, 3} → {a, b} are surjective?', [
+  yes('f(1) = a, f(2) = b, f(3) = a', 'Both a and b are outputs.'),
+  yes('f(1) = a, f(2) = b, f(3) = b', '1 maps to a, and 2 and 3 map to b, so nothing in the codomain is missed.'),
+  no('f(1) = a, f(2) = a, f(3) = a', 'b is never an output.'),
+  no('f(1) = b, f(2) = b, f(3) = b', 'a is never an output.'),
+], 'A surjective function reaches every element of its codomain at least once. Repeated outputs are allowed.', {reading: structures('83–92')});
+
+// Q37: Graphs - Euler trails
+add('exam-q37', 'Graphs', 'A connected graph has exactly two vertices of odd degree. Which statements must be true?', [
+  yes('It has an Euler trail.', 'A connected graph with exactly two odd vertices has a trail that uses every edge once.'),
+  yes('Every Euler trail in it starts at one odd vertex and ends at the other.', 'At every other vertex, each arrival is paired with a departure, so its degree is even.'),
+  no('It has an Euler circuit.', 'An Euler circuit needs every vertex to have even degree.'),
+  no('It has a Hamiltonian cycle.', 'A path with three vertices has two odd vertices and no cycle at all.'),
+  no('It has an odd number of edges.', 'A path with three vertices has two odd vertices and 2 edges.'),
+], 'An Euler trail uses every edge exactly once. For a connected graph, two odd vertices give a trail between them, and no odd vertices give a circuit.', {reading: 'Week 12 lecture slides, PDF pages 43–44'});
+
+// Q38: Relations - comparable elements
+add('exam-q38', 'Relations', 'Consider the partial order ≤ on {1, 2, 3}. Which statements are true?', [
+  yes('1 and 3 are comparable.', '1 ≤ 3 holds.'),
+  yes('Every pair of elements is comparable.', 'For any two of these numbers, one is less than or equal to the other.'),
+  yes('≤ is a total order on this set.', 'A total order is a partial order in which every pair is comparable.'),
+  no('2 and 1 are not comparable, because 2 ≤ 1 is false.', 'Only one direction has to hold, and 1 ≤ 2 is true.'),
+  no('2 and 3 are incomparable.', '2 ≤ 3 holds, so they are comparable.'),
+], 'x and y are comparable when x ≤ y or y ≤ x. One direction is enough.', {reading: structures('64–71')});
+
+// Q39: Functions - domain and codomain of a composition
+add('exam-q39', 'Functions', 'Let f: A → B and g: B → C. Which statements must be true?', [
+  yes('g ∘ f has domain A.', 'Inputs go into f first, and f takes inputs from A.'),
+  yes('g ∘ f has codomain C.', 'g acts last, and its codomain is C.'),
+  yes('(g ∘ f)(a) = g(f(a)) for every a ∈ A.', 'This is the definition of composition.'),
+  no('f ∘ g is defined.', 'g gives an element of C, but f needs an input from A. C need not equal A.'),
+  no('g ∘ f has domain B.', 'B is where f lands. The inputs of g ∘ f come from A.'),
+], 'g ∘ f means f first, then g. It runs from A through B to C.', {reading: structures('93–97')});
+
+// Q40: Trees - leaves
+add('exam-q40', 'Trees', 'A tree has 10 vertices. A leaf is a vertex of degree 1. Which statements are true?', [
+  yes('It has at least 2 leaves.', 'Every tree with at least two vertices has at least two leaves.'),
+  yes('It could have exactly 2 leaves.', 'A path with 10 vertices has a leaf at each end and no others.'),
+  yes('It could have exactly 9 leaves.', 'A star with one centre and 9 outer vertices has 9 leaves.'),
+  no('It could have exactly 1 leaf.', 'The other 9 degrees would be at least 2, giving a degree sum of at least 19. A tree with 9 edges has degree sum 18.'),
+  no('It could have exactly 10 leaves.', 'All degrees would be 1, giving a degree sum of 10 instead of 18.'),
+], 'The number of leaves ranges from 2, for a path, to 9, for a star.', {reading: structures('132–141')});
+
+// Q41: Classical reasoning - the classical rule
+add('exam-q41', 'Classical reasoning', 'You use contra (classical) to prove P. Which statements about the box are true?', [
+  yes('It begins by assuming ¬P.', 'The rule assumes the opposite of the goal.'),
+  yes('It ends in ⊥.', 'The assumption must lead to a contradiction.'),
+  yes('The assumption is discharged when the box closes.', 'P then holds without assuming ¬P.'),
+  no('It begins by assuming P.', 'Assuming the goal would make the argument circular.'),
+  no('¬ intro on the same box would also give P directly.', '¬ intro gives ¬¬P. Going from ¬¬P to P is a classical step.'),
+], 'contra (classical) assumes ¬P, derives ⊥ and concludes P. ¬ intro has the opposite pattern: it assumes P, derives ⊥ and concludes ¬P.');
+
+// Q42: Sets - subset identities
+add('exam-q42', 'Sets', 'Suppose A ⊆ B. Which statements are always true?', [
+  yes('A ∩ B = A', 'Every element of A is already in B, so intersecting with B removes nothing.'),
+  yes('A ∪ B = B', 'A adds nothing new to B.'),
+  yes('A \\ B = ∅', 'No element of A lies outside B.'),
+  no('A \\ B = B', 'A \\ B is empty, so this fails when A = {1} and B = {1, 2}.'),
+  no('B \\ A = ∅', 'B can have extra elements: A = {1} and B = {1, 2} gives {2}.'),
+], 'A ⊆ B means that every element of A is in B. Each true option says this in another way.', {reading: sets('18–21 and 39–41')});
+
+// Q43: Relations - transitivity
+add('exam-q43', 'Relations', 'Let R = {(1,2), (2,3), (1,3)} on {1, 2, 3}. Which statements are true?', [
+  yes('R is transitive.', 'The only two-step path is 1 to 2 to 3, and (1,3) is in R.'),
+  yes('R is antisymmetric.', 'No pair of different elements is related in both directions.'),
+  no('R is reflexive.', '(1,1) is not in R.'),
+  no('R is symmetric.', '(1,2) is in R but (2,1) is not.'),
+  no('R stays transitive if you remove (1,3).', '(1,2) and (2,3) would remain without the pair (1,3) that they require.'),
+], 'For transitivity, look for each two-step path and check that its shortcut is present.', {reading: structures('15–31')});
+
+// Q44: Graphs - can this graph be a tree?
+add('exam-q44', 'Graphs', 'A simple graph has 6 vertices and 8 edges. Which statements must be true?', [
+  yes('It contains a cycle.', 'A graph with 6 vertices and no cycles has at most 5 edges.'),
+  yes('Its degrees add up to 16.', 'The degree sum is twice the number of edges: 2 × 8.'),
+  yes('If it is connected, you can remove some edge and keep it connected.', 'It contains a cycle, and removing an edge of a cycle does not disconnect a graph.'),
+  no('It is a tree.', 'A tree with 6 vertices has exactly 5 edges.'),
+  no('It is connected.', 'Five vertices can hold all 8 edges, because K₅ has 10. The sixth vertex is then isolated.'),
+], 'A tree with 6 vertices has exactly 5 edges, so 8 edges force a cycle. The edge count alone does not force the graph to be connected.', {reading: structures('132–138')});
+
+// Q45: Functions - well-defined rules
+add('exam-q45', 'Functions', 'Which rules define a function f: ℤ → ℤ?', [
+  yes('f(n) = 2n', 'Each integer has exactly one double, and it is an integer.'),
+  yes('f(n) = n/2 if n is even, and f(n) = 0 if n is odd', 'Every integer is covered once, and each output is an integer.'),
+  no('f(n) = n/2', 'f(1) would be 1/2, which is not in the codomain ℤ.'),
+  no('f(n) = √n', 'f(2) would be √2, which is not in the codomain ℤ, and √(−1) is not even a real number.'),
+  no('f(n) = 1/n', 'There is no output for n = 0, and f(2) would be 1/2, which is not an integer.'),
+], 'A function must give every element of the domain exactly one output, and that output must be in the codomain.', {reading: structures('73–82')});
+
+// Q46: Graphs - connected with no bridges
+add('exam-q46', 'Graphs', 'A connected graph has at least two vertices and no bridges. Which statements must be true?', [
+  yes('Removing any one edge leaves it connected.', 'An edge whose removal disconnects the graph would be a bridge.'),
+  yes('Every edge lies on a cycle.', 'An edge that lies on no cycle is a bridge.'),
+  no('It is a tree.', 'Every edge of a tree is a bridge.'),
+  no('Removing any one vertex leaves it connected.', 'Two triangles that share one vertex have no bridges, but removing the shared vertex separates them.'),
+  no('Every vertex has even degree.', 'K₄ has no bridges, and every vertex has degree 3.'),
+], 'A bridge is an edge whose removal increases the number of connected components. With no bridges, no single edge is essential.', {reading: structures('126–128')});
+
+// === Logic questions added for the January paper ===
+
+add('exam-l01', 'Truth tables', 'Which formulas are satisfiable, meaning true on at least one row?', [
+  yes('P ∧ ¬Q', 'It is true when P = T and Q = F.'),
+  yes('¬P ∧ (P ∨ Q)', 'It is true when P = F and Q = T.'),
+  no('P ∧ ¬P', 'P and ¬P are never true together.'),
+  no('(P → Q) ∧ (P ∧ ¬Q)', 'P ∧ ¬Q is true only on the row where P → Q is false.'),
+  no('P ↔ ¬P', 'P and ¬P always have opposite values.'),
+], 'One true row is enough to show that a formula is satisfiable. To show that it is not, rule out every row.');
+
+add('exam-l02', 'Truth tables', 'You know that P is true, but not whether Q is true. Which formulas must be true?', [
+  yes('P ∨ Q', 'One true part makes a disjunction true.'),
+  yes('Q → P', 'The right side is true, so the implication cannot fail.'),
+  yes('¬P → Q', 'The left side is false, so the implication is true.'),
+  no('P → Q', 'It is false if Q is false.'),
+  no('P ∧ Q', 'Both parts must be true, and Q might be false.'),
+], 'Check both rows with P = T. A formula must be true on each of them.');
+
+add('exam-l03', 'Equivalence', 'Which formulas are equivalent to P → (Q → R)?', [
+  yes('(P ∧ Q) → R', 'Both are false only when P = T, Q = T and R = F.'),
+  yes('Q → (P → R)', 'The order of the two assumptions does not matter.'),
+  yes('¬P ∨ ¬Q ∨ R', 'It is false only when P = T, Q = T and R = F.'),
+  no('(P → Q) → R', 'When P, Q and R are all false it is false, but the target is true.'),
+  no('P → (Q ∧ R)', 'When P = T, Q = F and R = T it is false, but the target is true.'),
+], 'The target is false on one row only: P and Q true with R false.');
+
+add('exam-l04', 'Equivalence', 'Which formulas are equivalent to ¬(P → Q)?', [
+  yes('P ∧ ¬Q', 'This describes the one row where P → Q fails.'),
+  yes('¬(¬P ∨ Q)', '¬P ∨ Q is equivalent to P → Q, so the negations are equivalent too.'),
+  no('¬P → ¬Q', 'When P and Q are both true it is true, but the target is false.'),
+  no('Q → P', 'When P and Q are both false it is true, but the target is false.'),
+  no('¬P ∧ Q', 'When P = T and Q = F it is false, but the target is true.'),
+], 'P → Q fails only when P is true and Q is false, so its negation is true on exactly that row.');
+
+add('exam-l05', 'Counterexamples', 'Which arguments are valid? The premises are on the left of ⊢ and the conclusion is on the right.', [
+  yes('P → Q, ¬Q ⊢ ¬P', 'If P were true then Q would be true, which contradicts ¬Q.'),
+  yes('P ∨ Q, ¬P ⊢ Q', 'At least one of P and Q holds, and P does not.'),
+  no('P → Q, ¬P ⊢ ¬Q', 'P = F, Q = T makes both premises true and the conclusion false.'),
+  no('P ∨ Q, P ⊢ ¬Q', 'P = T, Q = T makes both premises true, but ¬Q is false.'),
+  no('P → Q, Q ⊢ P', 'P = F, Q = T makes both premises true, but P is false.'),
+], 'An argument is valid when no row makes every premise true and the conclusion false.');
+
+add('exam-l06', 'Counterexamples', 'Which rows are counterexamples to this argument?', [
+  yes('P = F, Q = T, R = T', 'Both premises are true, but R ∧ P is false because P is false.'),
+  yes('P = F, Q = T, R = F', 'P ∨ Q is true because of Q, and P → R is true because P is false. R ∧ P is false.'),
+  no('P = T, Q = T, R = F', 'P → R is false, so not every premise is true.'),
+  no('P = F, Q = F, R = T', 'P ∨ Q is false, so not every premise is true.'),
+  no('P = T, Q = F, R = T', 'R ∧ P is true, so the conclusion does not fail.'),
+], 'A counterexample must make both premises true and the conclusion false. P has to be false, because P with P → R forces R ∧ P.',
+  {data: 'Premises: P ∨ Q, P → R. Conclusion: R ∧ P.'});
+
+add('exam-l07', 'Proof by cases', 'A student claims that this proof is complete. Which criticisms are correct?', [
+  yes('The second box ends in Q, not in R.', '∨ elim needs R as the last line of both boxes.'),
+  yes('The premises do not entail R.', 'P = F, Q = T, R = F makes both premises true and R false.'),
+  no('Line 4 is wrong because P is out of scope there.', 'Line 4 is inside the box that assumes P, so line 3 is in scope.'),
+  no('The two boxes must be merged into one box.', '∨ elim uses a separate box for each side of the disjunction.'),
+  no('Line 7 should use ∧ elim instead of ∨ elim.', 'Line 1 is a disjunction, so ∧ elim does not apply to it.'),
+], 'The first case reaches R. The second never does, and no premise links Q to R.',
+  {proof: [line('P ∨ Q', 'premise'), line('P → R', 'premise'), line('P', 'assumption', 1, true), line('R', '→ elim 3,2', 1), line('Q', 'assumption', 1, true), line('Q', 'copy 5', 1), line('R', '∨ elim 1,3–4,5–6')]});
+
+add('exam-l08', 'Box proofs', 'You are proving P → (Q → P) with no premises. Which statements are true?', [
+  yes('The outer box assumes P.', 'The goal is an implication, so assume its left side.'),
+  yes('The inner box assumes Q, and P is still in scope there.', 'The inner box sits inside the outer one, so the outer assumption can be used.'),
+  yes('The proof uses → intro twice.', 'The inner box gives Q → P and the outer box gives the goal.'),
+  no('You need a proof of Q before you can finish.', 'Q is only assumed. → intro discharges it.'),
+  no('The finished proof still depends on the assumption P.', 'The outer → intro discharges P, so nothing is left assumed.'),
+], 'Read the plan from the goal: each implication opens a box that assumes its left side.');
+
+add('exam-l09', 'Classical reasoning', 'Which arguments cannot be proved without the classical rule?', [
+  yes('¬¬P ⊢ P', 'Removing a double negation needs the classical rule.'),
+  yes('⊢ P ∨ ¬P', 'The basic rules prove P ∨ ¬P only by proving P or proving ¬P, and neither has a proof.'),
+  no('P ⊢ ¬¬P', 'Assume ¬P, contradict P, and use ¬ intro.'),
+  no('¬(P ∨ Q) ⊢ ¬P ∧ ¬Q', 'Assume P, get P ∨ Q by ∨ intro, contradict the premise, and use ¬ intro. Do the same for Q.'),
+  no('P → Q ⊢ ¬Q → ¬P', 'Assume ¬Q, then assume P to get Q and a contradiction. ¬ intro and → intro finish the proof.'),
+], 'If the goal is a negation, try ¬ intro first. The classical rule is needed when you must reach a positive formula from its double negation.');
+
+add('exam-l10', 'Proof by cases', 'The premises are P and ¬P ∨ Q. You use ∨ elim on ¬P ∨ Q to prove Q. Which statements are true?', [
+  yes('The box that assumes ¬P reaches a contradiction with P.', 'P is a premise, so P and ¬P are both in scope.'),
+  yes('From ⊥ in the first box you can conclude Q.', 'Any formula follows from ⊥, so this case also ends in Q.'),
+  yes('The box that assumes Q already has the goal.', 'Its assumption is Q, which is the formula both boxes need.'),
+  no('You can leave out the ¬P box because ¬P is false.', '∨ elim always needs a box for each side, even when one side is impossible.'),
+  no('The first box proves ¬¬P, so ∨ elim gives ¬¬P.', 'Both boxes must end in the same formula, and here that is Q.'),
+], 'Both cases must end in Q. The impossible case gets there through ⊥.');
+
+add('exam-l11', 'Negation', 'Which statements about this proof are true?', [
+  yes('Line 5 follows by ¬ intro on lines 2–4.', 'The box assumes P and ends in ⊥, so ¬ intro gives ¬P.'),
+  yes('Line 2 is discharged when the box closes.', 'The conclusion ¬P does not depend on assuming P.'),
+  yes('The proof does not need the classical rule.', 'It uses only → elim, ¬ elim and ¬ intro.'),
+  no('The proof shows that P → ¬P is a contradiction.', 'P → ¬P is true when P is false, so it is not a contradiction.'),
+  no('Line 3 can be cited on its own after the box closes.', 'Line 3 depends on the assumption P, so it goes out of scope with the box.'),
+], 'Assume P, use the premise to get ¬P, and the two lines clash. Closing the box gives ¬P.',
+  {proof: [line('P → ¬P', 'premise'), line('P', 'assumption', 1, true), line('¬P', '→ elim 2,1', 1), line('⊥', '¬ elim 2,3', 1), line('¬P', '?')]});
+
+add('exam-l12', 'Truth tables', 'A new connective ⊙ makes P ⊙ Q true exactly when at least one of P and Q is false. Which statements are true?', [
+  yes('P ⊙ P is equivalent to ¬P.', 'P ⊙ P is true exactly when P is false.'),
+  yes('P ⊙ Q is equivalent to ¬(P ∧ Q).', 'Both are false only when P and Q are both true.'),
+  yes('(P ⊙ Q) ⊙ (P ⊙ Q) is equivalent to P ∧ Q.', 'Using ⊙ on two copies of a formula negates it, and ¬¬(P ∧ Q) has the same table as P ∧ Q.'),
+  no('P ⊙ Q is equivalent to ¬P ∧ ¬Q.', 'When P = T and Q = F, P ⊙ Q is true but ¬P ∧ ¬Q is false.'),
+  no('P ⊙ Q is false whenever P is false.', 'When P is false, at least one part is false, so P ⊙ Q is true.'),
+], 'Build the table for the new connective from its definition: F on the row TT and T on the other three rows.');
+
+const logicBank = examBank.filter(isLogic);
+const discreteBank = examBank.filter(q => !isLogic(q));
+
+// About two in five questions come from the term test generator. The rest come from this bank.
 export function makeExam(seed) {
   const rng = random(seed);
-  const shuffle = items => shuffled(items, rng);
-  const logic = shuffle(logicPool);
-  const discrete = shuffle(discretePool);
-  const exam = [...logic.slice(0, 14), ...discrete.slice(0, 6)];
-  return exam;
+  const plan = choosePlan(seed);
+  const term = makeVariedPaper(seed, plan).map((q, i) => ({...q, id: 'term-' + plan[i]}));
+  const section = (own, generated, count) => {
+    const borrowed = Math.round(count * .4);
+    return shuffled([...shuffled(own, rng).slice(0, count - borrowed), ...shuffled(generated, rng).slice(0, borrowed)], rng);
+  };
+  return [
+    ...section(logicBank, term.filter(isLogic), examLogicCount),
+    ...section(discreteBank, term.filter(q => !isLogic(q)), examQuestionCount - examLogicCount),
+  ].map(({choices, ...q}) => ({...q, options: shuffled(q.options, rng)}));
 }
-
-export {examSize, logicCount};
