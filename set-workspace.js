@@ -1,7 +1,8 @@
 import {recordCheck} from './attempt-store.js';
-import {esc} from './diagrams.js';
+import {esc,regionWords} from './diagrams.js';
 import {readSet, showSet, setProblem} from './set-expression.js';
 import {pythonPanel} from './python-panel.js';
+import {compareExpressions,setPython,regionPython} from './set-laws.js';
 
 const form = document.getElementById('setForm');
 const expression = form.elements.expression;
@@ -73,3 +74,29 @@ form.addEventListener('submit', event => {
   working.insertAdjacentHTML('afterbegin','<section class="set-steps"><h3>Working</h3>'+(steps?'<ol>'+steps+'</ol>':'<p>Read the members of the set directly.</p>')+'</section>');
 });
 showCheck();
+
+// Tests an identity on all eight ways an element can be in or out of A, B and C.
+const equalForm = document.getElementById('equalForm');
+const equalResult = document.getElementById('equalResult');
+equalForm.addEventListener('input', () => equalResult.replaceChildren());
+equalForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const [left,right] = ['left','right'].map(name => equalForm.elements[name].value);
+  try {
+    const result = compareExpressions(left,right);
+    const code = pythonPanel(regionPython+'left = '+setPython(left)+'\nright = '+setPython(right)+'\nprint("Equal for all sets:", left == right)');
+    if (result.equal) {
+      equalResult.innerHTML = '<p class="message good"><b>Equal for all sets.</b> Both sides contain the same regions of a three-circle Venn diagram, so no choice of A, B and C can separate them.</p>'+code;
+    } else {
+      const {sets} = result;
+      equalResult.innerHTML = '<p class="message"><b>Not equal for all sets.</b> They differ on an element that is in this region: '+esc(regionWords[result.region])+'.</p>'+
+        '<h3>Counterexample</h3><p><code>'+esc(['A','B','C','U'].map(k => k+' = '+sets[k]).join(', '))+'</code></p>'+
+        '<p>Left side: <code>'+esc(result.left)+'</code>. Right side: <code>'+esc(result.right)+'</code>.</p>'+code;
+    }
+  } catch (e) {
+    const p = document.createElement('p');
+    p.className = 'message';
+    p.textContent = e.message;
+    equalResult.replaceChildren(p);
+  }
+});

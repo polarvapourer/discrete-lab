@@ -6,7 +6,7 @@ import {families,patternQuestion} from '../term-patterns.js';
 import {makeVariedPaper} from '../term-variety.js';
 import {makePaper} from '../term-questions.js';
 import {holds,worlds,tautology,satisfiable,equivalent,valid,refutes,readWorld,refutedWithoutClassical,reach,connected,
-  degree,without,isBridge,isTree,range,properties,setValue,setClaim,sameSet,parse,inScope,citable,justified,proofHolds,fill} from './helpers/maths.mjs';
+  degree,without,isBridge,isTree,range,properties,setValue,setClaim,sameSet,parse,inScope,citable,justified,proofHolds,fill,threeSets,regionOf,equalSets,blocksIn,isPartition} from './helpers/maths.mjs';
 
 const unknown=t=>{throw Error('No independent check for: '+t);};
 const match=(t,re)=>t.match(re)??unknown(t);
@@ -76,6 +76,16 @@ const pattern={
     const value={'The number of vertices':V.length,'The number of leaves':V.filter(v=>degree(v,edges)===1).length,
       'The degree sum':V.reduce((n,v)=>n+degree(v,edges),0),'The longest simple path length':Math.max(...V.flatMap(a=>V.map(b=>distance(a,b))))};
     return t=>{const m=match(t,/^(.+) is (\d+)\.$/);return (value[m[1]]??unknown(t))===+m[2];};},
+  'A, B and C are any subsets of U. Which statements about these claims are true?':q=>{
+    const claims=[...q.data.matchAll(/^Claim \d: (.+) = (.+)$/gm)];assert.equal(claims.length,4);
+    return t=>{const m=match(t,/^Claim (\d) is (true for all|false for some) sets\.$/);return equalSets(claims[m[1]-1][1],claims[m[1]-1][2])===(m[2]==='true for all');};},
+  'Where does S lie on a three-circle Venn diagram? Which statements are true?':q=>{const S=setValue(match(q.data,/^S = (.+)$/)[1],threeSets,threeSets.U);
+    return t=>{const m=match(t,/^The region “(.+)” is (part of|outside) S\.$/);assert(m[1] in regionOf);return S.includes(String(regionOf[m[1]]))===(m[2]==='part of');};},
+  'x ∼ y means that x and y are in the same block. Which statements are true?':q=>{const X=[...'12345'],blocks=blocksIn(q.data.split('Blocks')[1]),cls=a=>blocks.find(b=>b.includes(a));assert(isPartition(X,blocks));let m;
+    return t=>(m=t.match(/^The number of ordered pairs in ∼ is (\d+)\.$/))?X.flatMap(a=>X.filter(b=>cls(a)===cls(b))).length===+m[1]:(m=t.match(/^The number of equivalence classes is (\d+)\.$/))?new Set(X.map(cls)).size===+m[1]:
+      (m=t.match(/^\[(\d)\] = \{(.+)\}$/))?sameSet(cls(m[1]),m[2].split(', ')):(m=t.match(/^(\d) ∼ (\d)$/))?cls(m[1])===cls(m[2]):(m=t.match(/^\[(\d)\] and \[(\d)\] (?:are different classes|have no common element)\.$/))?cls(m[1])!==cls(m[2]):unknown(t);},
+  'R and S are relations on {1, 2, 3}. R acts first in S ∘ R. Which statements are true?':q=>{const [R,S]=q.data.split('\n').map(pairsIn);assert(R.length===3&&S.length===3);
+    return t=>{const [[a,c]]=pairsIn(t);return ['1','2','3'].some(b=>R.some(p=>p[0]===a&&p[1]===b)&&S.some(p=>p[0]===b&&p[1]===c))===match(t,/ ([∈∉]) S ∘ R$/)[1].includes('∈');};},
 };
 for(const prompt of ['Which degree counts are correct for this directed graph?','Which shortest path lengths are correct? Count edges.','Which counts of directed paths are correct?'])
   pattern[prompt]=q=>t=>digraphClaim(t,[...'ABCDEF'],arrows(q.data));
@@ -231,10 +241,10 @@ function check(bank,q,id){
   for(const o of q.options)assert.equal(o.correct,truth(o.text),`${id}: ${q.prompt}\n${q.data}\n${o.text}`);
   assert(q.options.some(o=>o.correct)&&q.options.some(o=>!o.correct),id);
 }
-test('all 10,487 generated term templates agree with answers worked out from the displayed text',()=>{
+test('all 11,647 generated term templates agree with answers worked out from the displayed text',()=>{
   let seen=0;
   families.forEach(([,size],f)=>{for(let i=0;i<size;i++,seen++)check(pattern,patternQuestion(f,i,i*7919+f),f+'/'+i);});
-  assert.equal(seen,10487);
+  assert.equal(seen,11647);
 });
 test('all 47 written term templates agree with answers worked out from the displayed text',()=>{
   const plan=range(0,46),prompts=new Set();

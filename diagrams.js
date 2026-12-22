@@ -6,6 +6,10 @@ const icons = {
  book:'<path d="M3 5.5c4-1.5 7-.4 9 1.4 2-1.8 5-2.9 9-1.4v14c-4-1.5-7-.4-9 1.4-2-1.8-5-2.9-9-1.4zM12 7v14"/>',
  pencil:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13.5 6.5l4 4"/>',
  hint:'<path d="M8 16c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7zM9 19h6m-5 3h4"/>',
+ laws:'<path d="M12 4v16M5 7h14M8 20h8"/><path d="m5 7-3 7h6zM19 7l-3 7h6z"/>',
+ venn:'<circle cx="8.5" cy="9" r="5.5"/><circle cx="15.5" cy="9" r="5.5"/><circle cx="12" cy="15" r="5.5"/>',
+ infinity:'<path d="M12 12c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4z"/>',
+ table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M12 4v16"/>',
  guide:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8m-8 4h8m-8 4h5"/>'};
 export function icon(name){const body=Object.hasOwn(icons,name)?icons[name]:'';return '<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+body+'</svg>'}
 export const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,6 +57,26 @@ export function graphFigure(edges,directed){
  const caption=edges.map(e=>e[0]+(directed?' → ':'—')+e[1]).join('   ·   ')||'No edges';
  return board(directed?'Directed graph':'Undirected graph',svg('48 0 375 182',body,caption),caption);
 }
+// Three circles. A region is numbered by its bits: 4 is in A, 2 in B and 1 in C.
+const circles={4:['A',158,92],2:['B',252,92],1:['C',205,168]};
+const regionCentres=[[348,218],[205,212],[290,70],[247,143],[120,70],[163,143],[205,66],[205,117]];
+// The numbered version puts one number in each region, in the order 1 for the centre to 8 for the outside.
+export const numberedRegions=[7,6,5,3,4,2,1,0];
+export function numberedVenn(selected=[]){
+ return venn3Figure({numbered:true,shaded:numberedRegions.filter((_,i)=>selected.includes(i+1)),labels:Object.fromEntries(numberedRegions.map((n,i)=>[n,i+1])),
+  caption:'A = {1, 2, 3, 5}   ·   B = {1, 2, 4, 6}   ·   C = {1, 3, 4, 7}   ·   U = {1, …, 8}'});
+}
+export function venn3Figure({shaded=[],labels={},title='Three-circle Venn diagram',caption='',pressable=false,numbered=false}){
+ const outside='M30 5H380V255H30Z',ring=(x,y)=>`M${x-72} ${y}a72 72 0 1 0 144 0a72 72 0 1 0 -144 0Z`;
+ const clips='<defs>'+Object.entries(circles).map(([bit,[,x,y]])=>`<clipPath id="v3in${bit}"><path d="${ring(x,y)}"/></clipPath><clipPath id="v3out${bit}"><path clip-rule="evenodd" d="${outside+ring(x,y)}"/></clipPath>`).join('')+'</defs>';
+ const area=n=>[4,2,1].reduce((inner,bit)=>`<g clip-path="url(#v3${n&bit?'in':'out'}${bit})">${inner}</g>`,`<path d="${outside}" fill="${shaded.includes(n)?'#f5c518':'#fffdf3'}" ${pressable?`data-region="${n}"`:numbered?`data-venn="${labels[n]}"`:''}/>`);
+ const lines=`<rect x="30" y="5" width="350" height="250" fill="none" stroke="#7c6a3a" stroke-width="1.6"/>`+Object.values(circles).map(([,x,y])=>`<circle cx="${x}" cy="${y}" r="72" fill="none" stroke="#7c6a3a" stroke-width="1.6"/>`).join('');
+ const names=[['A',88,32],['B',322,32],['C',282,236],['U',46,24]].map(([v,x,y])=>textAt(x,y,v,'font-family="Georgia" font-size="19" font-style="italic"')).join('');
+ const words=Object.entries(labels).map(([n,v])=>textAt(regionCentres[n][0],regionCentres[n][1]+5,v,'font-size="15" font-family="monospace" pointer-events="none"')).join('');
+ const spoken=caption||(shaded.length?'Shaded: '+shaded.map(n=>regionWords[n]).join('; '):'Nothing is shaded');
+ return board(title,svg('20 0 370 260',clips+[0,1,2,3,4,5,6,7].map(area).join('')+lines+names+words,spoken+(Object.keys(labels).length?'. '+Object.entries(labels).map(([n,v])=>regionWords[n]+': '+v).join('; '):'')),caption||(pressable?'Select a region to shade it.':'A, B and C are drawn inside U.'));
+}
+export const regionWords=['outside all three','C only','B only','B and C, not A','A only','A and C, not B','A and B, not C','A, B and C'];
 // The first rule acts on the input. The second acts on that result.
 export function composition(input, first, fRule, gRule) {
  return {type:'composition', input, first, rules:{f:fRule, g:gRule}};
@@ -73,5 +97,6 @@ export function figure(f,selected=[]){switch(f.type){
  case 'relation':return relationFigure(f.pairs);
  case 'mapping':return mappingFigure(f.values,f.targets);
  case 'graph':return graphFigure(f.edges,f.directed);
- default:return board('Given information','<div class="mathcard">'+esc(f.body)+'</div>',f.caption);
+ case 'venn3':return f.numbered?numberedVenn(selected):venn3Figure(f);
+ default:return board('Given information','<div class="mathcard'+(f.body.includes('\nLine 2')?' numbered-lines':'')+'">'+esc(f.body)+'</div>',f.caption);
 }}

@@ -1,4 +1,4 @@
-import {baseSets,fmt} from './diagrams.js';
+import {baseSets,fmt,regionWords} from './diagrams.js';
 
 export const historyPrefix='discrete-lab-history-v1:';
 const maxRecordBytes=131072;
@@ -37,6 +37,7 @@ export function figureText(f) {
     case 'mapping': return 'Codomain 1 to '+f.targets+' · '+f.values.map((v,i)=>'abc'[i]+' ↦ '+v).join(', ');
     case 'relation': return 'Relation on {1, 2, 3}: '+(f.pairs.map(p=>'('+p[0]+', '+p[1]+')').join(', ')||'∅');
     case 'graph': return 'Vertices A–E · '+(f.directed?'Arrows: ':'Edges: ')+f.edges.map(p=>p[0]+(f.directed?' → ':'—')+p[1]).join(', ');
+    case 'venn3': return f.numbered ? 'A = {1, 2, 3, 5} · B = {1, 2, 4, 6} · C = {1, 3, 4, 7} · U = {1, …, 8}' : [f.caption,Object.entries(f.labels??{}).map(([n,v])=>regionWords[n]+': '+v).join(', '),f.shaded?.length?'Shaded: '+f.shaded.map(n=>regionWords[n]).join('; '):''].filter(Boolean).join(' · ');
     case 'composition': return [f.rules.f,f.rules.g].join('; ');
     default: return [f.body,f.caption].filter(Boolean).join('\n');
   }

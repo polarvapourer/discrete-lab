@@ -44,7 +44,7 @@ export const references = {
   'Proof by cases':'Week 5 or-game slides · Week 6 handout, slides 11–16',
   'Classical reasoning':'Week 5 classical logic slides · Week 6 handout, slides 18–21',
   'Sets':'Week 8 lecture slides, slides 27–44 · course notes, sections 2–3',
-  'Relations':'Week 9 lecture slides, slides 4–26 · course notes, section 4',
+  'Relations':'Week 9 lecture slides, slides 4–26 and 35 · course notes, section 4',
   'Functions':'Week 9 lecture slides, slides 27–37 · course notes, section 5',
   'Graphs':'Week 9 lecture slides, slides 38–47 · course notes, section 6',
   'Trees':'Week 9 lecture slides, slides 48–53 · course notes, section 6',

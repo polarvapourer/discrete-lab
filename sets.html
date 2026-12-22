@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your own set expression · Discrete Lab</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=exam-1">
+<link rel="stylesheet" href="./style.css?v=exam-2">
 </head>
 <body>
 <header>
@@ -39,7 +39,13 @@
 <div id="symbols" class="actions" role="group" aria-label="Insert a set symbol"></div>
 <label for="myAnswer">Your answer (optional)</label><input id="myAnswer" name="answer" class="set-input" placeholder="{3, 4}" maxlength="1500">
 <div class="actions"><button class="primary" type="submit" value="check">Check my answer</button><button class="secondary" type="submit" value="solve">Show working</button></div></form>
-<p id="status" role="status"></p><div id="working"></div></div></section>
+<p id="status" role="status"></p><div id="working"></div>
+<form id="equalForm"><h2>Are two expressions equal for all sets?</h2>
+<p id="equalHelp" class="prompt">Enter two expressions in A, B, C, U and ∅. The members you typed above are not used here.</p>
+<label for="leftSide"><strong>Left side</strong></label><input id="leftSide" name="left" class="set-input" value="A - (B u C)" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="equalHelp">
+<label for="rightSide"><strong>Right side</strong></label><input id="rightSide" name="right" class="set-input" value="(A - B) u (A - C)" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="equalHelp">
+<div class="actions"><button class="primary" type="submit">Test for all sets</button></div></form>
+<div id="equalResult" role="status"></div></div></section>
 <aside class="notes"><div class="notetitle">Set notation</div>
 <dl class="set-key"><dt>∩</dt><dd><code>A n B</code> · members in both sets</dd><dt>∪</dt><dd><code>A u B</code> · members in either set</dd><dt>∖</dt><dd><code>A - B</code> · members in A outside B</dd><dt>ᶜ</dt><dd><code>A'</code> · members of U outside A</dd><dt>△</dt><dd><code>A ^ B</code> · members in exactly one set</dd></dl>
 <h3>Try a longer expression</h3>

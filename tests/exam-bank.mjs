@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {examBank} from '../exam-questions.js';
 import {holds,worlds,tautology,satisfiable,equivalent,valid,refutes,readWorld,refutedWithoutClassical,
   components,connected,degree,without,isBridge,hasCycle,isTree,bipartite,reach,range,graphs,properties,
-  subsetsOf,functionsFrom,hasEulerTrail,hasEulerCircuit,hasHamiltonianCycle} from './helpers/maths.mjs';
+  subsetsOf,functionsFrom,hasEulerTrail,hasEulerCircuit,hasHamiltonianCycle,setValue,sameSet,threeSets,equalSets,lawsBetween,strong} from './helpers/maths.mjs';
 
 const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
 const Z=range(-60,60),N=range(1,60);
@@ -16,6 +16,8 @@ const list=(...pairs)=>Object.fromEntries(pairs);
 // Tests one property of the option text for a whole question.
 const each=check=>q=>Object.fromEntries(q.options.map(o=>[o.text,check(o.text)]));
 const equalTo=target=>each(t=>equivalent(t,target));
+const pairsIn=t=>[...t.matchAll(/\((\d), (\d)\)/g)].map(m=>m[1]+m[2]);
+const join=(R,S)=>[...new Set(R.flatMap(p=>S.filter(s=>s[0]===p[1]).map(s=>p[0]+s[1])))];
 const small=n=>[...graphs(n)];
 const vertices=n=>range(0,n-1);
 const cycle=n=>vertices(n).map(i=>[i,(i+1)%n]);
@@ -158,6 +160,43 @@ const computed={
   'exam-l05':each(valid),
   'exam-l06':each(t=>refutes(L6,readWorld(t))),
   'exam-l09':each(t=>{assert.ok(valid(t),t+' must at least be valid');return refutedWithoutClassical(t);}),
+  'exam-l13':each(t=>worlds(t).filter(w=>holds(t,w)).length===3),
+  'exam-d01':q=>{const [R,S]=q.data.split('\n').map(pairsIn),SR=join(R,S),RS=join(S,R),inv=R.map(([a,b])=>b+a);
+    return list(['S ∘ R = {(1, 1), (2, 1), (3, 3)}',sameSet(SR,['11','21','33'])],['R ∘ S = {(1, 1), (2, 2)}',sameSet(RS,['11','22'])],['R⁻¹ = {(2, 1), (2, 2), (1, 3)}',sameSet(inv,['21','22','13'])],
+      ['S ∘ R = R ∘ S',sameSet(SR,RS)],['R⁻¹ is a function from {1, 2, 3} to {1, 2, 3}.',all('123',x=>inv.filter(p=>p[0]===x).length===1)]);},
+  // Every pair of relations on a set of two elements, and every relation on a set of three.
+  'exam-d02':()=>{const two=subsetsOf(['11','12','21','22']),three=subsetsOf(['11','12','13','21','22','23','31','32','33']),inv=R=>R.map(([a,b])=>b+a),each2=p=>all(two,R=>all(two,S=>p(R,S)));
+    return list(['(R⁻¹)⁻¹ = R',all(three,R=>sameSet(inv(inv(R)),R))],['(S ∘ R)⁻¹ = R⁻¹ ∘ S⁻¹',each2((R,S)=>sameSet(inv(join(R,S)),join(inv(S),inv(R))))],['If R is symmetric, then R⁻¹ = R.',all(three,R=>!all(R,([a,b])=>has(R,b+a))||sameSet(inv(R),R))],
+      ['S ∘ R = R ∘ S',each2((R,S)=>sameSet(join(R,S),join(S,R)))],['R⁻¹ ∘ R contains every pair (x, x).',all(three,R=>all('123',x=>has(join(R,inv(R)),x+x)))]);},
+  'exam-d03':q=>{const b=[...q.data.split('Blocks')[1].matchAll(/\{([^}]+)\}/g)].map(m=>m[1].split(', ').map(Number)),X=range(1,7),cls=x=>b.find(k=>has(k,x));assert.equal(b.flat().length,7);
+    return list(['∼ contains 15 ordered pairs.',X.flatMap(x=>X.filter(y=>cls(x)===cls(y))).length===15],['[4] = [6]',same(cls(4),cls(6))],['[3] = {3}',same(cls(3),[3])],['2 ∼ 5',cls(2)===cls(5)],['∼ has 7 equivalence classes.',new Set(X.map(cls)).size===7]);},
+  'exam-d04':()=>{const X=range(1,9),r=(a,b)=>(a*a-b*b)%5===0,cls=a=>X.filter(b=>r(a,b)),sizes=X.map(a=>cls(a).length);
+    return list(['[2] = {2, 3, 7, 8}',same(cls(2),[2,3,7,8])],['∼ has exactly three classes.',new Set(X.map(a=>cls(a).join())).size===3],['[5] = {5}',same(cls(5),[5])],['1 ∼ 5',r(1,5)],['All the classes have the same size.',new Set(sizes).size===1]);},
+  'exam-d05':()=>{const D=[2,3,4,6,12,18],le=(a,b)=>b%a===0,apart=(a,b)=>!le(a,b)&&!le(b,a);
+    return list(['4 and 6 are incomparable.',apart(4,6)],['4 ≼ 12',le(4,12)],['12 and 18 are incomparable.',apart(12,18)],['This is a total order.',!some(D,a=>some(D,b=>apart(a,b)))],['Some element of D divides every element of D.',some(D,a=>all(D,b=>le(a,b)))]);},
+  'exam-d06':each(t=>equalSets(t,'A ∖ (B ∪ C)')),
+  'exam-d07':q=>{const step=i=>{const f=lawsBetween(q.proof[i-1].formula,q.proof[i].formula);assert.equal(f.length,1);return f[0];};
+    return list(['[1] is De Morgan’s law.',step(1)==='De Morgan'],['[2] is the involution law.',step(2)==='Involution'],['[3] is the difference law.',step(3)==='Difference'],['[1] is a distributive law.',step(1)==='Distributive'],['The first line also equals B ∖ A for all sets.',equalSets(q.proof[0].formula,'B ∖ A')]);},
+  'exam-d08':q=>each(t=>sameSet(setValue(t,threeSets,threeSets.U),q.figure.shaded))(q),
+  'exam-d09':q=>{const [a,b,c,ab,ac,bc,abc]=q.data.match(/\d+/g).map(Number),elements=[];
+    // Build 60 elements that have the quoted sizes, then count them.
+    const put=(n,s)=>elements.push(...Array(n).fill(s));put(abc,'ABC');put(ab-abc,'AB');put(ac-abc,'AC');put(bc-abc,'BC');for(const [n,s] of [[a,'A'],[b,'B'],[c,'C']])put(n-elements.filter(e=>e.includes(s)).length,s);
+    const count=s=>elements.filter(e=>[...s].every(x=>e.includes(x))).length;assert.deepEqual(['A','B','C','AB','AC','BC','ABC'].map(count),[a,b,c,ab,ac,bc,abc]);put(60-elements.length,'');
+    const size=n=>elements.filter(e=>e.length===n).length,exact=s=>elements.filter(e=>e===s).length;
+    return list(['Exactly 5 elements are in none of the three sets.',size(0)===5],['Exactly 12 elements are in A only.',exact('A')===12],['Exactly 18 elements are in exactly two of the sets.',size(2)===18],['Exactly 12 elements are in A and B but not C.',exact('AB')===12],['Exactly 33 elements are in at least two of the sets.',size(2)+size(3)===33]);},
+  // Each infinite set comes with a rule that is tested on a long initial part of ℕ.
+  'exam-d10':()=>{const covers=(f,target)=>sameSet(range(1,400).map(f),target)&&new Set(range(1,400).map(f)).size===400;
+    return list(['{2, 4, 6, 8, …}',covers(n=>2*n,range(1,800).filter(n=>n%2===0))],['ℤ',covers(n=>n%2?(1-n)/2:n/2,range(-199,200))],['ℕ ∖ {1}',covers(n=>n+1,range(2,401))],['{n ∈ ℕ : n < 1000}',range(1,5000).filter(n=>n<1000).length>=1000],['{0}',[0].length>1]);},
+  'exam-d11':()=>{const room=new Map(range(1,100).flatMap(n=>[[2*n,'guest '+n],[2*n-1,'passenger '+n]]));assert.equal(room.size,200);
+    return list(['Room 14 holds the guest who was in room 7.',room.get(14)==='guest 7'],['Room 15 holds passenger 8.',room.get(15)==='passenger 8'],['Every room is occupied afterwards.',all(range(1,200),r=>room.has(r))],['Passenger 5 is in room 10.',room.get(10)==='passenger 5'],['A second infinite coach could not be given rooms.',!all(range(1,200),r=>room.has(r))]);},
+  'exam-d12':q=>{const E=q.figure.edges.map(e=>[...e]),V=[...'ABCDE'],odd=V.filter(v=>degree(v,E)%2),less=E.filter(e=>e.join('')!=='AC');
+    return list(['It has an open Euler trail from A to C.',hasEulerTrail(E)&&same(odd,['A','C'])],['Deleting AC leaves a graph with an Euler circuit.',less.length===E.length-1&&hasEulerCircuit(less)],['It has no bridge.',!some(E,e=>isBridge(V,E,e))],['It has an Euler circuit.',hasEulerCircuit(E)],['It is bipartite.',bipartite(V,E)]);},
+  'exam-d13':q=>{const E=q.figure.edges.map(e=>[...e]),V=[...'ABCDE'],parts=es=>new Set(V.map(v=>strong(v,V,es).join())).size,flipped=E.map(e=>e.join('')==='CA'?['A','C']:e);assert(q.figure.directed&&JSON.stringify(E)!==JSON.stringify(flipped));
+    return list(['It has three strongly connected components.',parts(E)===3],['Adding E → A makes the whole graph strongly connected.',parts([...E,['E','A']])===1],['Adding A → E leaves three strongly connected components.',parts([...E,['A','E']])===3],['D and E are in the same strongly connected component.',has(strong('D',V,E),'E')],['Reversing C → A keeps A, B and C in one component.',same(strong('A',V,flipped),['A','B','C'])]);},
+  'exam-d14':each(t=>{const env=Object.fromEntries([...t.matchAll(/([ABC]) = (\{1\}|∅)/g)].map(m=>[m[1],m[2]==='∅'?[]:[1]]));assert.equal(Object.keys(env).length,3);return !sameSet(setValue('(A ∖ B) ∪ C',env),setValue('(A ∪ C) ∖ B',env));}),
+  'exam-d15':each(t=>{const d=t.split(', ').map(Number);return some(small(d.length),g=>same(vertices(d.length).map(v=>degree(v,g)),d));}),
+  'exam-d16':()=>list(['A cycle with 8 vertices',bipartite(vertices(8),cycle(8))],['Any tree with 9 vertices',all(small(5).filter(g=>isTree(vertices(5),g)),g=>bipartite(vertices(5),g))&&bipartite(vertices(9),star(9))&&bipartite(vertices(9),path(9))],
+    ['A cycle with 7 vertices',bipartite(vertices(7),cycle(7))],['Four vertices with every pair joined',bipartite(vertices(4),complete(4))],['A triangle with one extra vertex joined to one corner',bipartite(vertices(4),[...cycle(3),[0,3]])]),
   'exam-l12':()=>{const agree=(f,g)=>rowsPQ.every(({P,Q})=>f(P,Q)===g(P,Q));return list(['P ⊙ P is equivalent to ¬P.',agree(P=>nand(P,P),P=>!P)],['P ⊙ Q is equivalent to ¬(P ∧ Q).',agree(nand,(P,Q)=>!(P&&Q))],
     ['(P ⊙ Q) ⊙ (P ⊙ Q) is equivalent to P ∧ Q.',agree((P,Q)=>nand(nand(P,Q),nand(P,Q)),(P,Q)=>P&&Q)],['P ⊙ Q is equivalent to ¬P ∧ ¬Q.',agree(nand,(P,Q)=>!P&&!Q)],
     ['P ⊙ Q is false whenever P is false.',rowsPQ.every(({P,Q})=>P||!nand(P,Q))]);},

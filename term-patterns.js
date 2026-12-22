@@ -1,6 +1,8 @@
 // Each index selects operations, proof rules, a relation or a graph structure.
 // The seed only controls presentation. Keep family order and index meanings stable.
 import {random,shuffled,references} from './term-questions.js';
+import {identities,rename,regionsOf,regionNames} from './set-laws.js';
+import {compose,fromPartition} from './structure-facts.js';
 
 const bits=(n,i)=>(n>>i)&1;
 const tf=x=>x?'T':'F';
@@ -278,6 +280,51 @@ function treeTask(index){
   ];
   return {prompt:'Which counts describe this undirected tree?',data:'Draw a central vertex with '+arms.length+' arms. The arms contain '+arms.join(', ')+' edges respectively. They meet only at the centre.',facts,explanation:'Sketch one arm at a time. The graph is connected and acyclic.'};
 }
+// Weeks 8 and 9: set laws, three-circle regions, partitions and composition.
+const orders=['ABC','ACB','BAC','BCA','CAB','CBA'].map(o=>({A:o[0],B:o[1],C:o[2]}));
+function identityTask(index,rng){
+  const names=orders[Math.floor(index/identities.length)],first=index%identities.length;
+  const chosen=[identities[first],...shuffled(identities.filter((_,i)=>i!==first),rng).slice(0,3)];
+  const claims=shuffled(chosen.map(([good,bad,why])=>{const holds=rng()<.5;return {text:rename(holds?good:bad,names),holds,why:rename(why,names)};}),rng);
+  return {prompt:'A, B and C are any subsets of U. Which statements about these claims are true?',data:claims.map((c,i)=>'Claim '+(i+1)+': '+c.text).join('\n'),
+    facts:claims.map((c,i)=>{const yes='Claim '+(i+1)+' is true for all sets.',no='Claim '+(i+1)+' is false for some sets.';return c.holds?[yes,no,c.why]:[no,yes,c.why];}),
+    explanation:'Rewrite each difference as an intersection with a complement, or test both sides on each region of a three-circle Venn diagram.'};
+}
+const vennForms=[];
+for(const e of ['A ∩ (B ∪ C)','(A ∪ B) ∖ C','A ∖ (B ∪ C)','(A ∩ B) ∪ C','(A ∩ B) ∖ C','A ∪ (B ∩ C)','Aᶜ ∩ (B ∪ C)','(A △ B) ∖ C','(A ∩ B)ᶜ ∩ C','(A ∖ B) ∪ C','A ∪ (B ∖ C)','(A ∪ B)ᶜ ∪ C'])for(const o of orders){
+  const text=rename(e,o),key=regionsOf(text).join();
+  if(!vennForms.some(f=>f.key===key))vennForms.push({text,key});
+}
+function regionTask(index,rng){
+  const {text}=vennForms[index],inside=regionsOf(text);
+  return {prompt:'Where does S lie on a three-circle Venn diagram? Which statements are true?',data:'S = '+text,
+    facts:shuffled([0,1,2,3,4,5,6,7],rng).slice(0,4).map(n=>{const name='The region “'+regionNames[n]+'”',yes=name+' is part of S.',no=name+' is outside S.';return inside.includes(n)?[yes,no,'Substituting “in” or “not in” for each set makes the expression hold here.']:[no,yes,'Substituting “in” or “not in” for each set makes the expression fail here.'];}),
+    explanation:'S consists of these regions: '+inside.map(n=>regionNames[n]).join('; ')+'.'};
+}
+// Every way to split {1, 2, 3, 4, 5} into blocks, apart from the two extremes.
+let splits=[[]];
+for(const x of ['1','2','3','4','5'])splits=splits.flatMap(p=>[...p.map((b,i)=>p.map((c,j)=>i===j?[...c,x]:c)),[...p,[x]]]);
+splits=splits.filter(p=>p.length>1&&p.length<5);
+function partitionTask(index,rng){
+  const blocks=splits[index],pairs=fromPartition(blocks),[a,b]=shuffled(['1','2','3','4','5'],rng),mine=blocks.find(c=>c.includes(a)),same=mine.includes(b);
+  const other=mine.length>1?mine.filter(x=>x!==a):[...mine,b].sort();
+  return {prompt:'x ∼ y means that x and y are in the same block. Which statements are true?',data:'X = {1, 2, 3, 4, 5}\nBlocks: '+blocks.map(set).join(', '),
+    facts:[
+      [...numberFact('The number of ordered pairs in ∼',pairs.length).slice(0,2),'Add the squares of the block sizes: '+blocks.map(c=>c.length+'²').join(' + ')+' = '+pairs.length+'.'],
+      [...numberFact('The number of equivalence classes',blocks.length).slice(0,2),'There is one class for each block.'],
+      ['['+a+'] = '+set(mine),'['+a+'] = '+set(other),'The class of '+a+' is the whole block that contains it.'],
+      same?[a+' ∼ '+b,'['+a+'] and ['+b+'] are different classes.','They are in the same block.']:['['+a+'] and ['+b+'] have no common element.',a+' ∼ '+b,'They are in different blocks.']],
+    explanation:'The blocks of a partition are the classes of its equivalence relation.'};
+}
+const cells=['11','12','13','21','22','23','31','32','33'];
+const triples=cells.flatMap((a,i)=>cells.slice(i+1).flatMap((b,j)=>cells.slice(i+j+2).map(c=>[a,b,c])));
+const pairText=p=>'('+p[0]+', '+p[1]+')';
+function compositionTask(index,rng){
+  const R=triples[index%84],S=triples[(Math.floor(index/84)*7+index%84)%84],result=compose(R,S);
+  return {prompt:'R and S are relations on {1, 2, 3}. R acts first in S ∘ R. Which statements are true?',data:'R = '+set(R.map(pairText))+'\nS = '+set(S.map(pairText)),
+    facts:shuffled(cells,rng).slice(0,4).map(p=>{const yes=pairText(p)+' ∈ S ∘ R',no=pairText(p)+' ∉ S ∘ R',via=['1','2','3'].find(y=>R.includes(p[0]+y)&&S.includes(y+p[1]));return via?[yes,no,'R contains '+pairText(p[0]+via)+' and S contains '+pairText(via+p[1])+'.']:[no,yes,'No middle element y has '+'('+p[0]+', y) in R and (y, '+p[1]+') in S.'];}),
+    explanation:'S ∘ R = '+(result.length?set(result.map(pairText)):'∅')+'. Follow R first, then S.'};
+}
 // Family lengths count structures. Seeded changes in option order or sampled rows
 // do not contribute to these totals. Ranges are append-only for saved attempts.
 export const families=[
@@ -288,7 +335,9 @@ export const families=[
   ['Functions',125,functionTask],['Relations',relationRules.length,relationTask],
   ...['degree','distance','paths'].map(task=>['Directed graphs',1024,(i,r)=>graphTask(i,r,task)]),
   ...['Box proofs','Proof by cases','Negation','Classical reasoning'].map(topic=>[topic,125,i=>proofTask(topic,i)]),
-  ['Formal deduction',27,formalTask],['Graphs',trees.length,treeTask]
+  ['Formal deduction',27,formalTask],['Graphs',trees.length,treeTask],
+  ['Sets',identities.length*orders.length,identityTask],['Sets',vennForms.length,regionTask],
+  ['Relations',splits.length,partitionTask],['Relations',1008,compositionTask]
 ];
 export function patternQuestion(family,index,seed){
   const [topic,,build]=families[family];

@@ -5,22 +5,23 @@ import {choosePlan,makeVariedPaper} from './term-variety.js';
 import {examQuestionCount,examLogicCount} from './exam-config.js';
 
 // Raise this whenever a change to the bank alters the paper that a seed produces.
-export const paperVersion = 3;
+export const paperVersion = 4;
 export const marksPerQuestion = 5;
 
-const discreteTopics = new Set(['Sets','Relations','Functions','Graphs','Trees','Directed graphs']);
+const discreteTopics = new Set(['Sets','Relations','Functions','Graphs','Trees','Directed graphs','Infinite sets']);
 export const isLogic = q => !discreteTopics.has(q.topic);
 
 const yes = (text, why) => ({text, why, correct: true});
 const no = (text, why) => ({text, why, correct: false});
 const line = (formula, reason, depth = 0, start = false) => ({formula, reason, depth, start});
 const sets = pages => 'Week 8 lecture handout, PDF pages ' + pages;
+const later = pages => 'Week 12 slides, PDF pages ' + pages;
 const structures = pages => 'Week 9 lecture slides, PDF pages ' + pages;
 
 // Ids are stable: correct a question in place and keep its id.
 export const examBank = [];
-function add(id, topic, prompt, options, explanation, {data = '', proof = [], reading = references[topic]} = {}) {
-  examBank.push({id, topic, prompt, data, proof, options, explanation, reading});
+function add(id, topic, prompt, options, explanation, {data = '', proof = [], figure = null, reading = references[topic]} = {}) {
+  examBank.push({id, topic, prompt, data, proof, figure, options, explanation, reading});
 }
 
 // Q1: Truth tables - implication
@@ -539,6 +540,156 @@ add('exam-l12', 'Truth tables', 'A new connective ⊙ makes P ⊙ Q true exactly
   no('P ⊙ Q is equivalent to ¬P ∧ ¬Q.', 'When P = T and Q = F, P ⊙ Q is true but ¬P ∧ ¬Q is false.'),
   no('P ⊙ Q is false whenever P is false.', 'When P is false, at least one part is false, so P ⊙ Q is true.'),
 ], 'Build the table for the new connective from its definition: F on the row TT and T on the other three rows.');
+
+add('exam-l13', 'Truth tables', 'Which formulas are true on exactly three of the four rows?', [
+  yes('P ∨ Q', 'It is false only on the row FF.'),
+  yes('P → Q', 'It is false only when P = T and Q = F.'),
+  yes('¬(P ∧ Q)', 'It is false only on the row TT.'),
+  no('P ↔ Q', 'It is true on two rows, TT and FF.'),
+  no('P ∧ ¬Q', 'It is true on one row, P = T and Q = F.'),
+], 'Write out the final column of each formula and count the T entries.');
+
+// Topics added from Weeks 8, 9 and 12.
+add('exam-d01', 'Relations', 'R and S are relations on {1, 2, 3}. Which statements are true? S ∘ R means that R acts first.', [
+  yes('S ∘ R = {(1, 1), (2, 1), (3, 3)}', '1 → 2 → 1, 2 → 2 → 1 and 3 → 1 → 3, following R and then S.'),
+  yes('R ∘ S = {(1, 1), (2, 2)}', '1 → 3 → 1 and 2 → 1 → 2, following S and then R.'),
+  yes('R⁻¹ = {(2, 1), (2, 2), (1, 3)}', 'Each pair of R has been reversed.'),
+  no('S ∘ R = R ∘ S', '(3, 3) is in S ∘ R but not in R ∘ S.'),
+  no('R⁻¹ is a function from {1, 2, 3} to {1, 2, 3}.', 'In R⁻¹, 2 has two outputs and 3 has none.'),
+], 'Follow the relation on the right of ∘ first, then the one on the left.',
+  {data: 'R = {(1, 2), (2, 2), (3, 1)}\nS = {(1, 3), (2, 1)}', reading: structures('93–97') + ' · course notes, section 4.6'});
+
+add('exam-d02', 'Relations', 'Which statements are true for all relations R and S on a set X?', [
+  yes('(R⁻¹)⁻¹ = R', 'Reversing every pair twice gives the original pairs.'),
+  yes('(S ∘ R)⁻¹ = R⁻¹ ∘ S⁻¹', 'To undo “R, then S”, undo S first and then R.'),
+  yes('If R is symmetric, then R⁻¹ = R.', 'The reverse of every pair of R is already in R.'),
+  no('S ∘ R = R ∘ S', 'With R = {(1, 2)} and S = {(2, 3)}, one side is {(1, 3)} and the other is ∅.'),
+  no('R⁻¹ ∘ R contains every pair (x, x).', 'If x is not related to anything, no route leaves x. For example, take R = ∅.'),
+], 'Test each claim on very small relations, including the empty one.',
+  {reading: 'Course notes, sections 4.2–4.3 and 4.6'});
+
+add('exam-d03', 'Relations', 'X is split into blocks, and x ∼ y means that x and y are in the same block. Which statements are true?', [
+  yes('∼ contains 15 ordered pairs.', '3² + 2² + 1² + 1² = 15.'),
+  yes('[4] = [6]', '4 and 6 are in the same block, so they have the same class.'),
+  yes('[3] = {3}', '3 is alone in its block.'),
+  no('2 ∼ 5', '2 and 5 are in different blocks.'),
+  no('∼ has 7 equivalence classes.', 'There is one class for each block, so there are 4.'),
+], 'The blocks of the partition are exactly the equivalence classes.',
+  {data: 'X = {1, 2, 3, 4, 5, 6, 7}\nBlocks: {1, 4, 6}, {2, 7}, {3}, {5}', reading: structures('47–54 and 57–61') + ' · course notes, section 4.4'});
+
+add('exam-d04', 'Relations', 'On X = {1, 2, …, 9}, let a ∼ b mean that a² − b² is divisible by 5. Which statements are true?', [
+  yes('[2] = {2, 3, 7, 8}', 'These are the elements whose squares leave remainder 4.'),
+  yes('∼ has exactly three classes.', 'The squares leave the remainders 1, 4 and 0.'),
+  yes('[5] = {5}', '5 is the only element whose square is divisible by 5.'),
+  no('1 ∼ 5', '1 − 25 = −24, which is not divisible by 5.'),
+  no('All the classes have the same size.', 'The classes have 4, 4 and 1 elements.'),
+], 'Work out a² mod 5 for each element and put equal remainders together.',
+  {reading: structures('47–54') + ' · ' + later('21–23')});
+
+add('exam-d05', 'Relations', 'The set D = {2, 3, 4, 6, 12, 18} is ordered by “divides”. Which statements are true?', [
+  yes('4 and 6 are incomparable.', '4 does not divide 6, and 6 does not divide 4.'),
+  yes('4 ≼ 12', '12 = 3 × 4.'),
+  yes('12 and 18 are incomparable.', 'Neither number divides the other.'),
+  no('This is a total order.', 'A total order has no incomparable pairs, but 4 and 6 are incomparable.'),
+  no('Some element of D divides every element of D.', '2 does not divide 3, and 3 does not divide 2. No other element divides both of them.'),
+], 'For each pair, test whether either number divides the other.',
+  {reading: structures('64–69') + ' · course notes, section 4.5'});
+
+add('exam-d06', 'Sets', 'Which expressions equal A ∖ (B ∪ C) for all sets A, B and C?', [
+  yes('(A ∖ B) ∩ (A ∖ C)', 'Being outside B ∪ C means being outside both B and C.'),
+  yes('(A ∖ B) ∖ C', 'Removing B and then C removes everything in B ∪ C.'),
+  yes('A ∩ (Bᶜ ∩ Cᶜ)', 'Use the difference law, then De Morgan’s law.'),
+  no('(A ∖ B) ∪ (A ∖ C)', 'With A = B = {1} and C = ∅ this is {1}, but A ∖ (B ∪ C) = ∅.'),
+  no('A ∖ (B ∩ C)', 'It removes only the elements in both B and C.'),
+], 'Rewrite the difference as A ∩ (B ∪ C)ᶜ, then move the complement inside.', {reading: sets('39–41 and 59–62')});
+
+add('exam-d07', 'Sets', 'Each line equals the one above it by one law. Which statements about the missing reasons are true?', [
+  yes('[1] is De Morgan’s law.', 'The complement moves inside and ∪ becomes ∩.'),
+  yes('[2] is the involution law.', 'Taking the complement twice gives A back.'),
+  yes('[3] is the difference law.', 'A ∖ B is defined as A ∩ Bᶜ.'),
+  no('[1] is a distributive law.', 'No bracket has been multiplied out.'),
+  no('The first line also equals B ∖ A for all sets.', 'With A = {1} and B = ∅, the first line is {1} but B ∖ A = ∅.'),
+], 'Compare neighbouring lines and say what changed.',
+  {proof: [line('(Aᶜ ∪ B)ᶜ', 'start'), line('(Aᶜ)ᶜ ∩ Bᶜ', '[1]'), line('A ∩ Bᶜ', '[2]'), line('A ∖ B', '[3]')], reading: sets('41') + ' · course notes, sections 3.2–3.3'});
+
+add('exam-d08', 'Sets', 'Which expressions describe exactly the shaded region?', [
+  yes('A ∖ C', 'The shading is everything in A that is outside C.'),
+  yes('A ∩ Cᶜ', 'This is the difference law for A ∖ C.'),
+  no('(A ∪ B) ∖ C', 'This also shades the part of B that is outside A and C.'),
+  no('A ∖ (B ∩ C)', 'This also shades the part of A and C that is outside B.'),
+  no('(A ∩ B) ∖ C', 'This leaves out the part that is in A only.'),
+], 'Describe the shading in words. It is inside A, outside C, and B makes no difference.',
+  {figure: {type: 'venn3', shaded: [6, 4], title: 'Shaded region'}, reading: sets('35–37 and 58') + ' · course notes, section 2.4'});
+
+add('exam-d09', 'Sets', 'U has 60 elements. Which statements follow from these sizes?', [
+  yes('Exactly 5 elements are in none of the three sets.', 'The union has 30 + 28 + 25 − 12 − 11 − 10 + 5 = 55 elements.'),
+  yes('Exactly 12 elements are in A only.', '30 − 7 − 6 − 5 = 12.'),
+  yes('Exactly 18 elements are in exactly two of the sets.', '7 + 6 + 5 = 18.'),
+  no('Exactly 12 elements are in A and B but not C.', '|A ∩ B| = 12 includes the 5 elements in the centre, so the answer is 7.'),
+  no('Exactly 33 elements are in at least two of the sets.', 'Adding 12 + 11 + 10 counts the centre three times. The answer is 18 + 5 = 23.'),
+], 'Put 5 in the centre, subtract it from each pair total, then work outwards.',
+  {data: '|A| = 30, |B| = 28, |C| = 25\n|A ∩ B| = 12, |A ∩ C| = 11, |B ∩ C| = 10\n|A ∩ B ∩ C| = 5', reading: sets('43–44') + ' · ' + later('18–19') + ' · course notes, section 3.5'});
+
+add('exam-d10', 'Infinite sets', 'Which sets have the same size as ℕ = {1, 2, 3, …}?', [
+  yes('{2, 4, 6, 8, …}', 'n ↦ 2n is a bijection from ℕ to this set.'),
+  yes('ℤ', 'List it as 0, 1, −1, 2, −2, … so that every integer has a position.'),
+  yes('ℕ ∖ {1}', 'n ↦ n + 1 is a bijection from ℕ to {2, 3, 4, …}.'),
+  no('{n ∈ ℕ : n < 1000}', 'This set is finite, with 999 elements.'),
+  no('{0}', 'It has one element.'),
+], 'Two sets have the same size when there is a bijection between them. A proper subset of ℕ can have the same size as ℕ.',
+  {reading: later('27–32') + ' · course notes, section 7.5'});
+
+add('exam-d11', 'Infinite sets', 'Hilbert’s Hotel is full. Guests move from room n to room 2n, and coach passenger n takes room 2n − 1 for n = 1, 2, 3, … Which statements are true?', [
+  yes('Room 14 holds the guest who was in room 7.', '2 × 7 = 14.'),
+  yes('Room 15 holds passenger 8.', '2 × 8 − 1 = 15.'),
+  yes('Every room is occupied afterwards.', 'Even rooms hold old guests and odd rooms hold passengers.'),
+  no('Passenger 5 is in room 10.', 'Passenger 5 is in room 2 × 5 − 1 = 9.'),
+  no('A second infinite coach could not be given rooms.', 'The hotel is full again, so the same moves work once more.'),
+], 'Solve 2n = room for an even room and 2n − 1 = room for an odd one.',
+  {reading: later('27–32') + ' · Week 10 optional slides, pages 10–11'});
+
+add('exam-d12', 'Graphs', 'Which statements about this graph are true?', [
+  yes('It has an open Euler trail from A to C.', 'The degrees of A to E are 3, 2, 3, 2, 2, so A and C are the only odd vertices.'),
+  yes('Deleting AC leaves a graph with an Euler circuit.', 'What is left is a cycle through all five vertices.'),
+  yes('It has no bridge.', 'Every edge lies on a cycle.'),
+  no('It has an Euler circuit.', 'A and C have odd degree.'),
+  no('It is bipartite.', 'A, B and C form a triangle, which is an odd cycle.'),
+], 'Write down the degrees first, then look for cycles.',
+  {figure: {type: 'graph', edges: ['AB','BC','CD','DE','AE','AC'], directed: false}, reading: later('40–48')});
+
+add('exam-d13', 'Directed graphs', 'Which statements about this directed graph are true?', [
+  yes('It has three strongly connected components.', 'They are {A, B, C}, {D} and {E}.'),
+  yes('Adding E → A makes the whole graph strongly connected.', 'Then A → B → C → D → E → A passes through every vertex.'),
+  yes('Adding A → E leaves three strongly connected components.', 'E still has no way back to the other vertices.'),
+  no('D and E are in the same strongly connected component.', 'D reaches E, but E does not reach D.'),
+  no('Reversing C → A keeps A, B and C in one component.', 'Then no arrow enters A, so B and C cannot reach it.'),
+], 'Two vertices share a component when each one can reach the other.',
+  {figure: {type: 'graph', edges: ['AB','BC','CA','CD','DE'], directed: true}, reading: later('51–53') + ' · course notes, section 6.4'});
+
+add('exam-d14', 'Sets', 'A student claims that (A ∖ B) ∪ C = (A ∪ C) ∖ B for all sets. Which choices give a counterexample?', [
+  yes('A = ∅, B = {1}, C = {1}', 'The left side is ∅ ∪ {1} = {1}, but the right side is {1} ∖ {1} = ∅.'),
+  yes('A = {1}, B = {1}, C = {1}', 'A ∖ B = ∅, so the left side is C = {1}. The right side is {1} ∖ {1} = ∅.'),
+  no('A = {1}, B = {1}, C = ∅', 'Removing B empties both sides, and C adds nothing.'),
+  no('A = {1}, B = ∅, C = {1}', 'B is empty, so nothing is removed and both sides are {1}.'),
+  no('A = ∅, B = ∅, C = {1}', 'Both sides are just C, because A and B are empty.'),
+], 'The right side removes elements of C that lie in B. The left side keeps them.', {reading: sets('61–63')});
+
+add('exam-d15', 'Graphs', 'A simple graph has no loops and no parallel edges. Which lists are the degrees of some simple graph?', [
+  yes('3, 3, 2, 2', 'Take four vertices joined in every way and delete one edge.'),
+  yes('2, 2, 2, 2', 'A cycle on four vertices has these degrees.'),
+  yes('1, 1, 1, 1', 'Take two separate edges.'),
+  no('4, 4, 1, 1, 1', 'The total is 11, which is odd. The handshaking lemma rules it out.'),
+  no('3, 3, 3, 1', 'The total is even. But each vertex of degree 3 must be joined to all the others, so the last vertex would have degree 3 as well.'),
+], 'An even total is necessary but not enough. For each remaining list, try to draw the graph.',
+  {reading: structures('108–112') + ' · ' + later('40–42')});
+
+add('exam-d16', 'Graphs', 'Which descriptions always give a bipartite graph?', [
+  yes('A cycle with 8 vertices', 'Colour the vertices alternately. The colours match up because 8 is even.'),
+  yes('Any tree with 9 vertices', 'A tree has no cycles, so it has no odd cycle.'),
+  no('A cycle with 7 vertices', 'It is an odd cycle, so alternate colouring fails at the end.'),
+  no('Four vertices with every pair joined', 'It contains a triangle.'),
+  no('A triangle with one extra vertex joined to one corner', 'The triangle is still an odd cycle.'),
+], 'A graph is bipartite exactly when it has no odd cycle.', {reading: later('47–50')});
 
 const logicBank = examBank.filter(isLogic);
 const discreteBank = examBank.filter(q => !isLogic(q));

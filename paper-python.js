@@ -112,6 +112,65 @@ print("Out-degree:", sum(a == v for a, b in edges))
 print("Reachable from B:", reachable("B", edges, directed=True))`+(variation?'':'\n# Removing CA should leave no directed cycle.\nedges.remove("CA")\nprint("Cycle remains:", any(a in reachable(b, edges, directed=True) for a, b in edges))'), true);
     case 'graphs-degree': return (variation?'':'degrees = [4, 3, 3, 2, 2, 1]\nprint("Original degree sum:", sum(degrees), "even:", sum(degrees) % 2 == 0)\n')+
       graphCode(variation?['AB','BC','CD','DE','EF','FA','AD']:['AB','AC','AD','AE','BF','CF','BC','DE'],degreeList+'\nprint("Edges:", len(edges))');
+    case 'relations-partition': return `blocks = ${variation?'[{1, 5, 8}, {2, 3, 4}, {6, 7}]':'[{1, 5, 8}, {2, 3}, {4}, {6, 7}]'}
+X = range(1, 9)
+R = {(x, y) for b in blocks for x in b for y in b}
+print("Class of ${variation?2:5}:", {y for x, y in R if x == ${variation?2:5}})
+print("Pairs:", len(R))
+${relationProperties}`;
+    case 'relations-order': return `D = [1, 2, 3, 5, 6, 10, 15, 30]
+a = ${variation?10:6}
+print("Incomparable with", a, [d for d in D if d % a and a % d])`;
+    case 'graphs-euler': return graphCode(['AB','BC','CD',...(variation?[]:['AD']),'AC','CE','DE'],`print({v: sum(v in e for e in edges) for v in "ABCDE"})
+walk = "${variation?'ABCDECA':'ABCADCED'}"
+steps = ["".join(sorted(walk[i:i + 2])) for i in range(len(walk) - 1)]
+print("Uses every edge once:", sorted(steps) == sorted(edges))`);
+    case 'graphs-strong': return graphCode(['AB','BC',...(variation?[]:['CA']),'CD','DE','EF','FD'],`print({frozenset(w for w in "ABCDEF" if w in reachable(v, edges, True) and v in reachable(w, edges, True)) for v in "ABCDEF"})`,true);
+    case 'laws-simplify': return `from itertools import product
+
+# a and b say whether an element is in A and in B.
+for a, b in product((False, True), repeat=2):
+    left = ${variation?'a and (not a or b)':'(a or b) and (a or not b)'}
+    right = ${variation?'a and b':'a'}
+    print(a, b, "equal:", left == right)`;
+    case 'laws-refute': return variation?`from itertools import product
+
+for a, b, c in product((False, True), repeat=3):
+    print(a, b, c, "equal:", (a or (b and not c)) == ((a or b) and not (c and not a)))`:`A, B, C = {1}, set(), {1}
+print(A - (B - C), (A - B) - C, (A - B) | (A & C))`;
+    case 'venn-three': return `total, a, b, c, ab, ac, bc, abc = ${variation?'80, 40, 35, 32, 15, 12, 10, 8':'80, 40, 35, 30, 15, 12, 10, 6'}
+pairs = [ab - abc, ac - abc, bc - abc]
+ones = [a - ab - ac + abc, b - ab - bc + abc, c - ac - bc + abc]
+print("Pair regions:", pairs, "single regions:", ones)
+print("Exactly one:", sum(ones), "none:", total - sum(ones) - sum(pairs) - abc)`;
+    case 'venn-shade': return `# Each number is one region of the diagram.
+A, B, C = {4, 5, 6, 7}, {2, 3, 6, 7}, {1, 3, 5, 7}
+print(${variation?'B - (A & C)':'(A | C) - B, (A | C) - B == (A - B) | (C - B)'})`;
+    case 'infinite-hotel': return variation?`print({n: n + 3 for n in range(1, 11)})`:`guests = {2 * n for n in range(1, 51)}
+passengers = {2 * n - 1 for n in range(1, 51)}
+print("Shared rooms:", guests & passengers)
+print("Rooms 1 to 100 all used:", guests | passengers == set(range(1, 101)))`;
+    case 'infinite-integers': return variation?`print([n ** 2 for n in range(1, 11)])`:`order = [0]
+for k in range(1, 6):
+    order += [k, -k]
+print(order)
+print(all(order.index(k) + 1 == 2 * k and order.index(-k) + 1 == 2 * k + 1 for k in range(1, 6)))`;
+    case 'infinite-diagonal': return variation?`from fractions import Fraction
+
+seen = []
+for total in range(2, 7):
+    for p in range(1, total):
+        if Fraction(p, total - p) not in seen:
+            seen.append(Fraction(p, total - p))
+print([str(x) for x in seen])`:`rows = ["1415", "5000", "2357", "7185"]
+d = "".join("4" if row[i] == "5" else "5" for i, row in enumerate(rows))
+print("0." + d, [d[i] != row[i] for i, row in enumerate(rows)])`;
+    case 'truth-entailment': return `from itertools import product
+
+for P, Q, R in product((True, False), repeat=3):
+    F = (not P or Q) and (not Q or R)
+    G = not P or R
+    print(P, Q, R, F, G${variation?', "shows G does not give F" if G and not F else ""':''})`;
     default: throw Error('Unknown paper question '+id);
   }
 }

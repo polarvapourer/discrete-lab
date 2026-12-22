@@ -46,3 +46,20 @@ button,.tab,.qrow,.choice{transition:background-color .15s var(--ease),border-co
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .hero .eyebrow .sep{opacity:.6}
 .heroart{opacity:.85}
+
+/* Tools for laws, three-circle diagrams, Hilbert's Hotel and truth tables */
+[data-region]{cursor:pointer}
+.explore .minitabs{width:max-content;margin-bottom:12px}
+.explore select{max-width:100%}
+.region-list label{min-width:min(100%,11rem)}
+.law-steps{padding-left:1.4rem;line-height:1.9}
+.law-steps li+li{margin-top:.5rem}
+.set-line{font-family:var(--mono);overflow-wrap:anywhere}
+.law-pick{display:inline-block;margin:0 0 0 .5rem}
+.table-scroll{overflow-x:auto;margin:16px 0}
+.truth{border-collapse:collapse;font-family:var(--mono)}
+.truth :is(th,td){border:1px solid var(--rule);padding:6px 10px;text-align:center;white-space:nowrap}
+.truth th{background:#f6edc0}
+.truthcell{min-width:44px}
+.truthcell.wrong{background:#f6cfc4;border-color:#a3341c;outline:2px solid #a3341c}
+.numbered-lines{text-align:left;font-size:18px;padding:24px 20px;white-space:pre-wrap}

@@ -1,8 +1,10 @@
 // Each solution step is a separate one-mark self-assessment criterion.
-const question = (id, topic, title, data, tasks, hints, marks) =>
-  ({id, topic, title, data, tasks, hints, marks});
+import {venn3Figure} from './diagrams.js';
 
-export const topics = ['Sets', 'Relations', 'Functions', 'Graphs'];
+const question = (id, topic, title, data, tasks, hints, marks, reading) =>
+  ({id, topic, title, data, tasks, hints, marks, reading});
+
+export const topics = ['Sets', 'Relations', 'Functions', 'Graphs', 'Set laws', 'Venn diagrams', 'Infinite sets', 'Truth tables'];
 
 export const questions = [
  question('sets-venn', 'Sets', 'Work from the overlap',
@@ -84,7 +86,79 @@ export const questions = [
   ['A simple undirected graph has six vertices. A proposed degree list is 4, 3, 3, 2, 2, 1.'],
   ['Decide whether this list is possible and justify your answer.', 'Someone changes the last degree from 1 to 2. State the number of edges this revised list would require, and give one example or prove it impossible.'],
   ['Use the fact that each edge contributes two to the degree sum.', 'The original list adds to an odd number.', 'For the revised list, start by joining A to B, C, D and E. Try connecting F to B and C.'],
-  ['The original sum is 15. An undirected graph has even degree sum, so it is impossible.', 'The revised sum is 16, so any example has 8 edges.', 'One example uses AB, AC, AD, AE, BF, CF, BC and DE.', 'These give A degree 4, B and C degree 3 and D, E and F degree 2, as required.'])
+  ['The original sum is 15. An undirected graph has even degree sum, so it is impossible.', 'The revised sum is 16, so any example has 8 edges.', 'One example uses AB, AC, AD, AE, BF, CF, BC and DE.', 'These give A degree 4, B and C degree 3 and D, E and F degree 2, as required.']),
+ question('relations-partition', 'Relations', 'Move between a partition and its relation',
+  ['X = {1, 2, 3, 4, 5, 6, 7, 8} is split into the blocks {1, 5, 8}, {2, 3}, {4} and {6, 7}.', 'x ∼ y means that x and y are in the same block.'],
+  ['Write down [5] and [4].', 'How many ordered pairs does ∼ contain? Show your calculation.', 'Explain why ∼ is transitive. Say which property of a partition you use.'],
+  ['The class of an element is the block that contains it.', 'A block with k elements gives k × k ordered pairs, including loops.', 'Suppose x ∼ y and y ∼ z. How many blocks can contain y?'],
+  ['Write [5] = {1, 5, 8}.', 'Write [4] = {4}.', 'Calculate 3² + 2² + 1² + 2² = 18.', 'If x ∼ y and y ∼ z, then x and y share a block, and y and z share a block.', 'Blocks do not overlap, so y lies in only one block. Both blocks are the same one, so x ∼ z.'],
+  'Week 9 lecture slides, printed slides 18–22 · course notes, section 4.4'),
+ question('relations-order', 'Relations', 'Find incomparable elements',
+  ['D = {1, 2, 3, 5, 6, 10, 15, 30}. Write a ≼ b when a divides b.'],
+  ['Show that ≼ is antisymmetric on D.', 'List every element of D that is incomparable with 6.', 'Is ≼ a total order on D? Give a reason.'],
+  ['Suppose a divides b and b divides a, where both are positive.', 'For each element d, check whether d divides 6 and whether 6 divides d.', 'One incomparable pair is enough to answer the last part.'],
+  ['Let a divide b and b divide a. Both are positive, so a ≤ b and b ≤ a.', 'So a = b, which is antisymmetry.', '1, 2 and 3 divide 6, and 6 divides 30. The elements incomparable with 6 are 5, 10 and 15.', 'It is not a total order, because for example 5 and 6 are incomparable.'],
+  'Week 9 lecture slides, printed slides 24–26 · course notes, section 4.5'),
+ question('graphs-euler', 'Graphs', 'Decide on an Euler trail',
+  ['A graph has vertices A, B, C, D, E and edges AB, BC, CD, AD, AC, CE and DE.'],
+  ['Find the degree of every vertex.', 'Decide whether the graph has an Euler circuit, an open Euler trail or neither. Give the reason.', 'If a trail exists, write one down.', 'Decide whether the graph is bipartite.'],
+  ['Count how many edges contain each letter.', 'How many vertices have odd degree?', 'Start your trail at an odd vertex. Tick off each edge as you use it.', 'Look for a triangle.'],
+  ['The degrees of A, B, C, D, E are 3, 2, 4, 3, 2.', 'The graph is connected and exactly two vertices, A and D, have odd degree. So it has an open Euler trail and no Euler circuit.', 'Give a trail from A to D that uses all seven edges once, for example A–B–C–A–D–C–E–D.', 'It is not bipartite, because A, B and C form a triangle.'],
+  'Week 12 slides, pages 40–48 · course notes, section 7.3'),
+ question('graphs-strong', 'Graphs', 'Find strongly connected components',
+  ['A directed graph has vertices A, B, C, D, E, F and arrows A → B, B → C, C → A, C → D, D → E, E → F and F → D.'],
+  ['Find the strongly connected components.', 'Explain why A and D are in different components.', 'Add one arrow so that the whole graph is strongly connected.'],
+  ['Look for directed cycles.', 'A component needs routes in both directions.', 'Which component has no arrow leaving it?'],
+  ['Name {A, B, C} as a component, because A → B → C → A is a cycle.', 'Name {D, E, F} as a component, because D → E → F → D is a cycle.', 'A reaches D through C, but no arrow leaves {D, E, F}, so D cannot reach A.', 'Add any arrow from D, E or F to A, B or C, for example D → A.'],
+  'Week 12 slides, pages 51–53 · course notes, section 6.4'),
+ question('laws-simplify', 'Set laws', 'Simplify and name each law',
+  ['Let A and B be subsets of U.'],
+  ['Simplify (A ∪ B) ∩ (A ∪ Bᶜ). Use one law on each line and name it.'],
+  ['Both brackets contain A. Which law takes a common set outside?', 'You should reach A ∪ (B ∩ Bᶜ).', 'What is B ∩ Bᶜ?'],
+  ['Write (A ∪ B) ∩ (A ∪ Bᶜ) = A ∪ (B ∩ Bᶜ) and name the distributive law.', 'Write A ∪ (B ∩ Bᶜ) = A ∪ ∅ and name the complement law.', 'Write A ∪ ∅ = A and name the identity law.'],
+  'Week 8 lecture handout, slides 39–41 · course notes, sections 3.2–3.3'),
+ question('laws-refute', 'Set laws', 'Refute an identity and repair it',
+  ['A student claims that A ∖ (B ∖ C) = (A ∖ B) ∖ C for all sets A, B and C.'],
+  ['Give sets A, B and C that disprove the claim. Work out both sides.', 'Use the difference and De Morgan laws to show that A ∖ (B ∖ C) = (A ∖ B) ∪ (A ∩ C).'],
+  ['One element is enough. Try putting it in A and in C.', 'Rewrite both differences with complements.', 'Take the complement of B ∩ Cᶜ, then multiply out the bracket.'],
+  ['Choose sets with a common element of A and C, for example A = {1}, B = ∅ and C = {1}.', 'Work out A ∖ (B ∖ C) = {1} and (A ∖ B) ∖ C = ∅, so the claim is false.', 'Write A ∖ (B ∖ C) = A ∩ (B ∩ Cᶜ)ᶜ by the difference law, used twice.', 'Use De Morgan and involution to get A ∩ (Bᶜ ∪ C).', 'Use the distributive and difference laws to get (A ∩ Bᶜ) ∪ (A ∩ C) = (A ∖ B) ∪ (A ∩ C).'],
+  'Week 8 lecture handout, slides 39–41 and 59–62 · Week 12 slides, page 93'),
+ question('venn-three', 'Venn diagrams', 'Count from the centre outwards',
+  ['80 people were asked about three hobbies. 40 chose A, 35 chose B and 30 chose C.', '15 chose A and B, 12 chose A and C, and 10 chose B and C. 6 chose all three.'],
+  ['Draw a three-circle Venn diagram and fill in all eight regions.', 'How many people chose exactly one hobby?', 'How many chose none?'],
+  ['Write 6 in the centre before anything else.', 'Subtract the centre from each pair total.', 'Subtract three inner regions from each set total.'],
+  ['Put 6 in the centre.', 'Put 15 − 6 = 9 in A and B only, 12 − 6 = 6 in A and C only, and 10 − 6 = 4 in B and C only.', 'Put 19 in A only, 16 in B only and 14 in C only.', 'Add 19 + 16 + 14 = 49 for exactly one hobby.', 'The union has 49 + 9 + 6 + 4 + 6 = 74 people, so 80 − 74 = 6 chose none.'],
+  'Week 8 lecture handout, slides 43–44 · Week 12 slides, pages 18–19 · course notes, section 3.5'),
+ question('venn-shade', 'Venn diagrams', 'Shade a region and describe it twice',
+  ['A, B and C are subsets of U.'],
+  ['Shade (A ∪ C) ∖ B on a three-circle Venn diagram.', 'Say how many of the eight regions are shaded and describe each one in words.', 'Write a different expression for the same region.'],
+  ['Shade A ∪ C lightly first.', 'Now remove everything inside circle B.', 'Treat A and C separately, then join the results.'],
+  ['Shade the parts of A and C that are outside B.', 'Say that 3 regions are shaded: A only, C only, and A and C but not B.', 'Give an equal expression, for example (A ∖ B) ∪ (C ∖ B) or (A ∪ C) ∩ Bᶜ.'],
+  'Week 8 lecture handout, slides 35–37 and 58 · course notes, sections 2.3–2.4'),
+ question('infinite-hotel', 'Infinite sets', 'Make room for an infinite coach',
+  ['Every room 1, 2, 3, … of Hilbert’s Hotel is taken. A coach arrives with passengers 1, 2, 3, …'],
+  ['Give a rule for moving the guests and a rule for the passengers.', 'Prove that no two people end up in the same room.', 'Show that every room is used.'],
+  ['Find a rule that empties infinitely many rooms at once.', 'Consider two guests, two passengers, and one of each.', 'Take an arbitrary room r and split into even and odd.'],
+  ['Move the guest in room n to room 2n and put passenger n in room 2n − 1.', 'If 2m = 2n or 2m − 1 = 2n − 1, then m = n, so two guests or two passengers never share a room.', 'A guest and a passenger never share a room, because 2n is even and 2m − 1 is odd.', 'An even room r holds the guest from room r/2, and an odd room r holds passenger (r + 1)/2.'],
+  'Week 12 slides, pages 27–32 and 94 · Week 10 optional slides, pages 10–11'),
+ question('infinite-integers', 'Infinite sets', 'List the integers',
+  ['ℕ = {1, 2, 3, …} and ℤ = {…, −2, −1, 0, 1, 2, …}.'],
+  ['Give a list of ℤ in which every integer appears exactly once.', 'State the position of 0, of k and of −k in your list, for k ≥ 1.', 'Explain why this shows that ℕ and ℤ have the same size.'],
+  ['A list that starts with 0, 1, 2, 3, … never reaches −1.', 'Alternate between positive and negative numbers.', 'What does the position of an integer define?'],
+  ['Give a list such as 0, 1, −1, 2, −2, 3, −3, …', 'State that 0 has position 1, k has position 2k and −k has position 2k + 1.', 'Every integer has exactly one position, and every position holds exactly one integer.', 'So sending each position to its integer is a bijection from ℕ to ℤ, which means that they have the same size.'],
+  'Week 12 slides, pages 27–32 · course notes, section 7.5'),
+ question('infinite-diagonal', 'Infinite sets', 'Stretch: Cantor’s diagonal argument',
+  ['This is a challenge question.', 'Suppose that x₁, x₂, x₃, … is any list of real numbers between 0 and 1, written as decimals.'],
+  ['Describe how to build a number d between 0 and 1 that is not in the list.', 'Prove that d is not in the list.', 'State what this shows about the real numbers between 0 and 1.'],
+  ['Choose digit n of d by looking at digit n of xₙ.', 'Use only the digits 4 and 5, so that d has just one decimal form.', 'Suppose that d = xₙ for some n and compare digit n.'],
+  ['Let digit n of d be 4 if digit n of xₙ is 5, and 5 otherwise.', 'For every n, d and xₙ differ in digit n.', 'd uses only the digits 4 and 5, so it has no second decimal form. So d ≠ xₙ for every n.', 'No list contains every real number between 0 and 1, so this set is not countable.'],
+  'Week 10 optional slides, page 21'),
+ question('truth-entailment', 'Truth tables', 'Compare two final columns',
+  ['F is the formula (P → Q) ∧ (Q → R). G is the formula P → R.'],
+  ['Draw one truth table with eight rows and columns for P → Q, Q → R, F and G.', 'Use the table to decide whether F ⊢ G is valid.', 'Decide whether G ⊢ F is valid. Give a row as evidence if it is not.'],
+  ['Use the order TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF.', 'F ⊢ G is valid when G is T on every row where F is T.', 'For G ⊢ F, look for a row with G true and F false.'],
+  ['The column for F is T, F, F, F, T, F, T, T.', 'The column for G is T, F, T, F, T, T, T, T.', 'F is true on 4 rows and G is true on all of them, so F ⊢ G is valid.', 'G ⊢ F is not valid. On the row P = T, Q = F, R = T, G is true and F is false.'],
+  'Weeks 1–3 lecture slides on truth tables and counterexamples · Week 12 slides, pages 11–13'),
 ];
 
 // Model drawings only appear during review. The mark criteria give text equivalents.
@@ -106,6 +180,26 @@ function network(points, links, directed=false) {
 }
 
 const diagrams = {
+  'venn-three': {
+    after:3,
+    html:venn3Figure({labels:{7:6,6:9,5:6,3:4,4:19,2:16,1:14,0:6}, title:'All eight regions', caption:'Totals: A 40, B 35, C 30'}),
+  },
+  'venn-shade': {
+    after:1,
+    html:venn3Figure({shaded:[4,1,5], title:'(A ∪ C) ∖ B', caption:'A only, C only, and A and C but not B'}),
+  },
+  'graphs-euler': {
+    after:1,
+    html:drawing('The seven edges of the graph', '0 0 310 150',
+      network({A:[40,30],B:[40,120],C:[150,120],D:[150,30],E:[260,75]},
+        [['A','B'],['B','C'],['C','D'],['A','D'],['A','C'],['C','E'],['D','E']])),
+  },
+  'graphs-strong': {
+    after:2,
+    html:drawing('Two directed cycles joined by one arrow', '0 0 310 128',
+      network({A:[56,21],B:[29,101],C:[109,87],D:[201,87],E:[254,21],F:[281,101]},
+        [['A','B'],['B','C'],['C','A'],['C','D'],['D','E'],['E','F'],['F','D']],true)),
+  },
   'sets-venn': {
     after:3,
     html:drawing('Venn diagram showing all four regions', '0 0 310 170',
@@ -138,6 +232,18 @@ export function modelDiagram(id, visibleSteps) {
 
 // A short diagnostic and a follow-up prompt for each written method.
 export const reviewTips = {
+  'relations-partition': ['A class is a set of elements, not a set of pairs. Count loops when you count pairs.', 'Move 4 into the block {2, 3}. Write down [2] and count the ordered pairs again.'],
+  'relations-order': ['Incomparable means that both directions fail. Testing only a ≼ b is not enough.', 'List every element of D that is incomparable with 10.'],
+  'graphs-euler': ['Check that the graph is connected as well as counting odd vertices. An open trail must start and end at the two odd vertices.', 'Delete AD. Decide again and write down a trail or circuit.'],
+  'graphs-strong': ['A route in one direction is not enough. Every vertex belongs to exactly one component, even if it is alone.', 'Delete C → A from the original graph. Find the components again.'],
+  'laws-simplify': ['Do not combine two laws on one line. ∪ and ∩ cannot be regrouped with the associative law when they are mixed.', 'Simplify A ∩ (Aᶜ ∪ B), naming one law on each line.'],
+  'laws-refute': ['Work out both sides of a counterexample in full. A picture alone does not show which element fails.', 'Is A ∪ (B ∖ C) = (A ∪ B) ∖ (C ∖ A) true for all sets? Prove it or give a counterexample.'],
+  'venn-three': ['The pair totals include the people in the centre. Writing 15 in “A and B only” counts the centre twice.', 'Change two numbers: 32 people chose C and 8 chose all three. Fill in the diagram again and find how many chose none.'],
+  'venn-shade': ['Work out the bracket first. Removing B from A alone and then joining C gives a different region.', 'Shade B ∖ (A ∩ C). How many regions are shaded?'],
+  'infinite-hotel': ['Asking everyone to move “infinitely far” is not a rule. Each guest needs a definite room number.', 'Three new guests arrive instead of a coach. Give the rule and the rooms that become free.'],
+  'infinite-integers': ['A list of all the positive integers followed by the negative ones never reaches −1.', 'Give a bijection from ℕ to the square numbers {1, 4, 9, 16, …} and explain why it is one.'],
+  'infinite-diagonal': ['Finding one missing number does not mean that you can add it and finish. The new list has its own missing number.', 'Explain how to list the positive rational numbers, and why the diagonal argument does not contradict this.'],
+  'truth-entailment': ['F ⊢ G does not need the two columns to be equal. It fails only on a row with F true and G false.', 'Find every row that shows G ⊢ F is not valid.'],
   'sets-venn': ['Each language total already includes the overlap. Counting those totals directly counts the overlap twice.', 'Try again with 36 students, 22 studying French, 17 Spanish and 9 both. Recalculate all four regions.'],
   'sets-proof': ['A numerical example cannot prove an identity for every set. Use an arbitrary element and make each line reversible.', 'Prove (A ∩ B) ∖ C = (A ∖ C) ∩ (B ∖ C) using an arbitrary element.'],
   'sets-subsets': ['Check the object inside the outer braces for a subset claim. For membership, check whether the whole object occurs.', 'Replace S by {∅, 4, {9}} and retest every statement.'],
@@ -157,6 +263,18 @@ export const reviewTips = {
 };
 
 export const variationAnswers = {
+  'relations-partition': '[2] = {2, 3, 4}. The blocks have 3, 3 and 2 elements, which gives 9 + 9 + 4 = 22 ordered pairs.',
+  'relations-order': '3, 6 and 15 are incomparable with 10. The elements 1, 2 and 5 divide 10, and 10 divides 30.',
+  'graphs-euler': 'Now the degrees are 2, 2, 4, 2, 2. All are even and the graph is connected, so there is an Euler circuit, for example A–B–C–D–E–C–A.',
+  'graphs-strong': 'There are 4 components: {A}, {B}, {C} and {D, E, F}. The first cycle is broken and the second is not.',
+  'laws-simplify': 'A ∩ (Aᶜ ∪ B) = (A ∩ Aᶜ) ∪ (A ∩ B) by the distributive law, = ∅ ∪ (A ∩ B) by the complement law, = (A ∩ B) ∪ ∅ by the commutative law, = A ∩ B by the identity law.',
+  'laws-refute': 'It is true. If x ∈ A, then x is on both sides. If x ∉ A, then both sides say that x ∈ B and x ∉ C.',
+  'venn-three': 'The centre is 8. The pair regions are 7, 4 and 2, and the single regions are 21, 18 and 18. The union has 78 people, so 2 chose none.',
+  'venn-shade': '3 regions are shaded: B only, A and B but not C, and B and C but not A.',
+  'infinite-hotel': 'Move the guest in room n to room n + 3. Rooms 1, 2 and 3 become free.',
+  'infinite-integers': 'Use f(n) = n². If m² = n² with m and n positive, then m = n. Every square number k² is f(k).',
+  'infinite-diagonal': 'List the fractions p/q in order of p + q and skip repeats. Each group is finite, so every positive rational is reached. If you apply the diagonal argument to that list, d differs from every rational number, so d is irrational.',
+  'truth-entailment': 'The rows are P = T, Q = F, R = T and P = F, Q = T, R = F. On both of them G is true and F is false.',
   'sets-venn': 'Both 9, French only 13, Spanish only 8, neither 6.',
   'sets-proof': 'For any x, membership in the left side means x ∈ A, x ∈ B and x ∉ C. This is equivalent to (x ∈ A and x ∉ C) and (x ∈ B and x ∉ C), which is membership in the right side.',
   'sets-subsets': '{4} ∈ S is false, {4} ⊆ S is true, and {∅, 9} ⊆ S is false because 9 is absent. The power set still has eight members.',

@@ -238,3 +238,34 @@ function sides(parsed,op){
 export const proofHolds=proof=>proof.every((_,i)=>justified(proof,i+1));
 // Replaces the formula or reason on some lines: fill(proof,{3:{formula:'P'}}).
 export const fill=(proof,changes)=>proof.map((l,i)=>({...l,...changes[i+1]}));
+
+// Eight elements, one for each region of a three-circle diagram, are enough to test any identity in A, B and C.
+export const threeSets={A:[4,5,6,7],B:[2,3,6,7],C:[1,3,5,7],U:range(0,7)};
+export const regionOf={'outside all three':0,'C only':1,'B only':2,'B and C, not A':3,'A only':4,'A and C, not B':5,'A and B, not C':6,'A, B and C':7};
+export const equalSets=(a,b)=>sameSet(setValue(a,threeSets,threeSets.U),setValue(b,threeSets,threeSets.U));
+// Set laws, matched by shape. An expression becomes a tree such as ['∪','A',['ᶜ','B']].
+export function setTree(text){
+  const tokens=text.match(/[A-Z∅∩∪∖△ᶜ()]/g);let i=0;
+  const item=()=>{let t=tokens[i++];if(t==='('){t=pair();if(tokens[i++]!==')')throw Error('Unclosed bracket in '+text);}while(tokens[i]==='ᶜ'){i++;t=['ᶜ',t];}return t;};
+  const pair=()=>{const a=item();if(!'∩∪∖△'.includes(tokens[i]??' '))return a;const op=tokens[i++];return [op,a,item()];};
+  const tree=pair();if(i!==tokens.length)throw Error('Missing brackets in '+text);return tree;
+}
+const shapes=Object.entries({Idempotent:['A∪A=A','A∩A=A'],Commutative:['A∪B=B∪A','A∩B=B∩A'],Associative:['(A∪B)∪C=A∪(B∪C)','(A∩B)∩C=A∩(B∩C)'],
+  Identity:['A∪∅=A','A∩U=A','A∪U=U','A∩∅=∅'],Complement:['A∪Aᶜ=U','A∩Aᶜ=∅'],Involution:['(Aᶜ)ᶜ=A'],Distributive:['A∩(B∪C)=(A∩B)∪(A∩C)','A∪(B∩C)=(A∪B)∩(A∪C)'],
+  'De Morgan':['(A∪B)ᶜ=Aᶜ∩Bᶜ','(A∩B)ᶜ=Aᶜ∪Bᶜ'],Absorption:['A∪(A∩B)=A','A∩(A∪B)=A'],Difference:['A∖B=A∩Bᶜ']}).map(([law,forms])=>[law,forms.map(f=>f.split('=').map(setTree))]);
+const sameTree=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function fits(shape,tree,bound){
+  if('ABC'.includes(shape)&&shape.length===1){if(bound[shape]===undefined)bound[shape]=tree;return sameTree(bound[shape],tree);}
+  if(typeof shape==='string'||typeof tree==='string')return shape===tree;
+  return shape[0]===tree[0]&&shape.slice(1).every((s,i)=>fits(s,tree[i+1],bound));
+}
+// The laws that take one expression to the other by a single use, in either direction and at any depth.
+export function lawsBetween(left,right){
+  const [x,y]=[left,right].map(e=>typeof e==='string'?setTree(e):e);
+  const here=shapes.filter(([,forms])=>forms.some(([l,r])=>[[x,y],[y,x]].some(([a,b])=>{const m={};return fits(l,a,m)&&fits(r,b,m);}))).map(([law])=>law);
+  if(Array.isArray(x)&&Array.isArray(y)&&x[0]===y[0]){const differ=x.map((_,i)=>i).filter(i=>i&&!sameTree(x[i],y[i]));if(differ.length===1)here.push(...lawsBetween(x[differ[0]],y[differ[0]]));}
+  return [...new Set(here)];
+}
+export const blocksIn=text=>[...text.matchAll(/\{([\d, ]+)\}/g)].map(m=>m[1].split(', '));
+export const isPartition=(X,blocks)=>blocks.every(b=>b.length)&&X.every(x=>blocks.filter(b=>b.map(String).includes(String(x))).length===1)&&blocks.flat().length===X.length;
+export const strong=(v,V,E)=>V.filter(w=>reach(v,E,true).has(w)&&reach(w,E,true).has(v));

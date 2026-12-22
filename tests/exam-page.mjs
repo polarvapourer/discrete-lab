@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {historyPrefix} from '../attempt-store.js';
+import {paperVersion} from '../exam-questions.js';
 
 const key='discrete-lab-exam-v1';
 let session=0;
@@ -67,14 +68,14 @@ test('the review explains every question and every option, with rounded marks',(
   assert.equal((html.match(/<strong>Reasoning/g)||[]).length,20);
   assert.ok(options>=80,options+' options reviewed');
   assert.equal((html.match(/(True|False) · You (ticked this|left this blank) · \S/g)||[]).length,options);
-  assert.doesNotMatch(html,/\d\.\d{3}/);
+  assert.doesNotMatch(html.replace(/<svg.*?<\/svg>/gs,''),/\d\.\d{3}/);
   assert.doesNotMatch(p.history()[0].result,/\d\.\d{3}/);
   assert.equal(p.history()[0].rows.length,20);
 }));
 test('an attempt from an older set of questions is not resumed and its history stays',()=>withPage(async p=>{
   const old={startedAt:1,format:'multi',seed:7,minutes:150,deadline:Date.now()+9e6,phase:'active',at:3,answers:Array(20).fill([0]),flags:Array(20).fill(false)};
   const record=JSON.stringify({kind:'paper',source:'January exam',date:1,title:'January practice exam',result:'Last saved in progress',rows:[]});
-  for(const version of [undefined,2]){
+  for(const version of [undefined,2,paperVersion-1]){
     p.storage.clear();
     p.storage.set(key,JSON.stringify({...old,version}));p.storage.set(historyPrefix+'exam-7-1',record);
     await p.open();
@@ -84,7 +85,7 @@ test('an attempt from an older set of questions is not resumed and its history s
     assert.equal(p.storage.get(historyPrefix+'exam-7-1'),record);
     p.start();
     assert.equal(p.storage.get(historyPrefix+'exam-7-1'),record);
-    assert.equal(p.saved().version,3);
+    assert.equal(p.saved().version,paperVersion);
   }
 }));
 test('the start page gives the confirmed date and labels the split as an assumption',()=>withPage(async p=>{

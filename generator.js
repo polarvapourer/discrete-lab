@@ -1,8 +1,11 @@
 import {setCalculation, setLink, relationCode, shortcuts, closure as closureCode, graphCode, bridges as bridgeCode, functionCode, square} from './python-maths.js';
 // Versioned so a shared seed always identifies the rules that generated a set.
 import {composition, fmt, universe} from './diagrams.js';
+import {extraSubjects} from './generator-topics.js';
 export const VERSION = 1;
-export const subjects=['Sets','Relations','Functions','Graphs'];
+// Mixed revision keeps the first four subjects, so older seeds still give the same questions.
+export const subjects=['Sets','Relations','Functions','Graphs',...Object.keys(extraSubjects)];
+export const mixes={'Mixed revision':[0,1,2,3],'Mixed revision, all topics':subjects.map((_,i)=>i)};
 export const levels=['Accessible','Moderate','Stretch'];
 export const defaultConfig={subject:'Mixed revision',level:'Mixed difficulty',count:10,seed:''};
 
@@ -62,18 +65,18 @@ function graphs(level,variant,rng){
  if(level===1){const rev=variant?es.map(e=>e[1]+e[0]):es,ans=reached(rev,a,true);return selection(graphCode(es,(variant?'edges = [b + a for a, b in edges]  # Follow the arrows backwards.\n':'')+`print(reachable('${a}', edges, directed=True))`,true),'Trace directed reachability',variant?'Which vertices can reach '+a+'? Include a path of length zero.':'Which vertices are reachable from '+a+'? Include a path of length zero.',figure,vertices,ans,['Include '+a+' itself via the zero-length path.',variant?'Start at '+a+' and follow the arrows backwards to identify starting points.':'From '+a+', follow outgoing arrows. Continue from each newly reached vertex.','The complete set is '+fmt(ans)+'.']);}
  if(variant===0){const removed=es[Math.floor(rng()*es.length)],remaining=es.filter(e=>e!==removed),out=reached(remaining,a,false);return selection(graphCode(es,`edges.remove('${removed}')\nprint(reachable('${a}', edges))`,true),'Trace a graph after deletion','Remove edge '+removed+'. Which vertices are then in the same component as '+a+'?',figure,vertices,out,['Cross out '+removed+' while keeping all five vertices.','Starting at '+a+', follow only the remaining edges in either direction.','The component containing '+a+' is '+fmt(out)+'.']);}
  const bridges=es.filter(e=>!reached(es.filter(k=>k!==e),e[0],false).includes(e[1]));return numeric(graphCode(es,bridgeCode+'\nprint(len(bridges))',true),'Count the bridges','How many edges are bridges?',figure,bridges.length,['Test one edge at a time. Restore it before testing the next.','If its endpoints still have a route between them after deletion, the edge belongs to a cycle.','The edges with no alternative route are '+(bridges.join(', ')||'absent')+'. There are '+bridges.length+' bridges.']);}
-export function configOK(c){return !!c&&[...subjects,'Mixed revision'].includes(c.subject)&&[...levels,'Mixed difficulty'].includes(c.level)&&Number.isInteger(c.count)&&c.count>=1&&c.count<=100&&typeof c.seed==='string'&&c.seed.trim().length>0&&c.seed.length<=64;}
+export function configOK(c){return !!c&&[...subjects,...Object.keys(mixes)].includes(c.subject)&&[...levels,'Mixed difficulty'].includes(c.level)&&Number.isInteger(c.count)&&c.count>=1&&c.count<=100&&typeof c.seed==='string'&&c.seed.trim().length>0&&c.seed.length<=64;}
 export function generate(c){
  if(!configOK(c))throw Error('Choose a count from 1 to 100 and a seed of 1–64 characters.');
  const rng=randomSource(JSON.stringify([VERSION,c.subject,c.level,c.count,c.seed])),seen=new Set(),deck=[];
  const easy=Math.round(.3*c.count),hard=Math.round(.2*c.count);
- const subjectsByIndex=[];while(subjectsByIndex.length<c.count)subjectsByIndex.push(...shuffle([0,1,2,3],rng));
+ const subjectsByIndex=[];while(subjectsByIndex.length<c.count)subjectsByIndex.push(...shuffle(mixes[c.subject]??mixes['Mixed revision'],rng));
  const uses=new Map();
  for(let i=0;i<c.count;i++){
-  const subject=c.subject==='Mixed revision'?subjectsByIndex[i]:subjects.indexOf(c.subject),level=c.level==='Mixed difficulty'?(i<easy?0:i<c.count-hard?1:2):levels.indexOf(c.level);
+  const subject=Object.hasOwn(mixes,c.subject)?subjectsByIndex[i]:subjects.indexOf(c.subject),level=c.level==='Mixed difficulty'?(i<easy?0:i<c.count-hard?1:2):levels.indexOf(c.level);
   const family=subject+'-'+level;const occurrence=uses.get(family)??Math.floor(rng()*2);uses.set(family,occurrence+1);
   let accepted=false;
-  for(let tries=0;tries<1500;tries++){const variant=(occurrence+(tries>50?1:0))%2,q=[sets,relations,functions,graphs][subject](level,variant,rng),key=JSON.stringify([q.prompt,q.figure]);
+  for(let tries=0;tries<1500;tries++){const variant=(occurrence+(tries>50?1:0))%2,q=[sets,relations,functions,graphs,...Object.values(extraSubjects)][subject](level,variant,rng),key=JSON.stringify([q.prompt,q.figure]);
    if(seen.has(key))continue;seen.add(key);deck.push({...q,subject:subjects[subject],level:levels[level]});accepted=true;break;}
   if(!accepted)throw Error('This seed ran out of distinct questions. Try another seed or a smaller set.');
  }return deck;

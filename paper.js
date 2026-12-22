@@ -106,8 +106,14 @@ function shuffle(items) {
 function chooseQuestions(topic, count) {
   if (topic !== 'Mixed revision') return shuffle(questions.filter(q => q.topic === topic)).slice(0, count);
   const groups = shuffle(topics).map(tag => shuffle(questions.filter(q => q.topic === tag)));
-  const order = groups[0].flatMap((_, i) => groups.map(group => group[i]));
+  const longest = Math.max(...groups.map(group => group.length));
+  const order = Array.from({length:longest}, (_, i) => groups.flatMap(group => group[i] ?? [])).flat();
   return order.slice(0, count);
+}
+
+function countChoices(topic) {
+  const available = topic === 'Mixed revision' ? questions.length : questions.filter(q => q.topic === topic).length;
+  return topic === 'Mixed revision' ? [4,8,12,16,20,24].filter(n => n <= available) : Array.from({length:available}, (_, i) => i + 1);
 }
 
 function start(form) {
@@ -158,7 +164,7 @@ function setupPage() {
         <h2 id="setupTitle" tabindex="-1">Build a practice paper</h2>
         <form class="paper-form" id="paperForm">
           <label>Topic<select name="topic">${options(['Mixed revision', ...topics])}</select></label>
-          <label>Number of questions<select name="count">${options([4,8,12,16])}</select></label>
+          <label>Number of questions<select name="count">${options(countChoices('Mixed revision'))}</select></label>
           <label>Practice type<select name="style"><option value="study">Untimed</option><option value="timed">Timed</option></select></label>
           <label id="paperMinutes" hidden>Time limit in minutes<input name="minutes" type="number" min="1" max="180" value="25" required disabled></label>
           <label id="setupGuided"><input type="checkbox" name="guided" checked> Guided mode</label>
@@ -225,6 +231,7 @@ function workedFeedback(q) {
     <h3>Watch for this</h3><p>${esc(mistake)}</p>
     <h3>Try a variation on paper</h3><p>${esc(transfer)}</p>
     <details><summary>Check the variation</summary><p>${esc(variationAnswers[q.id])}</p>${paperCheck(q,true)}</details>
+    ${q.reading ? '<p><b>Where to read.</b> '+esc(q.reading)+'</p>' : ''}
   </div>`;
 }
 
@@ -414,7 +421,7 @@ view.addEventListener('change', event => {
   if (control.id === 'paperFile') return openPaperFile(control.files[0]);
   if (control.form?.id === 'paperForm') {
     if (control.name === 'topic') {
-      control.form.elements.count.innerHTML = options(control.value === 'Mixed revision' ? [4,8,12,16] : [1,2,3,4]);
+      control.form.elements.count.innerHTML = options(countChoices(control.value));
     }
     if (control.name === 'style') {
       const timed = control.value === 'timed';

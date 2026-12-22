@@ -12,6 +12,7 @@ print("Surjective:", image == codomain)`;
 }
 
 export function workspacePython(q) {
+  if (q.python) return q.python;
   const fig = q.figure;
   switch(q.title) {
     case 'Find the intersection': case 'Take the difference': case 'Read a complement':

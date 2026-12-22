@@ -2,10 +2,11 @@ import {recordCheck,figureText} from './attempt-store.js';
 import {pythonPanel} from './python-panel.js';
 import {workspacePython} from './workspace-python.js';
 import {guidanceCheckbox, guidanceEnabled, saveGuidance} from './guided.js';
-import {wireGenerator,generatorView,openGeneratorSetup,hasSharedSet,stopPlayback} from './practice-set.js?v=exam-1';
+import {wireGenerator,generatorView,openGeneratorSetup,hasSharedSet,stopPlayback} from './practice-set.js?v=exam-2';
 import {topics} from './lessons.js';
 import {esc,icon,figure} from './diagrams.js';
-import {explore,changeExplore} from './explore.js?v=exam-1';
+import {explore,changeExplore} from './explore.js?v=exam-2';
+import {changeTool,pressTool,pressCell,toolFields} from './explore-topics.js';
 const $=id=>document.getElementById(id);
 const app=$('app'), modal=$('modal'), key='discrete-lab-progress-v1';
 let topic=0, position=topics.map(()=>0),mode='practice',page=hasSharedSet?'generator':new URLSearchParams(location.search).get('guide')==='1'?'guide':'workspace';
@@ -62,6 +63,8 @@ function check(){const a=attempt(),x=q(),extra=a.picks.find(i=>!x.correct.includ
 app.addEventListener('click',e=>{
  const diagramPick=e.target.closest('[data-venn]');
  if(diagramPick&&page!=='generator'){app.querySelector('[data-pick="'+(Number(diagramPick.dataset.venn)-1)+'"]')?.click();return;}
+ const region=e.target.closest('[data-region]');
+ if(region){changeTool('region',region.dataset.region);render('[data-field="region"][value="'+Number(region.dataset.region)+'"]');return;}
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if('topic'in d){const i=Number(d.topic);if(Number.isInteger(i)&&i>=0&&i<topics.length){topic=i;render('[data-topic="'+topic+'"]');}}
@@ -74,6 +77,8 @@ app.addEventListener('click',e=>{
  else if('next'in d){if(position[topic]+1<t().questions.length)goQuestion(position[topic]+1);else if(topic+1<topics.length){topic++;goQuestion(0);}else progress();}
  else if('guide'in d){page='guide';render();document.querySelector('.guide').scrollIntoView({block:'start'});}
  else if('work'in d)openWorkspace();
+ else if('cell'in d){pressCell(d.cell);render('[data-cell="'+d.cell+'"]');}
+ else if('tool'in d){pressTool(d.tool);render('[data-tool="'+d.tool+'"]');}
  else if('pair'in d){changeExplore('pair',d.pair);const escPair=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(d.pair):d.pair;render('[data-pair="'+escPair+'"]');}
 });
 app.addEventListener('change',e=>{const c=e.target;
@@ -83,7 +88,10 @@ app.addEventListener('change',e=>{const c=e.target;
   render('[data-guided]');
   return;
  }
- if(!c.dataset.field)return;changeExplore(c.dataset.field,c.value,c.checked);const escField=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(c.dataset.field):c.dataset.field;const escVal=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(c.value):c.value;const s='[data-field="'+escField+'"]'+(c.type==='checkbox'&&c.hasAttribute('value')?'[value="'+escVal+'"]':'');render(s);});
+ if(!c.dataset.field||c.type==='text')return;(toolFields.has(c.dataset.field)?changeTool:changeExplore)(c.dataset.field,c.value,c.checked);const escField=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(c.dataset.field):c.dataset.field;const escVal=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(c.value):c.value;const s='[data-field="'+escField+'"]'+(c.type==='checkbox'&&c.hasAttribute('value')?'[value="'+escVal+'"]':'');render(s);});
+// Typing is stored without a redraw, so the cursor and the next click are not lost.
+app.addEventListener('input',e=>{if(e.target.type==='text'&&toolFields.has(e.target.dataset.field))changeTool(e.target.dataset.field,e.target.value);});
+app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const press={shadeText:'shadeCheck',formula:'formulaUse'}[e.target.dataset?.field];if(press){e.preventDefault();app.querySelector('[data-tool="'+press+'"]').click();}});
 $('progress').onclick=progress;$('close').onclick=()=>modal.close();modal.addEventListener('click',e=>{if(e.target===modal&&!(e.clientX>=modal.getBoundingClientRect().left&&e.clientX<=modal.getBoundingClientRect().right&&e.clientY>=modal.getBoundingClientRect().top&&e.clientY<=modal.getBoundingClientRect().bottom))modal.close();});
 wireGenerator(app);
 $('generate').addEventListener('click',event=>{
