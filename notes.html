@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="./style.css?v=sets-2"><link rel="stylesheet" href="./term-test.css">
-<title>Notes page · Discrete Lab</title>
-<style>
-#notesView .exam-card h1 {font-size:1.75rem;margin:0 0 .5rem 0;font-weight:normal}
-#notesView .exam-card h2 {font-size:1.1rem;color:var(--text-muted);margin:0 0 .75rem 0;font-weight:500}
-</style>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5c518"><meta name="description" content="One-page ECS407U revision notes on logic, sets, relations, functions, graphs and infinite sets.">
+<title>Notes · Discrete Lab</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css?v=exam-1">
+<link rel="stylesheet" href="./term-test.css">
+<link rel="stylesheet" href="./notes.css">
 </head>
 <body>
 <header>
@@ -15,74 +15,123 @@
 <a href="./" class="brand"><img src="./mark.svg" alt="">Discrete Lab</a>
 <div class="divider"></div>
 <nav aria-label="Main navigation" id="mainNav">
-<button id="practice" aria-current="page">Workspace</button>
-<a id="generate" href="./?generator=1">Generator</a>
-<a id="paper" href="./paper.html">Paper practice</a>
-<a id="term-test" href="./term-test.html">Term test</a>
-<a id="exam" href="./exam.html">January exam</a>
-<a id="sets" href="./sets.html">Set calculator</a>
-<button id="guide">Study guide</button>
-<a id="history" href="./history.html">Attempt history</a>
+<a href="./">Workspace</a>
+<a href="./?generator=1">Generator</a>
+<a href="./paper.html">Paper practice</a>
+<a href="./term-test.html">Term test</a>
+<a href="./exam.html">January exam</a>
+<a href="./sets.html">Set calculator</a>
+<a href="./?guide=1">Study guide</a>
+<a href="./notes.html" aria-current="page">Notes</a>
+<a href="./history.html">Attempt history</a>
 </nav>
-<button id="progress" class="progress"><span class="baricon" aria-hidden="true">▥</span><span id="total"></span></button>
 </div>
 </header>
-<main class="wrap" id="notesView"><section class="exam-intro"><h1>Exam preparation notes</h1><p>Quick reference for logic and discrete structures topics.</p></section>
-<div class="exam-layout">
-<section class="exam-card"><h1>Logic</h1>
-<h2>Truth tables</h2>
-<ul><li><strong>Implication (p → q)</strong>: False only when p=T, q=F. Otherwise true.</li>
-<li><strong>Biconditional (p ↔ q)</strong>: True when both sides have same truth value.</li>
-<li><strong>Contrapositive: (p → q) ≡ (¬q → ¬p)</strong></li>
-</ul>
-<h2>De Morgan's Laws</h2>
+<main class="wrap" id="notesView">
+<section class="exam-intro"><h1>Exam preparation notes</h1><p>Quick reference for logic and discrete structures topics. ℕ = {1, 2, 3, …} throughout.</p></section>
+<aside class="notes"><p><strong>Print tip</strong>: these notes fit on one side of A4. Choose A4 paper and 100% scale in the print dialog.</p></aside>
+<div class="notes-columns">
+
+<section class="exam-card"><h2>Logic</h2>
+<h3>Truth tables</h3>
 <ul>
-<li>¬(p ∧ q) ≡ ¬p ∨ ¬q</li>
-<li>¬(p ∨ q) ≡ ¬p ∧ ¬q</li>
+<li><strong>Implication P → Q</strong>: false only when P = T and Q = F.</li>
+<li><strong>Biconditional P ↔ Q</strong>: true when both sides have the same truth value.</li>
+<li><strong>Contrapositive</strong>: (P → Q) ≡ (¬Q → ¬P). Also P → Q ≡ ¬P ∨ Q.</li>
+<li><strong>Tautology</strong>: true on every row. <strong>Satisfiable</strong>: true on at least one row. <strong>Contradiction</strong>: false on every row.</li>
+<li><strong>Counterexample</strong>: a row with every premise true and the conclusion false. Valid means that no such row exists.</li>
 </ul>
-<h2>Negation of Quantifiers</h2>
-<ul><li>¬∀x P(x) ≡ ∃x ¬P(x)</li>
-<li>¬∃x P(x) ≡ ∀x ¬P(x)</li>
-</ul>
-<h2>Proof rules</h2>
+<h3>De Morgan’s laws</h3>
 <ul>
-<li><strong>Modus ponens</strong>: p→q, p ⊢ q</li>
-<li><strong>Hypothetical syllogism</strong>: p→q, q→r ⊢ p→r</li>
-<li><strong>Proof by cases (∨ elim)</strong>: p∨q, p→r, q→r ⊢ r</li>
+<li>¬(P ∧ Q) ≡ ¬P ∨ ¬Q</li>
+<li>¬(P ∨ Q) ≡ ¬P ∧ ¬Q</li>
+</ul>
+<h3>Negation of quantifiers</h3>
+<ul>
+<li>¬∀x P(x) ≡ ∃x ¬P(x): “not all” means “some do not”.</li>
+<li>¬∃x P(x) ≡ ∀x ¬P(x): “there is none” means “all do not”.</li>
+</ul>
+<h3>Proof rules</h3>
+<ul>
+<li><strong>→ elim (modus ponens)</strong>: P → Q, P ⊢ Q</li>
+<li><strong>→ intro</strong>: a box from P to Q gives P → Q.</li>
+<li><strong>¬ intro</strong>: a box from P to ⊥ gives ¬P.</li>
+<li><strong>contra (classical)</strong>: a box from ¬P to ⊥ gives P.</li>
+<li><strong>Proof by cases (∨ elim)</strong>: from P ∨ Q, box P and box Q both end in R. Then R.</li>
+<li><strong>Hypothetical syllogism</strong>: P → Q, Q → R ⊢ P → R</li>
+<li><strong>Scope</strong>: when a box closes, cite the whole box, not a line inside it.</li>
 </ul>
 </section>
 
-<section class="exam-card"><h1>Discrete Structures</h1>
-<h2>Sets</h2>
-<ul><li>∩ : intersection, elements in both</li>
-<li>∪ : union, elements in either</li>
-<li>ᶜ : complement, elements not in set</li>
-<li>|A ∩ B| = |A| + |B| - |A ∪ B| (inclusion-exclusion)</li>
-</ul>
-<h2>Relations</h2>
+<section class="exam-card"><h2>Sets</h2>
+<h3>Operations</h3>
 <ul>
-<li><strong>Reflexive</strong>: (a,a) ∈ R for all a</li>
-<li><strong>Symmetric</strong>: (a,b) ∈ R ⇒ (b,a) ∈ R</li>
-<li><strong>Transitive</strong>: (a,b),(b,c) ∈ R ⇒ (a,c) ∈ R</li>
-<li><strong>Equivalence class</strong>: [a] = {x : xRa}</li>
+<li>A ∩ B: in both. A ∪ B: in at least one.</li>
+<li>Aᶜ = U \ A: in U but not in A.</li>
+<li>A \ B = A ∩ Bᶜ: in A but not in B.</li>
+<li>A ⊆ B: every element of A is in B. |𝒫(A)| = 2<sup>|A|</sup>.</li>
+<li>|A ∪ B| = |A| + |B| − |A ∩ B|</li>
+<li>|A ∪ B ∪ C| = |A| + |B| + |C| − |A ∩ B| − |A ∩ C| − |B ∩ C| + |A ∩ B ∩ C|</li>
 </ul>
-<h2>Functions</h2>
+<h3>Set laws</h3>
 <ul>
-<li><strong>Injective</strong>: f(a)=f(b) ⇒ a=b (one-to-one)</li>
-<li><strong>Surjective</strong>: for every y in codomain, ∃x with f(x)=y</li>
-<li><strong>Bijective</strong>: both injective and surjective</li>
-<li>Composition: (f∘g)(x) = f(g(x))</li>
+<li><strong>Idempotent</strong>: A ∪ A = A, A ∩ A = A</li>
+<li><strong>Commutative</strong>: A ∪ B = B ∪ A, A ∩ B = B ∩ A</li>
+<li><strong>Associative</strong>: (A ∪ B) ∪ C = A ∪ (B ∪ C), and the same with ∩</li>
+<li><strong>Identity</strong>: A ∪ ∅ = A, A ∩ U = A, A ∪ U = U, A ∩ ∅ = ∅</li>
+<li><strong>Complement</strong>: A ∪ Aᶜ = U, A ∩ Aᶜ = ∅, (Aᶜ)ᶜ = A</li>
+<li><strong>Distributive</strong>: A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C), A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)</li>
+<li><strong>De Morgan</strong>: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ, (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ</li>
+<li><strong>Absorption</strong>: A ∪ (A ∩ B) = A, A ∩ (A ∪ B) = A</li>
 </ul>
-<h2>Graphs</h2>
+<h3>Partitions</h3>
+<ul><li>Non-empty blocks that cover X, with each element in exactly one block.</li></ul>
+</section>
+
+<section class="exam-card"><h2>Relations</h2>
 <ul>
-<li><strong>Tree</strong>: connected, acyclic, n vertices ⇒ n-1 edges</li>
-<li><strong>Directed graph</strong>: edge has direction A→B</li>
-<li><strong>Out-degree</strong>: number of edges leaving a vertex</li>
+<li><strong>Reflexive</strong>: (a, a) ∈ R for every a ∈ X</li>
+<li><strong>Symmetric</strong>: (a, b) ∈ R ⇒ (b, a) ∈ R</li>
+<li><strong>Antisymmetric</strong>: (a, b), (b, a) ∈ R ⇒ a = b</li>
+<li><strong>Transitive</strong>: (a, b), (b, c) ∈ R ⇒ (a, c) ∈ R</li>
+<li><strong>Equivalence relation</strong>: reflexive, symmetric, transitive</li>
+<li><strong>Equivalence class</strong>: [a] = {x : x R a}. The classes partition X, and a partition gives “same block” as an equivalence relation.</li>
+<li><strong>Partial order</strong>: reflexive, antisymmetric, transitive. Elements related in neither direction are incomparable. A <strong>total order</strong> has none.</li>
+<li><strong>Inverse</strong>: R⁻¹ = {(b, a) : (a, b) ∈ R}</li>
+<li><strong>Composition</strong>: S ∘ R does R first. (a, c) ∈ S ∘ R when some b has a R b and b S c.</li>
 </ul>
 </section>
 
-<aside class="notes"><p><strong>Print tip</strong>: Use browser print dialog, select "A4" paper size, and ensure "Background graphics" is enabled for colors.</p>
-<p><strong>Time-saving</strong>: Print double-sided; Logic section fits half of one page.</p></aside>
+<section class="exam-card"><h2>Functions</h2>
+<ul>
+<li><strong>Function A → B</strong>: exactly one output in B for each a ∈ A</li>
+<li><strong>Injective</strong> (one-to-one): f(a) = f(b) ⇒ a = b</li>
+<li><strong>Surjective</strong> (onto): each y in the codomain has some x with f(x) = y</li>
+<li><strong>Bijective</strong>: both. Exactly then f⁻¹ exists.</li>
+<li><strong>Composition</strong>: (f ∘ g)(x) = f(g(x)), so g acts first</li>
+</ul>
+</section>
+
+<section class="exam-card"><h2>Graphs</h2>
+<ul>
+<li><strong>Handshaking</strong>: the degrees add up to 2|E|, so the number of odd vertices is even.</li>
+<li><strong>Bridge</strong>: an edge whose removal increases the number of connected components. No bridge lies on a cycle.</li>
+<li><strong>Tree</strong>: connected with no cycles. n vertices ⇒ n − 1 edges, and every edge is a bridge. If n ≥ 2, there are at least 2 leaves.</li>
+<li><strong>Euler trail</strong>: uses each edge exactly once. A connected graph has a circuit with 0 odd vertices, an open trail with exactly 2, and neither with more.</li>
+<li><strong>Bipartite</strong>: two groups, with every edge between them. Same as having no odd cycle.</li>
+<li><strong>Directed graph</strong>: each arrow A → B has a direction. <strong>Out-degree</strong> counts arrows leaving a vertex and <strong>in-degree</strong> counts arrows entering.</li>
+<li><strong>Strongly connected component</strong>: a largest possible set of vertices that can all reach each other along the arrows.</li>
+</ul>
+</section>
+
+<section class="exam-card"><h2>Infinite sets</h2>
+<ul>
+<li><strong>Same size</strong>: there is a bijection between the sets.</li>
+<li><strong>Countably infinite</strong>: can be listed as 1st, 2nd, 3rd, … with nothing missed or repeated. ℕ, ℤ and the even numbers are countable.</li>
+<li><strong>Hilbert’s Hotel</strong>: one guest, n ↦ n + 1. An infinite coach: current guests n ↦ 2n, new guests n ↦ 2n − 1.</li>
+<li><strong>Stretch</strong>: ℚ is countable. ℝ is not (Cantor’s diagonal).</li>
+</ul>
+</section>
 </div></main>
-<script type="module" src="./nav-init.js"></script>
-</body></html>
+</body>
+</html>

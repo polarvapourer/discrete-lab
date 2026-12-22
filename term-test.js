@@ -152,16 +152,17 @@ function results() {
   const display=x=>Number(x.toFixed(2));
   const score=sum(marks),logic=sum(marks.slice(0,logicCount));
   recordTerm((state.phase==='expired'?'Time expired':'Submitted')+' · '+display(score)+'/'+(size*max)+' marks · '+duration,
+    // The history page escapes these lines when it renders them.
     paper.map((q,i)=>{
       const answer=state.answers[i];
       const picks=answer===null?[]:multi?answer:[answer];
       const solution=multi?q.choices.filter((_,j)=>q.options[j].correct):[q.choices[q.answer]];
-      const details=[esc(q.data||''),esc(figureText(q.figure)),
-        ...q.proof.map((l,j)=>'  '.repeat(l.depth)+(j+1)+'. '+esc(l.formula)+' · '+esc(l.reason)),
-        'Your answer: '+(picks.length?picks.map(j=>esc(q.choices[j])).join(' / '):'Unanswered'),
-        'Correct answer: '+(solution.map(c=>esc(c)).join(' / '))+esc(q.explanation?' · '+q.explanation:''),
-        ...(multi?q.options.map((o,j)=>choiceLetter(j)+'. '+esc(o.text)+' — '+(o.correct?'True. ':'False. ')+esc(o.why)):[])];
-      return {label:'Q'+(i+1)+' · '+display(marks[i])+'/'+max+' · '+esc(q.prompt),details:details.filter(Boolean)};
+      const details=[q.data,figureText(q.figure),
+        ...q.proof.map((l,j)=>'  '.repeat(l.depth)+(j+1)+'. '+l.formula+' · '+l.reason),
+        'Your answer: '+(picks.length?picks.map(j=>q.choices[j]).join(' / '):'Unanswered'),
+        'Correct answer: '+solution.join(' / ')+(q.explanation?' · '+q.explanation:''),
+        ...(multi?q.options.map((o,j)=>choiceLetter(j)+'. '+o.text+' — '+(o.correct?'True. ':'False. ')+o.why):[])];
+      return {label:'Q'+(i+1)+' · '+display(marks[i])+'/'+max+' · '+q.prompt,details:details.filter(Boolean)};
     }));
   const missed=paper.map((_,i)=>i).filter(i=>!correct[i]);
   function review(q,i) {

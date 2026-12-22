@@ -131,3 +131,110 @@ function evaluate(formula,letter,later,w,force){
   if(f[0]==='¬')return later(u=>!force(f.slice(1),u));
   return letter(f);
 }
+
+// Sets: names come from env, U is the universe. Mixed operations must be bracketed.
+export function setValue(expression,env,U=[]){
+  const tokens=expression.replaceAll('−','-').match(/\{[^{}]*\}|[A-Z]|[∅∩∪∖△ᶜ()]/g)??[];
+  if(tokens.join('').replace(/\s/g,'')!==expression.replaceAll('−','-').replace(/\s/g,''))throw Error('Cannot read '+expression);
+  let i=0;
+  function item(){
+    const t=tokens[i++];
+    let v;
+    if(t==='('){v=chain();if(tokens[i++]!==')')throw Error('Unclosed bracket in '+expression);}
+    else if(t==='∅')v=[];
+    else if(t[0]==='{')v=t.slice(1,-1).split(',').map(x=>x.trim()).filter(Boolean);
+    else{if(!env[t])throw Error('Unknown set '+t);v=env[t].map(String);}
+    while(tokens[i]==='ᶜ'){i++;const inside=v;v=U.map(String).filter(x=>!inside.includes(x));}
+    return v;
+  }
+  function chain(){
+    let v=item(),first;
+    while('∩∪∖△'.includes(tokens[i])&&tokens[i]){
+      const op=tokens[i++];
+      if(first&&(op!==first||op==='∖'))throw Error('Ambiguous '+expression);
+      first=op;
+      const a=v,b=item();
+      v={'∩':()=>a.filter(x=>b.includes(x)),'∪':()=>[...new Set([...a,...b])],'∖':()=>a.filter(x=>!b.includes(x)),
+        '△':()=>[...a.filter(x=>!b.includes(x)),...b.filter(x=>!a.includes(x))]}[op]();
+    }
+    return v;
+  }
+  const v=chain();
+  if(i!==tokens.length)throw Error('Trailing symbols in '+expression);
+  return v;
+}
+export const sameSet=(a,b)=>JSON.stringify([...new Set([...a].map(String))].sort())===JSON.stringify([...new Set([...b].map(String))].sort());
+// Reads "|A ∪ B| = 4", "3 ∈ A", "3 ∉ A", "A ⊆ B" and "A ∩ B = {3}".
+export function setClaim(text,env,U){
+  const t=text.replace(/\.$/,'').replaceAll('−','-'),v=e=>setValue(e,env,U);
+  let m;
+  if(m=t.match(/^\|(.+)\| (?:=|is) (\d+)$/))return new Set(v(m[1])).size===+m[2];
+  if(m=t.match(/^(\S+) (∈|∉) (.+)$/))return v(m[3]).includes(m[1])===(m[2]==='∈');
+  if(m=t.match(/^(.+) ⊆ (.+)$/))return v(m[1]).every(x=>v(m[2]).includes(x));
+  if(m=t.match(/^(.+) = (.+)$/))return sameSet(v(m[1]),v(m[2]));
+  throw Error('Cannot read '+text);
+}
+
+// Box proofs. Each line is {formula,reason,depth,start} as displayed; line numbers start at 1.
+// parse returns fully bracketed text, so two formulas are the same exactly when their parses match.
+export function parse(formula){
+  const tokens=formula.match(/[A-Z]|[¬∧∨→↔()⊥]/g)??[];
+  if(!tokens.length||tokens.join('')!==formula.replace(/\s/g,''))throw Error('Cannot read '+formula);
+  let i=0;
+  const atom=()=>{const t=tokens[i++];if(t==='¬')return '¬'+atom();if(t==='('){const v=level(0);if(tokens[i++]!==')')throw Error('Unclosed bracket in '+formula);return v;}if(!/[A-Z⊥]/.test(t))throw Error('Cannot read '+formula);return t;};
+  const level=n=>{if(n===4)return atom();const a=level(n+1),op=operations[n][0];if(tokens[i]!==op)return a;i++;return '('+a+op+level(n)+')';};
+  const v=level(0);
+  if(i!==tokens.length)throw Error('Trailing symbols in '+formula);
+  return v;
+}
+const boxes=proof=>{let open=[];return proof.map((l,i)=>open=l.start?[...open.slice(0,l.depth-1),i+1]:open.slice(0,l.depth));};
+// Line a may be used at line b (b may be one past the end, outside every box).
+export function inScope(proof,a,b){
+  const path=boxes(proof),here=path[b-1]??[];
+  return a<b&&path[a-1].every(x=>here.includes(x));
+}
+// The box a–b is finished and may be cited at line n.
+export function citable(proof,a,b,n){
+  const path=boxes(proof),here=path[n-1]??[];
+  const inside=path.flatMap((p,i)=>i<n-1&&p.includes(a)?[i+1]:[]);
+  return !!proof[a-1]?.start&&!here.includes(a)&&inside.at(-1)===b&&path[a-1].slice(0,-1).every(x=>here.includes(x));
+}
+export function justified(proof,n){
+  const {formula,reason,start}=proof[n-1];
+  const goal=parse(formula),at=i=>parse(proof[i-1].formula);
+  if(reason==='premise')return !boxes(proof)[n-1].length;
+  if(reason==='assumption')return !!start;
+  if(start)return false;
+  const m=reason.match(/^(→ elim|→ intro|∧ elim|∧ intro|∨ elim|∨ intro|¬ elim|¬ intro|contra \(classical\)|contra|line) ([\d,–]+)$/);
+  if(!m)return false;
+  const refs=m[2].split(',').map(r=>r.split('–').map(Number));
+  if(!refs.every(r=>r.length===2?citable(proof,...r,n):inScope(proof,r[0],n)))return false;
+  const shape=refs.map(r=>r.length).join(''),[[a,b],[c,d]=[],[e,f]=[]]=refs;
+  switch(m[1]){
+    case '→ elim':return shape==='11'&&at(c)==='('+at(a)+'→'+goal+')';
+    case '→ intro':return shape==='2'&&goal==='('+at(a)+'→'+at(b)+')';
+    case '∧ intro':return shape==='11'&&goal==='('+at(a)+'∧'+at(c)+')';
+    // The other conjunct is whatever remains once the goal is removed from one side.
+    case '∧ elim':return shape==='1'&&sides(at(a),'∧').includes(goal);
+    case '∨ intro':return shape==='1'&&sides(goal,'∨').includes(at(a));
+    case '∨ elim':return shape==='122'&&at(a)==='('+at(c)+'∨'+at(e)+')'&&at(d)===goal&&at(f)===goal;
+    case '¬ elim':return shape==='11'&&goal==='⊥'&&at(c)==='¬'+at(a);
+    case '¬ intro':return shape==='2'&&at(b)==='⊥'&&goal==='¬'+at(a);
+    case 'contra (classical)':return shape==='2'&&at(b)==='⊥'&&at(a)==='¬'+goal;
+    case 'contra':return shape==='1'&&at(a)==='⊥';
+    case 'line':return shape==='1'&&at(a)===goal;
+  }
+}
+// The two operands of a parsed formula, or nothing when its main connective is different.
+function sides(parsed,op){
+  if(parsed[0]!=='(')return [];
+  let d=0;
+  for(let i=1;i<parsed.length-1;i++){
+    if(parsed[i]==='(')d++;else if(parsed[i]===')')d--;
+    else if(!d&&operations.some(o=>o[0]===parsed[i]))return parsed[i]===op?[parsed.slice(1,i),parsed.slice(i+1,-1)]:[];
+  }
+  return [];
+}
+export const proofHolds=proof=>proof.every((_,i)=>justified(proof,i+1));
+// Replaces the formula or reason on some lines: fill(proof,{3:{formula:'P'}}).
+export const fill=(proof,changes)=>proof.map((l,i)=>({...l,...changes[i+1]}));

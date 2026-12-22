@@ -8,6 +8,7 @@ export const navLinks = [
   {href: './term-test.html', label: 'Term test', id: 'term-test'},
   {href: './exam.html', label: 'January exam', id: 'exam'},
   {href: './sets.html', label: 'Set calculator', id: 'sets'},
+  {href: './notes.html', label: 'Notes', id: 'notes'},
   {href: './history.html', label: 'Attempt history', id: 'history'},
 ];
 

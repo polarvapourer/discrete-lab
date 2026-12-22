@@ -1,6 +1,6 @@
 import {recordCheck,figureText} from './attempt-store.js';
 import {pythonPanel} from './python-panel.js';
-import {defaultConfig,subjects,levels,generate,VERSION,configOK} from './generator.js?v=sets-2';
+import {defaultConfig,subjects,levels,generate,VERSION,configOK} from './generator.js?v=exam-1';
 import {figure,esc,icon} from './diagrams.js';
 import {guidanceCheckbox, guidanceEnabled} from './guided.js';
 const prefix='discrete-generated-v'+VERSION;
