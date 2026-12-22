@@ -7,6 +7,7 @@ import {topics} from './lessons.js';
 import {esc,icon,figure} from './diagrams.js';
 import {explore,changeExplore} from './explore.js?v=exam-2';
 import {changeTool,pressTool,pressCell,toolFields} from './explore-topics.js';
+import {learnView,wireLearn} from './learn.js';
 const $=id=>document.getElementById(id);
 const app=$('app'), modal=$('modal'), key='discrete-lab-progress-v1';
 let topic=0, position=topics.map(()=>0),mode='practice',page=hasSharedSet?'generator':new URLSearchParams(location.search).get('guide')==='1'?'guide':'workspace';
@@ -40,7 +41,7 @@ function exercise(){const x=q(),a=attempt(),many=x.correct.length>1;
  </div></section>`;}
 function guide(){return `<section class="guide"><div class="guidecard"><span class="smallcap">Week ${t().week} · Study guide</span><h2 class="guide-heading">${esc(t().heading)}</h2>${t().notes.map((n,i)=>`<details ${q().note===i?'open':''}><summary>${esc(n[0])}</summary><div class="formula">${esc(n[1])}</div><p>${esc(n[2])}</p></details>`).join('')}<h3>Where to read</h3><p>${esc(t().reading)}</p><div class="actions"><button class="primary" data-work>Practise ${esc(t().name.toLowerCase())}</button></div></div><p>For the logic part of ECS407U, use the lecturer’s <a href="https://sr123.github.io/box-proofs/" rel="noopener noreferrer">Box proofs workspace</a>.</p></section>`;}
 function render(focus){
- header();if(page==='generator'){app.innerHTML=generatorView(render,guided);if(focus)app.querySelector(focus)?.focus({preventScroll:true});return;}stopPlayback();app.innerHTML=tabs()+(page==='guide'?guide():`<div class="sectionhead"><h2>${esc(t().heading)}</h2><div class="minitabs" role="group" aria-label="Workspace mode">${['practice','explore'].map(k=>`<button class="${k===mode?'selected':''}" data-mode="${k}" aria-pressed="${k===mode}">${k==='practice'?'Practice':'Explore'}</button>`).join('')}</div></div><div class="workspace">${mode==='practice'?exercise():explore(topic)}<aside>${notes()}${library()}</aside></div>`);
+ header();if(page==='generator'){app.innerHTML=generatorView(render,guided);if(focus)app.querySelector(focus)?.focus({preventScroll:true});return;}stopPlayback();app.innerHTML=tabs()+(page==='guide'?guide():`<div class="sectionhead"><h2>${esc(t().heading)}</h2><div class="minitabs" role="group" aria-label="Workspace mode">${['practice','explore','learn'].map(k=>`<button class="${k===mode?'selected':''}" data-mode="${k}" aria-pressed="${k===mode}">${{practice:'Practice',explore:'Explore',learn:'Learn'}[k]}</button>`).join('')}</div></div>${mode==='learn'?learnView(topic):`<div class="workspace">${mode==='practice'?exercise():explore(topic)}<aside>${notes()}${library()}</aside></div>`}`);
  if(focus)app.querySelector(focus)?.focus({preventScroll:true});
 }
 function progress(){ $('modalTitle').textContent='Your progress';$('modalBody').innerHTML='<p class="modalcopy">Exercises you have answered correctly on this browser. <a href="./history.html">View attempt history</a></p>'+topics.map((t,i)=>{const n=t.questions.filter((_,j)=>solved.has(i+'-'+j)).length;return `<div class="prow"><strong>${esc(t.name)}</strong><span>${n} of ${t.questions.length}</span></div><progress class="progressfill" max="${t.questions.length}" value="${n}" aria-label="${esc(t.name)} progress"></progress>`;}).join('');modal.showModal();}
@@ -69,7 +70,7 @@ app.addEventListener('click',e=>{
  const d=b.dataset;
  if('topic'in d){const i=Number(d.topic);if(Number.isInteger(i)&&i>=0&&i<topics.length){topic=i;render('[data-topic="'+topic+'"]');}}
  else if('question'in d){const i=Number(d.question);if(Number.isInteger(i)&&i>=0&&i<t().questions.length)goQuestion(i);}
- else if('mode'in d&&(d.mode==='practice'||d.mode==='explore')){mode=d.mode;render('[data-mode="'+mode+'"]');}
+ else if('mode'in d&&['practice','explore','learn'].includes(d.mode)){mode=d.mode;render('[data-mode="'+mode+'"]');}
  else if('pick'in d){const a=attempt(),i=Number(d.pick);if(Number.isInteger(i)&&i>=0&&i<q().choices.length){a.picks=a.picks.includes(i)?a.picks.filter(x=>x!==i):q().correct.length===1?[i]:[...a.picks,i];a.feedback='';a.good=false;render('[data-pick="'+i+'"]');}}
  else if('check'in d)check();
  else if('hint'in d){attempt().hint=!attempt().hint;render('[data-hint]');}
@@ -94,6 +95,7 @@ app.addEventListener('input',e=>{if(e.target.type==='text'&&toolFields.has(e.tar
 app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const press={shadeText:'shadeCheck',formula:'formulaUse'}[e.target.dataset?.field];if(press){e.preventDefault();app.querySelector('[data-tool="'+press+'"]').click();}});
 $('progress').onclick=progress;$('close').onclick=()=>modal.close();modal.addEventListener('click',e=>{if(e.target===modal&&!(e.clientX>=modal.getBoundingClientRect().left&&e.clientX<=modal.getBoundingClientRect().right&&e.clientY>=modal.getBoundingClientRect().top&&e.clientY<=modal.getBoundingClientRect().bottom))modal.close();});
 wireGenerator(app);
+wireLearn(app,render);
 $('generate').addEventListener('click',event=>{
  if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  openGeneratorSetup();
