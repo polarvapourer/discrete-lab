@@ -1,0 +1,260 @@
+{
+ "exam": [
+  "exam-q01",
+  "exam-q02",
+  "exam-q03",
+  "exam-q04",
+  "exam-q05",
+  "exam-q06",
+  "exam-q07",
+  "exam-q08",
+  "exam-q09",
+  "exam-q10",
+  "exam-q11",
+  "exam-q12",
+  "exam-q13",
+  "exam-q14",
+  "exam-q15",
+  "exam-q16",
+  "exam-q17",
+  "exam-q18",
+  "exam-q19",
+  "exam-q20",
+  "exam-q21",
+  "exam-q22",
+  "exam-q23",
+  "exam-q24",
+  "exam-q25",
+  "exam-q26",
+  "exam-q27",
+  "exam-q28",
+  "exam-q29",
+  "exam-q30",
+  "exam-q31",
+  "exam-q32",
+  "exam-q33",
+  "exam-q34",
+  "exam-q35",
+  "exam-q36",
+  "exam-q37",
+  "exam-q38",
+  "exam-q39",
+  "exam-q40",
+  "exam-q41",
+  "exam-q42",
+  "exam-q43",
+  "exam-q44",
+  "exam-q45",
+  "exam-q46"
+ ],
+ "paper": [
+  "sets-venn",
+  "sets-proof",
+  "sets-subsets",
+  "sets-counter",
+  "relations-properties",
+  "relations-classes",
+  "relations-hasse",
+  "relations-composition",
+  "functions-classification",
+  "functions-inverse",
+  "functions-composition",
+  "functions-proof",
+  "graphs-bridges",
+  "graphs-tree",
+  "graphs-directed",
+  "graphs-degree"
+ ],
+ "workspace": {
+  "Sets": [
+   "Find the intersection",
+   "Take the difference",
+   "Read a complement",
+   "Read nested braces",
+   "Count the subsets",
+   "Choose the next proof step",
+   "Count the students outside",
+   "Count possible relations"
+  ],
+  "Relations": [
+   "Classify a relation",
+   "Find the missing shortcut",
+   "Test antisymmetry",
+   "Find an equivalence class",
+   "Find incomparable elements"
+  ],
+  "Functions": [
+   "Classify the mapping",
+   "Find the image",
+   "Change the domain",
+   "Compose two functions",
+   "Read the inverse"
+  ],
+  "Graphs": [
+   "Count the degree",
+   "Identify the bridges",
+   "Split a tree",
+   "Follow directed paths",
+   "Read the arrowheads"
+  ]
+ },
+ "generatorSubjects": [
+  "Sets",
+  "Relations",
+  "Functions",
+  "Graphs"
+ ],
+ "generatorLevels": [
+  "Accessible",
+  "Moderate",
+  "Stretch"
+ ],
+ "generatorTasks": [
+  "Functions | Accessible | Evaluate a function",
+  "Functions | Moderate | Compose two functions",
+  "Functions | Stretch | Count the preimages",
+  "Functions | Stretch | Recover the input",
+  "Graphs | Accessible | Count the degree",
+  "Graphs | Accessible | Count the in-degree",
+  "Graphs | Moderate | Trace directed reachability",
+  "Graphs | Stretch | Count the bridges",
+  "Graphs | Stretch | Trace a graph after deletion",
+  "Relations | Accessible | Read a matrix row",
+  "Relations | Accessible | Trace incoming pairs",
+  "Relations | Moderate | Complete the relation",
+  "Relations | Stretch | Build a transitive closure",
+  "Relations | Stretch | Find the missing shortcuts",
+  "Sets | Accessible | Evaluate A ∩ B",
+  "Sets | Accessible | Evaluate A ∪ B",
+  "Sets | Moderate | Evaluate (A ∪ B)ᶜ",
+  "Sets | Moderate | Evaluate B ∖ A",
+  "Sets | Stretch | Count exactly one group",
+  "Sets | Stretch | Evaluate A ∩ (B ∪ C)"
+ ],
+ "termTemplates": [
+  "Truth tables",
+  "Truth tables",
+  "Equivalence",
+  "Counterexamples",
+  "Counterexamples",
+  "Formal deduction",
+  "Box proofs",
+  "Proof by cases",
+  "Negation",
+  "Classical reasoning",
+  "Classical reasoning",
+  "Box proofs",
+  "Proof by cases",
+  "Equivalence",
+  "Sets",
+  "Sets",
+  "Relations",
+  "Functions",
+  "Graphs",
+  "Directed graphs",
+  "Truth tables",
+  "Truth tables",
+  "Equivalence",
+  "Counterexamples",
+  "Counterexamples",
+  "Formal deduction",
+  "Box proofs",
+  "Proof by cases",
+  "Negation",
+  "Classical reasoning",
+  "Classical reasoning",
+  "Box proofs",
+  "Proof by cases",
+  "Equivalence",
+  "Sets",
+  "Sets",
+  "Relations",
+  "Functions",
+  "Graphs",
+  "Directed graphs",
+  "Functions",
+  "Relations",
+  "Graphs",
+  "Directed graphs",
+  "Sets",
+  "Truth tables",
+  "Box proofs"
+ ],
+ "termFamilies": [
+  [
+   "Truth tables",
+   512
+  ],
+  [
+   "Equivalence",
+   2048
+  ],
+  [
+   "Counterexamples",
+   2048
+  ],
+  [
+   "Sets",
+   1024
+  ],
+  [
+   "Sets",
+   1024
+  ],
+  [
+   "Functions",
+   125
+  ],
+  [
+   "Relations",
+   60
+  ],
+  [
+   "Directed graphs",
+   1024
+  ],
+  [
+   "Directed graphs",
+   1024
+  ],
+  [
+   "Directed graphs",
+   1024
+  ],
+  [
+   "Box proofs",
+   125
+  ],
+  [
+   "Proof by cases",
+   125
+  ],
+  [
+   "Negation",
+   125
+  ],
+  [
+   "Classical reasoning",
+   125
+  ],
+  [
+   "Formal deduction",
+   27
+  ],
+  [
+   "Graphs",
+   47
+  ]
+ ],
+ "termTemplateCount": 10534,
+ "tabs": [
+  "practice",
+  "generate",
+  "paper",
+  "term-test",
+  "exam",
+  "sets",
+  "guide",
+  "history"
+ ]
+}

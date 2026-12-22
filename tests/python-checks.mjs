@@ -85,6 +85,6 @@ for item in json.load(sys.stdin):
             assert value == item["expected"], (value, item["expected"])
     except Exception as exc:
         raise AssertionError((item["label"], item["code"])) from exc`;
-  const proc=spawnSync('python3',['-c',harness],{input:JSON.stringify(checks),encoding:'utf8'});
+  const proc=spawnSync(process.platform==='win32'?'python':'python3',['-c',harness],{input:JSON.stringify(checks),encoding:'utf8'});
   assert.equal(proc.status,0,proc.stderr);
 });
