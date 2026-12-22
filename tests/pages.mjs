@@ -55,3 +55,13 @@ for(const [name,key,open,build] of [
       assert.doesNotMatch(record,/&(lt|gt|quot|amp|#39);/);
     }finally{for(const [k,v] of originals)if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
   });
+test('the README gives the current question counts',async()=>{
+  const readme=read('README.md'),[{topics},{questions:paperQuestions},{templateCount},{examBank},{subjects},config]=await Promise.all([
+    import('../lessons.js'),import('../paper-questions.js'),import('../term-variety.js'),import('../exam-questions.js'),import('../generator.js'),import('../exam-config.js')]);
+  assert.match(readme,new RegExp('has '+topics.flatMap(t=>t.questions).length+' original exercises'));
+  assert.match(readme,new RegExp('from '+paperQuestions.length+' original questions'));
+  assert.match(readme,new RegExp(templateCount.toLocaleString('en-GB')+' question templates'));
+  assert.match(readme,new RegExp('from '+examBank.length+' written questions'));
+  assert.match(readme,new RegExp('A paper has '+config.examQuestionCount+' questions'));
+  assert.equal(subjects.length,10);assert.equal(topics.length,8);
+});
