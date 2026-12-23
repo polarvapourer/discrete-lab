@@ -518,7 +518,7 @@ view.addEventListener('click', async event => {
 
 document.addEventListener('keydown', event => {
   if (setup || showingReview || !state || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-      event.target.closest('input, select, textarea, [contenteditable]')) return;
+      event.target.closest('input, select, textarea, pre, [contenteditable]')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     jump(state.index + (event.key === 'ArrowRight' ? 1 : -1));

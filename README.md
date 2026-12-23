@@ -72,4 +72,4 @@ The exercises follow the topics and conventions in Søren Riis’s ECS407U hando
 
 ## License
 
-This project is licensed under the [License](https://github.com/polarvapourer/discrete-lab#).
+This project is licensed under the [License](./LICENSE).

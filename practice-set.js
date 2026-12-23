@@ -135,7 +135,7 @@ export function wireGenerator(root){
  else if(k==='backstep')a.steps=Math.max(1,a.steps-1);
  else if(k==='restart')a.steps=1;
  else if(k==='full')a.steps=q.steps.length;
- else if(k==='play'){if(playing)stopPlayback();else playing=setInterval(()=>{a.steps++;if(a.steps>=q.steps.length)stopPlayback();save();refresh();},2000);}
+ else if(k==='play'){if(playing)stopPlayback();else playing=setInterval(()=>{const held=document.activeElement?.dataset?.gen==='play';a.steps++;if(a.steps>=q.steps.length)stopPlayback();save();refresh();if(held)(root.querySelector('[data-gen="play"]:not(:disabled)')??root.querySelector('[data-gen="restart"]'))?.focus({preventScroll:true});},2000);}
  else if(k==='share'||k==='shareset'){const url=shareURL(k==='share'?index:0);try{await navigator.clipboard.writeText(url);notice='Link copied.';}catch{notice=url;}}
  else if(k==='print'||k==='answers'){printSet(k==='answers');return;}
  else return;

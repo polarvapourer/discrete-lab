@@ -43,10 +43,10 @@ function exercise(){const x=q(),a=attempt(),many=x.correct.length>1;
  ${pythonPanel(workspacePython(x))}
  ${a.good||a.reveal?'<div class="actions"><button class="secondary" data-next>'+(position[topic]+1<t().questions.length?'Next exercise':topic!==topicOrder.at(-1)?'Next topic':'View progress')+'</button></div>':''}
  </div></section>`;}
-function guide(){return `<section class="guide"><div class="guidecard"><span class="smallcap">${t().week?'Week '+t().week+' · ':''}Study guide</span><h2 class="guide-heading">${esc(t().heading)}</h2>${t().notes.map((n,i)=>`<details ${q().note===i?'open':''}><summary>${esc(n[0])}</summary>${noteBody(i)}</details>`).join('')}${t().reading?'<h3>Where to read</h3><p>'+esc(t().reading)+'</p>':''}<div class="actions"><button class="primary" data-work>Practise ${esc(t().name.toLowerCase())}</button></div></div><p>For the logic part of ECS407U, use the lecturer’s <a href="https://sr123.github.io/box-proofs/" rel="noopener noreferrer">Box proofs workspace</a>.</p></section>`;}
-function render(focus){
+function guide(){return `<section class="guide"><div class="guidecard"><span class="smallcap">${t().week?'Week '+t().week+' · ':''}Study guide</span><h2 class="guide-heading" tabindex="-1">${esc(t().heading)}</h2>${t().notes.map((n,i)=>`<details ${q().note===i?'open':''}><summary>${esc(n[0])}</summary>${noteBody(i)}</details>`).join('')}${t().reading?'<h3>Where to read</h3><p>'+esc(t().reading)+'</p>':''}<div class="actions"><button class="primary" data-work>Practise ${esc(t().name.toLowerCase())}</button></div></div><p>For the logic part of ECS407U, use the lecturer’s <a href="https://sr123.github.io/box-proofs/" rel="noopener noreferrer">Box proofs workspace</a>.</p></section>`;}
+function render(focus,fallback){
  header();if(page==='generator'){app.innerHTML=generatorView(render,guided);if(focus)app.querySelector(focus)?.focus({preventScroll:true});return;}stopPlayback();app.innerHTML=tabs()+(page==='guide'?guide():`<div class="sectionhead"><h2>${esc(t().heading)}</h2><div class="minitabs" role="group" aria-label="Workspace mode">${['practice','explore','learn'].map(k=>`<button class="${k===mode?'selected':''}" data-mode="${k}" aria-pressed="${k===mode}">${{practice:'Practice',explore:'Explore',learn:'Learn'}[k]}</button>`).join('')}</div></div>${mode==='learn'?learnView(topic):`<div class="workspace">${mode==='practice'?exercise():explore(topic)}<aside>${notes()}${library()}</aside></div>`}`);
- if(focus)app.querySelector(focus)?.focus({preventScroll:true});
+ if(focus)(app.querySelector(focus)??app.querySelector(fallback))?.focus({preventScroll:true});
 }
 function progress(){ $('modalTitle').textContent='Your progress';$('modalBody').innerHTML='<p class="modalcopy">Exercises you have answered correctly on this browser. <a href="./history.html">View attempt history</a></p>'+topicOrder.map(i=>{const t=topics[i],n=t.questions.filter((_,j)=>solved.has(i+'-'+j)).length;return `<div class="prow"><strong>${esc(t.name)}</strong><span>${n} of ${t.questions.length}</span></div><progress class="progressfill" max="${t.questions.length}" value="${n}" aria-label="${esc(t.name)} progress"></progress>`;}).join('');modal.showModal();}
 function clearSharedURL(){if(location.search)history.replaceState(null,'',location.pathname);}
@@ -81,10 +81,10 @@ app.addEventListener('click',e=>{
  else if('hint'in d){attempt().hint=!attempt().hint;render('[data-hint]');}
  else if('solution'in d){if(!attempted.has(id()))return;attempt().reveal=!attempt().reveal;render('[data-solution]');}
  else if('next'in d){if(position[topic]+1<t().questions.length)goQuestion(position[topic]+1);else if(topic!==topicOrder.at(-1)){topic=topicOrder[topicOrder.indexOf(topic)+1];goQuestion(0);}else progress();}
- else if('guide'in d){page='guide';render();document.querySelector('.guide').scrollIntoView({block:'start'});}
- else if('work'in d)openWorkspace();
+ else if('guide'in d){page='guide';render('.guide-heading');document.querySelector('.guide').scrollIntoView({block:'start'});}
+ else if('work'in d){openWorkspace();app.querySelector('[data-mode="practice"]')?.focus({preventScroll:true});}
  else if('cell'in d){pressCell(d.cell);render('[data-cell="'+d.cell+'"]');}
- else if('tool'in d){pressTool(d.tool);render('[data-tool="'+d.tool+'"]');}
+ else if('tool'in d){pressTool(d.tool);render('[data-tool="'+d.tool+'"]',d.tool==='lawCheck'?'[data-tool="lawNext"]':'[data-field="law"]');}
  else if('pair'in d){changeExplore('pair',d.pair);const escPair=typeof CSS!=='undefined'&&CSS.escape?CSS.escape(d.pair):d.pair;render('[data-pair="'+escPair+'"]');}
 });
 app.addEventListener('change',e=>{const c=e.target;
