@@ -26,7 +26,7 @@ test('Q29: shows a numbered proof, and the key follows from its boxes',()=>{
     if(n)assert.equal(o.correct,n<=after&&q.proof[n-1].depth===0,o.text);
   }
 });
-test('Q46: uses the definition of a bridge from the lecture notes',()=>{
+test('Q46: uses only the definition of a bridge',()=>{
   assert.doesNotMatch(words(get(46)),/biconnected|edge-connected/i);
   assert.doesNotMatch(words(get(20)),/biconnected|edge-connected/i);
   assert.match(words(get(46)),/bridge/);

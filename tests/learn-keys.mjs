@@ -162,6 +162,6 @@ test('the calculated Learn answers agree with the key, and every other option is
     for(const o of options(x))assert.equal(!!f(o,x),o===x.right,x.q+' → '+o);
   }
   assert.deepEqual(Object.keys(calc).filter(q=>!used.has(q)),[],'a calculation has no question');
-  // The rest ask for a reason or a definition. They were checked by hand against the slides and notes.
+  // The rest ask for a reason or a definition. They were checked by hand from the definitions.
   assert.deepEqual([everyQuestion.length,done],[219,112]);
 });

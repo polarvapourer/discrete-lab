@@ -51,7 +51,7 @@ function doneBody(course,state){
   const q=state.q,x=questionFor(course,q),probe=course.skills[q.skill].probes[q.probe];
   return title(q.ok?'Correct':'Here is the explanation')+`<p class="prompt">${esc(x.q)}</p>${drawn(x)}<p class="message ${q.ok?'good':''}"><b>Answer: ${esc(x.right.join(', '))}</b></p><p>${esc(x.why)}</p>`+
     (!q.ok&&probe?`<p>${esc(probe.q)} <b>${esc(probe.right)}</b><br>${esc(probe.then)}</p>`:'')+(x.challenge?`<p>${esc(x.challenge.q)} <b>${esc(x.challenge.right)}</b><br>${esc(x.challenge.why)}</p>`:'')+changed(q)+
-    (q.ok?'':`<p>The next question tests the same idea from another angle.</p><p><b>Where to read.</b> ${esc(topics[course.topic].reading)}</p>`)+
+    (q.ok?'':`<p>The next question tests the same idea from another angle.</p>${topics[course.topic].reading?`<p><b>Where to read.</b> ${esc(topics[course.topic].reading)}</p>`:''}`)+
     `<div class="actions">${button('next','Next question','primary')}</div>`;
 }
 function resultBody(course,state){

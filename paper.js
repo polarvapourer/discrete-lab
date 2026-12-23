@@ -231,7 +231,6 @@ function workedFeedback(q) {
     <h3>Watch for this</h3><p>${esc(mistake)}</p>
     <h3>Try a variation on paper</h3><p>${esc(transfer)}</p>
     <details><summary>Check the variation</summary><p>${esc(variationAnswers[q.id])}</p>${paperCheck(q,true)}</details>
-    ${q.reading ? '<p><b>Where to read.</b> '+esc(q.reading)+'</p>' : ''}
   </div>`;
 }
 

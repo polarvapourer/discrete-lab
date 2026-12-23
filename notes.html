@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5c518"><meta name="description" content="One-page ECS407U revision notes on logic, sets, relations, functions, graphs and infinite sets.">
-<title>Notes · Discrete Lab</title>
+<meta name="theme-color" content="#f5c518"><meta name="description" content="Self-test prompts for planning your own ECS407U exam sheet.">
+<title>Plan your own sheet · Discrete Lab</title>
 <link rel="icon" href="./mark.svg">
 <link rel="stylesheet" href="./style.css?v=exam-2">
 <link rel="stylesheet" href="./term-test.css">
@@ -22,116 +22,75 @@
 <a href="./exam.html">January exam</a>
 <a href="./sets.html">Set calculator</a>
 <a href="./?guide=1">Study guide</a>
-<a href="./notes.html" aria-current="page">Notes</a>
+<a href="./notes.html" aria-current="page">Plan your sheet</a>
 <a href="./history.html">Attempt history</a>
 </nav>
 </div>
 </header>
 <main class="wrap" id="notesView">
-<section class="exam-intro"><h1>Exam preparation notes</h1><p>Quick reference for logic and discrete structures topics. ℕ = {1, 2, 3, …} throughout.</p></section>
-<aside class="notes"><p><strong>Print tip</strong>: these notes fit on one side of A4. Choose A4 paper and 100% scale in the print dialog.</p></aside>
-<div class="notes-columns">
-
+<section class="exam-intro"><h1>Plan your own sheet</h1><p>Test yourself before you decide what goes on your sheet. This page gives no answers.</p></section>
+<aside class="notes"><p>Try each question on paper and tick the ones you can do. The ones you leave blank show you what to revise. Write your sheet from your own notes, and check the exam instructions for what is allowed. The ticks are not saved.</p></aside>
+<div class="sheet-topics">
 <section class="exam-card"><h2>Logic</h2>
-<h3>Truth tables</h3>
-<ul>
-<li><strong>Implication P → Q</strong>: false only when P = T and Q = F.</li>
-<li><strong>Biconditional P ↔ Q</strong>: true when both sides have the same truth value.</li>
-<li><strong>Contrapositive</strong>: (P → Q) ≡ (¬Q → ¬P). Also P → Q ≡ ¬P ∨ Q.</li>
-<li><strong>Tautology</strong>: true on every row. <strong>Satisfiable</strong>: true on at least one row. <strong>Contradiction</strong>: false on every row.</li>
-<li><strong>Counterexample</strong>: a row with every premise true and the conclusion false. Valid means that no such row exists.</li>
-</ul>
-<h3>De Morgan’s laws</h3>
-<ul>
-<li>¬(P ∧ Q) ≡ ¬P ∨ ¬Q</li>
-<li>¬(P ∨ Q) ≡ ¬P ∧ ¬Q</li>
-</ul>
-<h3>Negation of quantifiers</h3>
-<ul>
-<li>¬∀x P(x) ≡ ∃x ¬P(x): “not all” means “some do not”.</li>
-<li>¬∃x P(x) ≡ ∀x ¬P(x): “there is none” means “all do not”.</li>
-</ul>
-<h3>Proof rules</h3>
-<ul>
-<li><strong>→ elim (modus ponens)</strong>: P → Q, P ⊢ Q</li>
-<li><strong>→ intro</strong>: a box from P to Q gives P → Q.</li>
-<li><strong>¬ intro</strong>: a box from P to ⊥ gives ¬P.</li>
-<li><strong>contra (classical)</strong>: a box from ¬P to ⊥ gives P.</li>
-<li><strong>Proof by cases (∨ elim)</strong>: from P ∨ Q, box P and box Q both end in R. Then R.</li>
-<li><strong>Hypothetical syllogism</strong>: P → Q, Q → R ⊢ P → R</li>
-<li><strong>Scope</strong>: when a box closes, cite the whole box, not a line inside it.</li>
-</ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you fill in the truth table of every connective without looking?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you state both De Morgan laws without looking?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you explain when an argument is valid, and what one row can prove?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you say what the contrapositive of an implication is, and why it is useful?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you negate a statement about everything and a statement about something?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you write the opening and closing line of a box for each rule that uses one?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you explain how ordinary contra differs from classical contradiction?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you finish a proof by cases on a blank page?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you say which earlier lines you may cite after a box has closed?</span></label>
 </section>
-
 <section class="exam-card"><h2>Sets</h2>
-<h3>Operations</h3>
-<ul>
-<li>A ∩ B: in both. A ∪ B: in at least one.</li>
-<li>Aᶜ = U \ A: in U but not in A.</li>
-<li>A \ B = A ∩ Bᶜ: in A but not in B.</li>
-<li>A ⊆ B: every element of A is in B. |𝒫(A)| = 2<sup>|A|</sup>.</li>
-<li>|A ∪ B| = |A| + |B| − |A ∩ B|</li>
-<li>|A ∪ B ∪ C| = |A| + |B| + |C| − |A ∩ B| − |A ∩ C| − |B ∩ C| + |A ∩ B ∩ C|</li>
-</ul>
-<h3>Set laws</h3>
-<ul>
-<li><strong>Idempotent</strong>: A ∪ A = A, A ∩ A = A</li>
-<li><strong>Commutative</strong>: A ∪ B = B ∪ A, A ∩ B = B ∩ A</li>
-<li><strong>Associative</strong>: (A ∪ B) ∪ C = A ∪ (B ∪ C), and the same with ∩</li>
-<li><strong>Identity</strong>: A ∪ ∅ = A, A ∩ U = A, A ∪ U = U, A ∩ ∅ = ∅</li>
-<li><strong>Complement</strong>: A ∪ Aᶜ = U, A ∩ Aᶜ = ∅, (Aᶜ)ᶜ = A</li>
-<li><strong>Distributive</strong>: A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C), A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)</li>
-<li><strong>De Morgan</strong>: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ, (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ</li>
-<li><strong>Absorption</strong>: A ∪ (A ∩ B) = A, A ∩ (A ∪ B) = A</li>
-</ul>
-<h3>Partitions</h3>
-<ul><li>Non-empty blocks that cover X, with each element in exactly one block.</li></ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you describe every set operation in your own words?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you tell an element of a set from a subset of it when sets are nested?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you work out the size of a power set and of a product of two sets?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you prove that two sets are equal by following one element?</span></label>
 </section>
-
+<section class="exam-card"><h2>Set laws</h2>
+<label class="exam-option"><input type="checkbox"> <span>Can you name every set law and write out both of its versions?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you simplify an expression and name one law on each line?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you rewrite a difference using the other operations?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you disprove a false identity with the smallest sets you can find?</span></label>
+</section>
+<section class="exam-card"><h2>Venn diagrams</h2>
+<label class="exam-option"><input type="checkbox"> <span>Can you label all the regions of a three-circle diagram?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you shade the region for an expression with brackets?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you write two different expressions for the same shaded region?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you fill in a three-set counting problem in the right order?</span></label>
+</section>
 <section class="exam-card"><h2>Relations</h2>
-<ul>
-<li><strong>Reflexive</strong>: (a, a) ∈ R for every a ∈ X</li>
-<li><strong>Symmetric</strong>: (a, b) ∈ R ⇒ (b, a) ∈ R</li>
-<li><strong>Antisymmetric</strong>: (a, b), (b, a) ∈ R ⇒ a = b</li>
-<li><strong>Transitive</strong>: (a, b), (b, c) ∈ R ⇒ (a, c) ∈ R</li>
-<li><strong>Equivalence relation</strong>: reflexive, symmetric, transitive</li>
-<li><strong>Equivalence class</strong>: [a] = {x : x R a}. The classes partition X, and a partition gives “same block” as an equivalence relation.</li>
-<li><strong>Partial order</strong>: reflexive, antisymmetric, transitive. Elements related in neither direction are incomparable. A <strong>total order</strong> has none.</li>
-<li><strong>Inverse</strong>: R⁻¹ = {(b, a) : (a, b) ∈ R}</li>
-<li><strong>Composition</strong>: S ∘ R does R first. (a, c) ∈ S ∘ R when some b has a R b and b S c.</li>
-</ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you test a relation for all four properties and name the pair that breaks one?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you reverse a relation and compose two relations in the right order?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you turn a partition into its relation, and turn the relation back?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you say what makes a relation a partial order and find an incomparable pair?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you count the pairs of an equivalence relation from its classes?</span></label>
 </section>
-
 <section class="exam-card"><h2>Functions</h2>
-<ul>
-<li><strong>Function A → B</strong>: exactly one output in B for each a ∈ A</li>
-<li><strong>Injective</strong> (one-to-one): f(a) = f(b) ⇒ a = b</li>
-<li><strong>Surjective</strong> (onto): each y in the codomain has some x with f(x) = y</li>
-<li><strong>Bijective</strong>: both. Exactly then f⁻¹ exists.</li>
-<li><strong>Composition</strong>: (f ∘ g)(x) = f(g(x)), so g acts first</li>
-</ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you tell the codomain from the image?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you show that a function is injective, or find two inputs that prove it is not?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you show that a function is surjective, or find a target it misses?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you find an inverse and check it in both directions?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you compose two functions in the right order?</span></label>
 </section>
-
 <section class="exam-card"><h2>Graphs</h2>
-<ul>
-<li><strong>Handshaking</strong>: the degrees add up to 2|E|, so the number of odd vertices is even.</li>
-<li><strong>Bridge</strong>: an edge whose removal increases the number of connected components. No bridge lies on a cycle.</li>
-<li><strong>Tree</strong>: connected with no cycles. n vertices ⇒ n − 1 edges, and every edge is a bridge. If n ≥ 2, there are at least 2 leaves.</li>
-<li><strong>Euler trail</strong>: uses each edge exactly once. A connected graph has a circuit with 0 odd vertices, an open trail with exactly 2, and neither with more.</li>
-<li><strong>Bipartite</strong>: two groups, with every edge between them. Same as having no odd cycle.</li>
-<li><strong>Directed graph</strong>: each arrow A → B has a direction. <strong>Out-degree</strong> counts arrows leaving a vertex and <strong>in-degree</strong> counts arrows entering.</li>
-<li><strong>Strongly connected component</strong>: a largest possible set of vertices that can all reach each other along the arrows.</li>
-</ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you use the degrees to count edges or to rule a graph out?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you decide whether a graph has an Euler trail or circuit before you look for one?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you explain what makes an edge a bridge?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you list the facts that make a graph a tree?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you test a graph for being bipartite?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you find the strongly connected components of a directed graph?</span></label>
 </section>
-
 <section class="exam-card"><h2>Infinite sets</h2>
-<ul>
-<li><strong>Same size</strong>: there is a bijection between the sets.</li>
-<li><strong>Countably infinite</strong>: can be listed as 1st, 2nd, 3rd, … with nothing missed or repeated. ℕ, ℤ and the even numbers are countable.</li>
-<li><strong>Hilbert’s Hotel</strong>: one guest, n ↦ n + 1. An infinite coach: current guests n ↦ 2n, new guests n ↦ 2n − 1.</li>
-<li><strong>Stretch</strong>: ℚ is countable. ℝ is not (Cantor’s diagonal).</li>
-</ul>
+<label class="exam-option"><input type="checkbox"> <span>Can you say what it takes for two infinite sets to have the same size?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you find rooms in the full hotel for one guest and for an infinite coach?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you match an infinite set with a proper subset of itself?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you explain why the fractions can be listed?</span></label>
+<label class="exam-option"><input type="checkbox"> <span>Can you retell the diagonal argument and say what it proves?</span></label>
 </section>
-</div></main>
+</div>
+<footer><span>Discrete Lab</span><span>ECS407U · Logic and Discrete Structures</span></footer>
+</main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Checks every page's policy, navigation and study guide link, and what the notes page covers.
+// Checks every page's policy, navigation and study guide link.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ test('every page keeps the strict policy and has nothing that the policy would b
     assert.doesNotMatch(html,/<style|\sstyle=|\son[a-z]+=|<script(?![^>]*\ssrc="\.\/)/i,f);
   }
 });
-test('every page links to every tab, the notes page and the study guide',()=>{
+test('every page links to every tab, the sheet planner and the study guide',()=>{
   for(const f of pages){
     const nav=read(f).match(/<nav[\s\S]*?<\/nav>/)[0];
     for(const target of ['paper','term-test','exam','sets','notes','history'])assert.ok(nav.includes(`href="./${target}.html"`),`${f} has no link to ${target}`);
@@ -30,12 +30,6 @@ test('every page links to every tab, the notes page and the study guide',()=>{
     }
   }
 });
-test('the notes page covers the January topics',()=>{
-  const text=read('notes.html').replace(/<[^>]+>/g,' ');
-  for(const topic of [/idempotent/i,/absorption/i,/distributive/i,/antisymmetric/i,/partial order/i,/partition/i,/R⁻¹/,/S ∘ R/,/Euler trail/,/bridge/i,/bipartite/i,/strongly connected component/i,/countable/i,/Hilbert/])
-    assert.match(text,topic);
-});
-
 // Opens a finished paper that contains a character HTML must escape, and reads the history record it saves.
 for(const [name,key,open,build] of [
   ['term-test','discrete-lab-term-test-v1',seed=>({format:'varied',plan:choosePlan(seed)}),seed=>makeVariedPaper(seed,choosePlan(seed))],

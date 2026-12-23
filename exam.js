@@ -171,7 +171,7 @@ function results() {
         const status = (option.correct ? 'True' : 'False') + ' · You ' + (answer?.includes(j) ? 'ticked this' : 'left this blank');
         return `<li><strong>${choiceLetter(j)}. ${esc(option.text)}</strong><br>${status} · ${esc(option.why)}</li>`;
       }).join('')}</ul>
-      <p><strong>Reasoning</strong> · ${esc(q.explanation)}</p><p class="reading">${esc(q.reading)}</p></details>`;
+      <p><strong>Reasoning</strong> · ${esc(q.explanation)}</p>${q.reading?`<p class="reading">${esc(q.reading)}</p>`:''}</details>`;
   }
   const missed = paper.map((_, i) => i).filter(i => !correct[i]);
   const flagged = paper.map((_, i) => i).filter(i => state.flags[i]);

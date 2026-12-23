@@ -10,7 +10,13 @@ The Workspace has eight topics and three modes.
 - **Explore** lets you edit two sets, toggle relation pairs, reroute a function, change the edges of a graph, name the law at each step of a proof, shade a three-circle diagram, move the guests of Hilbert’s Hotel or fill in a truth table and find the first wrong cell.
 - **Learn** teaches by asking questions. See below.
 
-The study guide gives the main facts for each topic and points to the module materials. The [notes page](https://polarvapourer.github.io/discrete-lab/notes.html) prints on one A4 sheet.
+The study guide and the field notes list the ideas in each topic. An entry stays locked until you have checked an answer to a question on it, and the entries are left out of printed pages. Worked solutions in the Workspace and the generator also open after a first attempt.
+
+## What this site does not give you
+
+This site gives no exam notes and contains no course files. The exam allows one A4 sheet, and writing it is part of your revision. [Plan your own sheet](https://polarvapourer.github.io/discrete-lab/notes.html) only asks questions such as “Can you state both De Morgan laws without looking?”. It has no answers. Write your sheet from your own notes and check the exam instructions for what is allowed.
+
+The questions are written for this site and are not official. Do not use this site during an assessment.
 
 ## Learn mode
 
@@ -36,7 +42,7 @@ Pausing, reloading or closing the tab keeps your answers. An attempt from an old
 
 ## End-of-term practice
 
-Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.html) and choose **Generate practice paper**. Each paper contains 14 logic and six discrete structures questions. The generator uses original tick-all-that-apply questions with 5 marks each, partial credit and deductions for incorrect ticks. A question cannot score below zero. Review explains each option after submission. Select answers online, flag questions and return to them before submitting. The default time limit is 50 minutes and can be adjusted for approved extra time. Select **Pause test** before leaving to freeze the timer. Reopen the Term test tab in the same browser and choose **Resume test** to continue on the same question with your answers and flags saved. Submitting or running out of time opens the score, explanations and lecture reading for each question. Generate a new paper from the review screen. The bank contains 11,694 question templates, including procedurally composed formulas, deductions, set expressions and graph problems. The count excludes changes to answer order, names and random seeds. Consecutive papers on the same browser draw from different question families for the same syllabus topics. Pausing or reloading keeps the current paper.
+Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.html) and choose **Generate practice paper**. Each paper contains 14 logic and six discrete structures questions. The generator uses original tick-all-that-apply questions with 5 marks each, partial credit and deductions for incorrect ticks. A question cannot score below zero. Review explains each option after submission. Select answers online, flag questions and return to them before submitting. The default time limit is 50 minutes and can be adjusted for approved extra time. Select **Pause test** before leaving to freeze the timer. Reopen the Term test tab in the same browser and choose **Resume test** to continue on the same question with your answers and flags saved. Submitting or running out of time opens the score, explanations and reading for each question. Generate a new paper from the review screen. The bank contains 11,694 question templates, including procedurally composed formulas, deductions, set expressions and graph problems. The count excludes changes to answer order, names and random seeds. Consecutive papers on the same browser draw from different question families for the same syllabus topics. Pausing or reloading keeps the current paper.
 
 ## Paper practice
 
@@ -58,7 +64,7 @@ Open **Check in Python** to copy a standalone Python 3 script for the current in
 
 From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/`. GitHub Pages serves the same files directly. No dependencies or build step are needed.
 
-Run the tests with `node --test tests/*.mjs`. They work out answers separately from the app wherever that is possible. Answers that ask for a reason or a definition were checked by hand against the module materials.
+Run the tests with `node --test tests/*.mjs`. They work out answers separately from the app wherever that is possible. Answers that ask for a reason or a definition were checked by hand from the definitions.
 
 ## Course references
 

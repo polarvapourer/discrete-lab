@@ -99,7 +99,7 @@ const lessons={
   'Stretch: list the fractions':q=>claims(q,{'Every fraction p/q appears at some finite position.':range(1,9).every(p=>range(1,9).every(r=>fractions.includes(p+'/'+r))),'Skipping repeats such as 2/2 gives a bijection from ℕ to the positive rationals.':true,
     'Listing all of 1/1, 1/2, 1/3, … first would also reach 2/1.':false,'There are more positive rationals than positive integers.':false}),
   'Stretch: build the diagonal number':q=>['0.'+diagonal([...q.figure.body.matchAll(/0\.(\d+)/g)].map(m=>m[1]))+'…'],
-  // Stated in the Week 10 slides, page 21, and proved in the solution.
+  // d differs from entry n at digit n, so no list can be complete.
   'Stretch: what the diagonal shows':()=>['d is different from every number in the list.','No list contains every real number between 0 and 1.'],
   'Fill the final column':rowsTrue,'Count the rows':()=>[worlds('P Q R S').length],'Compare two columns':q=>only(q,c=>equivalent(c,q.figure.body)),
   'Find the counterexample row':q=>only(q,c=>refutes(q.figure.body,readWorld(c))),'Spot the tautologies':q=>only(q,tautology),

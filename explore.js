@@ -42,7 +42,7 @@ function calcGraph(){
  while(queue.length){let n=queue.shift();for(const e of state.edges){const next=e[0]===n?e[1]:!state.directed&&e[1]===n?e[0]:null;if(next&&!reached.has(next)){reached.add(next);queue.push(next);}}}
  if(state.directed)return 'Reachable from A, including A by a zero-length path: '+[...reached].sort().join(', ')+'. Strongly connected components: '+strongComponents(nodes,state.edges).map(c=>fmt([...c])).join(', ')+'.';
  const connected=reached.size===nodes.length;
- return (connected?'Connected.':'Disconnected.')+' '+state.edges.length+' edges and 5 vertices. '+(connected&&state.edges.length===4?'This graph is a tree.':'A tree here needs one connected component and exactly 4 edges.')+graphResults(nodes,connected);
+ return (connected?'Connected.':'Disconnected.')+' '+state.edges.length+' edges and 5 vertices. '+(connected&&state.edges.length===4?'This graph is a tree.':'This graph is not a tree.')+graphResults(nodes,connected);
 }
 export function explore(topic){
  if(topic>3)return exploreTopic(topic);

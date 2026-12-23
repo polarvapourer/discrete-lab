@@ -201,19 +201,19 @@ const computed={
     ['(P ⊙ Q) ⊙ (P ⊙ Q) is equivalent to P ∧ Q.',agree((P,Q)=>nand(nand(P,Q),nand(P,Q)),(P,Q)=>P&&Q)],['P ⊙ Q is equivalent to ¬P ∧ ¬Q.',agree(nand,(P,Q)=>!P&&!Q)],
     ['P ⊙ Q is false whenever P is false.',rowsPQ.every(({P,Q})=>P||!nand(P,Q))]);},
 };
-// These ask how a proof rule works, so the answer comes from the slides and not from a calculation.
-// The value lists the true options, written out again from the rule.
+// These ask how a proof rule works, so the answer is reasoned from the rule and not calculated.
+// Each entry gives the reasoning first, then the true options.
 const byHand={
-  'exam-q06':['Week 6 handout 4–6 and 11–16','→ elim on lines 1 and 2 gives Q ∨ R.','To use ∨ elim on Q ∨ R to reach a goal G, both cases must end in G.'],
-  'exam-q07':['Week 6 handout 11–16','∨ elim finishes the proof once both cases end in R.','Each case uses → elim to reach R.','The proof does not need the classical rule.'],
-  'exam-q25':['Week 6 handout 14–22','contra (classical) on lines 3–5 gives P.','¬ intro on lines 3–5 gives ¬¬P.'],
-  'exam-q26':['Week 6 handout 11–16','The rule cites the line A ∨ B and both complete boxes.','The two boxes must end with the same formula.'],
-  'exam-q29':['Week 6 handout 9–10, Week 12 slides 10','Line 1','Line 2','The whole box, lines 3–4'],
-  'exam-q41':['Week 6 handout 17–22','It begins by assuming ¬P.','It ends in ⊥.','The assumption is discharged when the box closes.'],
-  'exam-l07':['Week 6 handout 11–16','The second box ends in Q, not in R.','The premises do not entail R.'],
-  'exam-l08':['Week 6 handout 4–10','The outer box assumes P.','The inner box assumes Q, and P is still in scope there.','The proof uses → intro twice.'],
-  'exam-l10':['Week 6 handout 11–16','The box that assumes ¬P reaches a contradiction with P.','From ⊥ in the first box you can conclude Q.','The box that assumes Q already has the goal.'],
-  'exam-l11':['Week 6 handout 14–17','Line 5 follows by ¬ intro on lines 2–4.','Line 2 is discharged when the box closes.','The proof does not need the classical rule.'],
+  'exam-q06':['P and P → (Q ∨ R) give Q ∨ R by → elim. A disjunction does not say which side holds, so a goal needs a box for each side ending in it.','→ elim on lines 1 and 2 gives Q ∨ R.','To use ∨ elim on Q ∨ R to reach a goal G, both cases must end in G.'],
+  'exam-q07':['Assume P and get R, assume Q and get R, then ∨ elim gives R. No box assumes a negation of the goal. P itself is not a premise.','∨ elim finishes the proof once both cases end in R.','Each case uses → elim to reach R.','The proof does not need the classical rule.'],
+  'exam-q25':['The box assumes ¬P and ends in ⊥. ¬ intro negates the assumption, which gives ¬¬P. Classical contradiction removes the negation, which gives P. Nothing inside survives the box.','contra (classical) on lines 3–5 gives P.','¬ intro on lines 3–5 gives ¬¬P.'],
+  'exam-q26':['∨ elim needs the disjunction and one box per side, both ending in the goal. Both sides may be true, and each assumption lives only in its own box.','The rule cites the line A ∨ B and both complete boxes.','The two boxes must end with the same formula.'],
+  'exam-q29':['Lines 1 and 2 are outside every box. After the box closes it can be cited only as a whole.','Line 1','Line 2','The whole box, lines 3–4'],
+  'exam-q41':['Classical contradiction assumes ¬P, reaches ⊥ and concludes P. ¬ intro on that box gives ¬¬P instead.','It begins by assuming ¬P.','It ends in ⊥.','The assumption is discharged when the box closes.'],
+  'exam-l07':['∨ elim needs R at the end of both boxes and the second ends in Q. With Q true and P, R false both premises hold and R fails.','The second box ends in Q, not in R.','The premises do not entail R.'],
+  'exam-l08':['Assume P, then Q inside it. P is still available, so → intro gives Q → P and again P → (Q → P). Both assumptions are discharged.','The outer box assumes P.','The inner box assumes Q, and P is still in scope there.','The proof uses → intro twice.'],
+  'exam-l10':['With ¬P the premise P gives ⊥, and contra gives any formula, so Q. The other box assumes Q, which is the goal. ∨ elim needs both boxes.','The box that assumes ¬P reaches a contradiction with P.','From ⊥ in the first box you can conclude Q.','The box that assumes Q already has the goal.'],
+  'exam-l11':['Assuming P gives ¬P and then ⊥, so ¬ intro gives ¬P. The premise is true when P is false, so it is not a contradiction.','Line 5 follows by ¬ intro on lines 2–4.','Line 2 is discharged when the box closes.','The proof does not need the classical rule.'],
 };
 
 test('every option in the January bank matches an answer worked out independently',()=>{

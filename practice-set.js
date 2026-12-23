@@ -12,14 +12,16 @@ const configKey=c=>JSON.stringify([c.subject,c.level,c.count,c.seed]);
 function restoreAttempt(question, saved){
  const choices=question.choices??[];
  const picked=Array.isArray(saved?.picks)?new Set(saved.picks.slice(0,64)):null;
+ const feedback=typeof saved?.feedback==='string'?saved.feedback.slice(0,512):'',tried=saved?.tried===true||saved?.solved===true||feedback!=='';
  return {
+  tried,
   picks:picked?choices.filter(choice=>picked.has(choice)):[],
   input:typeof saved?.input==='string'?saved.input.slice(0,64):'',
   solved:saved?.solved===true,
-  feedback:typeof saved?.feedback==='string'?saved.feedback.slice(0,512):'',
+  feedback,
   hint:saved?.hint===true,
   steps:Number.isInteger(saved?.steps)?Math.max(0,Math.min(question.steps.length,saved.steps)):0,
-  open:saved?.open===true,
+  open:tried&&saved?.open===true,
  };
 }
 let cfg, deck=[],index=0,attempts=[],setup=false,notice='',pending=null,playing=null,formDraft=null;
@@ -70,11 +72,11 @@ function question(guided){const q=deck[index],a=attempts[index],picked=a.picks.m
  const controls=q.type==='number'?`<label class="answerlabel" for="generatedAnswer">Your answer (whole number)</label><input id="generatedAnswer" class="numanswer" type="text" inputmode="text" autocomplete="off" maxlength="64" placeholder="Enter a whole number" value="${esc(a.input)}">`:`<div class="answerlabel">Select all that apply (A–${String.fromCharCode(64+q.choices.length)})</div><div class="choices">${q.choices.map((v,i)=>`<button class="choice" data-gpick="${esc(v)}" aria-pressed="${a.picks.includes(v)}"><strong>${String.fromCharCode(65+i)}.</strong> ${esc(v)}</button>`).join('')}</div>`;
  return `<section class="panel"><div class="panelhead"><span class="kicker">${icon('pencil')} ${esc(q.subject)} · ${esc(q.level)}</span><div class="practice-controls">${guidanceCheckbox(guided)}<span class="counter">${index+1} / ${deck.length}</span></div></div><div class="panelbody"><h2 tabindex="-1" id="genQuestion">${esc(q.title)}</h2><p class="prompt">${esc(q.prompt)}</p>${figure(q.figure,picked)}
  ${guided ? '<p class="message"><b>Where to start.</b> '+esc(q.steps[0])+'</p>' : ''}
- ${controls}<div class="actions"><button class="primary" data-gen="check">Check answer</button><button class="secondary" data-gen="hint" aria-expanded="${a.hint}">${guided?'Next hint':'Hint'}</button><button class="ghost" data-gen="model" aria-expanded="${a.open}">${a.open?'Hide model solution':'Show model solution'}</button></div><div aria-live="polite">${a.feedback?'<p class="message '+(a.feedback.startsWith('Correct.')?'good':'')+'">'+esc(a.feedback)+'</p>':''}</div>${a.hint?'<p class="message"><b>Hint.</b> '+esc(q.steps[guided?1:0])+'</p>':''}${model(q,a)}${q.reading&&(a.solved||a.open)?'<p class="reading"><b>Where to read.</b> '+esc(q.reading)+'</p>':''}${pythonPanel(q.python)}${q.setLink?'<p><a href="'+esc(q.setLink)+'">Open these sets in the calculator</a></p>':''}<div class="genpaging"><button class="secondary" data-gen="prev" ${index===0?'disabled':''}>Previous question</button><button class="secondary" data-gen="next" ${index+1===deck.length?'disabled':''}>Next question</button></div></div></section>`;}
+ ${controls}<div class="actions"><button class="primary" data-gen="check">Check answer</button><button class="secondary" data-gen="hint" aria-expanded="${a.hint}" ${guided&&!a.tried?'disabled':''}>${!guided?'Hint':a.tried?'Next hint':'Next hint opens after an attempt'}</button><button class="ghost" data-gen="model" aria-expanded="${a.open}" ${a.tried?'':'disabled'}>${a.open?'Hide model solution':a.tried?'Show model solution':'Solution opens after an attempt'}</button></div><div aria-live="polite">${a.feedback?'<p class="message '+(a.feedback.startsWith('Correct.')?'good':'')+'">'+esc(a.feedback)+'</p>':''}</div>${a.hint&&(a.tried||!guided)?'<p class="message"><b>Hint.</b> '+esc(q.steps[guided?1:0])+'</p>':''}${model(q,a)}${pythonPanel(q.python)}${q.setLink?'<p><a href="'+esc(q.setLink)+'">Open these sets in the calculator</a></p>':''}<div class="genpaging"><button class="secondary" data-gen="prev" ${index===0?'disabled':''}>Previous question</button><button class="secondary" data-gen="next" ${index+1===deck.length?'disabled':''}>Next question</button></div></div></section>`;}
 export function generatorView(redraw, guided=guidanceEnabled()){
  refresh=redraw;
  if(!cfg||setup){const confirm=pending?`<div class="message">Open the new set? Your current set can be reopened with its seed.<div class="actions"><button class="primary" data-gen="confirm">Open new set</button><button class="secondary" data-gen="keep">Keep working</button></div></div>`:'';
- return '<div class="workspace"><div class="panel"><div class="panelhead"><span class="kicker">'+icon('pencil')+' Question generator</span></div><div class="panelbody">'+form()+confirm+(notice?'<p class="message" role="alert">'+esc(notice)+'</p>':'')+'</div></div><aside class="notes"><div class="notetitle">'+icon('book')+' How it works</div><h3>Mixed revision</h3><p>Topics rotate across sets, relations, functions and graphs. Choose all topics to add set laws, Venn diagrams, classes and orders, infinite sets, truth tables and the Week 12 graph topics. Mixed difficulty starts with shorter questions and moves on to ones with more steps.</p><h3>Practise together</h3><p>Share a seed and settings to get the same questions. Each student keeps their own answers and progress in their browser.</p></aside></div>';}
+ return '<div class="workspace"><div class="panel"><div class="panelhead"><span class="kicker">'+icon('pencil')+' Question generator</span></div><div class="panelbody">'+form()+confirm+(notice?'<p class="message" role="alert">'+esc(notice)+'</p>':'')+'</div></div><aside class="notes"><div class="notetitle">'+icon('book')+' How it works</div><h3>Mixed revision</h3><p>Topics rotate across sets, relations, functions and graphs. Choose all topics to add set laws, Venn diagrams, classes and orders, infinite sets, truth tables and more graph topics. Mixed difficulty starts with shorter questions and moves on to ones with more steps.</p><h3>Practise together</h3><p>Share a seed and settings to get the same questions. Each student keeps their own answers and progress in their browser.</p></aside></div>';}
  return `<div class="sectionhead"><h2>Generated practice</h2><button class="secondary" data-gen="setup">Generate another set</button></div><div class="workspace">${question(guided)}<aside><div class="notes"><div class="notetitle">${icon('book')} Practice set</div><p class="generator-summary">${esc(cfg.subject)} · ${esc(cfg.level)}</p><p class="seed">Seed <code>${esc(cfg.seed)}</code></p><div class="switcher"><button data-gen="share">Copy question link</button><button data-gen="shareset">Copy set link</button></div><div class="switcher"><button data-gen="print">Print questions</button><button data-gen="answers">Print solutions</button></div><p id="shareStatus" aria-live="polite">${esc(notice)}</p></div>${navigation()}</aside></div>`;
 }
 function jump(i){if(!Number.isInteger(i)||i<0||i>=deck.length)return;stopPlayback();index=i;notice='';save();syncUrl();refresh();document.getElementById('genQuestion')?.focus({preventScroll:true});document.getElementById('genQuestion')?.scrollIntoView({block:'nearest'});}
@@ -104,6 +106,7 @@ function check(){const q=deck[index],a=attempts[index];let correct=false;
   const extra=a.picks.find(v=>!q.answers.includes(v));correct=!extra&&a.picks.length===q.answers.length;
   if(!correct)a.feedback=extra?'Recheck '+extra+'. '+q.steps[0]:'Your selections are correct so far. At least one more belongs in the answer.';
  }
+ a.tried=true;
  if(correct){a.solved=true;a.feedback='Correct. '+q.steps.at(-1);}
  recordCheck('Generator · '+q.subject,q.title,correct?'Correct':'Incorrect',[
   q.prompt,figureText(q.figure),q.choices?'Options: '+q.choices.join(' / '):'','Your answer: '+(q.type==='number'?a.input:a.picks.join(', ')),a.feedback,
@@ -126,8 +129,8 @@ export function wireGenerator(root){
  else if(k==='confirm'){accept(pending);return;}
  else if(k==='prev'||k==='next'){jump(index+(k==='next'?1:-1));return;}
  else if(k==='check')check();
- else if(k==='hint')a.hint=!a.hint;
- else if(k==='model'){a.open=!a.open;if(a.open&&a.steps===0)a.steps=1;}
+ else if(k==='hint'){a.hint=!a.hint;}
+ else if(k==='model'){if(!a.tried)return;a.open=!a.open;if(a.open&&a.steps===0)a.steps=1;}
  else if(k==='step')a.steps=Math.min(q.steps.length,a.steps+1);
  else if(k==='backstep')a.steps=Math.max(1,a.steps-1);
  else if(k==='restart')a.steps=1;

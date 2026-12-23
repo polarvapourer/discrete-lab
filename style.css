@@ -68,3 +68,5 @@ button,.tab,.qrow,.choice{transition:background-color .15s var(--ease),border-co
 .skillmap li[aria-current]{border-color:var(--accent)}
 .skillmap strong,.skillmap small{display:block}
 .learnchoices .choice{text-align:left}
+.practice-notice{margin:14px 0;font-size:14px;line-height:1.5;color:var(--muted)}
+@media print{.fieldnote,.guide details{display:none}}

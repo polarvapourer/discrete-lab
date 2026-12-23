@@ -1,6 +1,6 @@
 // January exam question bank and paper generator, tick-all format.
 // Every string is plain text. The page escapes it once when it renders.
-import {random,shuffled,references} from './term-questions.js';
+import {random,shuffled} from './term-questions.js';
 import {choosePlan,makeVariedPaper} from './term-variety.js';
 import {examQuestionCount,examLogicCount} from './exam-config.js';
 
@@ -14,14 +14,11 @@ export const isLogic = q => !discreteTopics.has(q.topic);
 const yes = (text, why) => ({text, why, correct: true});
 const no = (text, why) => ({text, why, correct: false});
 const line = (formula, reason, depth = 0, start = false) => ({formula, reason, depth, start});
-const sets = pages => 'Week 8 lecture handout, PDF pages ' + pages;
-const later = pages => 'Week 12 slides, PDF pages ' + pages;
-const structures = pages => 'Week 9 lecture slides, PDF pages ' + pages;
 
 // Ids are stable: correct a question in place and keep its id.
 export const examBank = [];
-function add(id, topic, prompt, options, explanation, {data = '', proof = [], figure = null, reading = references[topic]} = {}) {
-  examBank.push({id, topic, prompt, data, proof, figure, options, explanation, reading});
+function add(id, topic, prompt, options, explanation, {data = '', proof = [], figure = null} = {}) {
+  examBank.push({id, topic, prompt, data, proof, figure, options, explanation});
 }
 
 // Q1: Truth tables - implication
@@ -104,7 +101,7 @@ add('exam-q09', 'Sets', 'Let A = {1, 2, 3, 4} and B = {3, 4, 5, 6}. Which statem
   yes('|A ∩ B| = 2', 'The intersection {3, 4} has two elements.'),
   no('A ∩ B = {1, 2, 5, 6}', 'These elements are each in exactly one of the sets.'),
   no('5 ∈ A ∩ B', '5 is in B but not in A.'),
-], 'A ∩ B contains the elements that belong to both A and B.', {reading: sets('28–32')});
+], 'A ∩ B contains the elements that belong to both A and B.');
 
 // Q10: Sets - complement
 add('exam-q10', 'Sets', 'Let U = {1, 2, 3, 4, 5, 6, 7, 8} and A = {2, 4, 6, 8}. Which statements are true?', [
@@ -113,7 +110,7 @@ add('exam-q10', 'Sets', 'Let U = {1, 2, 3, 4, 5, 6, 7, 8} and A = {2, 4, 6, 8}. 
   yes('(Aᶜ)ᶜ = A', 'Taking the complement twice returns the original set.'),
   no('A ∩ Aᶜ = {8}', 'No element is both in A and not in A, so the intersection is ∅.'),
   no('Aᶜ stays the same if U becomes {1, 2, …, 10}.', '9 and 10 would join Aᶜ, because they are in the new U but not in A.'),
-], 'A complement is taken relative to the universe U, so Aᶜ = U \\ A.', {reading: sets('28–32')});
+], 'A complement is taken relative to the universe U, so Aᶜ = U \\ A.');
 
 // Q11: Sets - counting with two sets
 add('exam-q11', 'Sets', 'Of 36 students, 20 study History, 16 study Geography and 8 study both. Which statements are true?', [
@@ -122,7 +119,7 @@ add('exam-q11', 'Sets', 'Of 36 students, 20 study History, 16 study Geography an
   yes('Exactly 12 students study History but not Geography.', '20 − 8 = 12.'),
   no('Exactly 4 students study neither subject.', '28 students study at least one subject, which leaves 8.'),
   no('Exactly 36 students study at least one of the two subjects.', '20 + 16 = 36 counts the 8 students who study both twice.'),
-], 'Subtract the overlap once: |H ∪ G| = 20 + 16 − 8 = 28. The rest of the 36 study neither.', {reading: sets('43–44')});
+], 'Subtract the overlap once: |H ∪ G| = 20 + 16 − 8 = 28. The rest of the 36 study neither.');
 
 // Q12: Sets - set-builder notation
 add('exam-q12', 'Sets', 'Which expressions describe the set of even integers from −8 to 8 inclusive?', [
@@ -131,7 +128,7 @@ add('exam-q12', 'Sets', 'Which expressions describe the set of even integers fro
   no('{x ∈ ℤ : −8 ≤ x ≤ 8}', 'This also contains odd integers such as 1.'),
   no('{x ∈ ℤ : x is even}', 'This also contains even integers outside the range, such as 10.'),
   no('{2k : k ∈ ℕ and k ≤ 4}', 'This is {2, 4, 6, 8}. It misses 0 and the negative values.'),
-], 'The description must keep every even integer in the range and nothing else. Both the "even" condition and the bounds are needed.', {reading: sets('9–10')});
+], 'The description must keep every even integer in the range and nothing else. Both the "even" condition and the bounds are needed.');
 
 // Q13: Relations - properties
 add('exam-q13', 'Relations', 'Let R = {(1,1), (2,2), (3,3), (1,2), (2,1)} on A = {1, 2, 3}. Which statements are true?', [
@@ -140,7 +137,7 @@ add('exam-q13', 'Relations', 'Let R = {(1,1), (2,2), (3,3), (1,2), (2,1)} on A =
   yes('R is transitive.', 'Every two-step path has its shortcut. For example, 1 to 2 to 1 needs (1,1), which is in R.'),
   no('R is antisymmetric.', '(1,2) and (2,1) are both in R, but 1 ≠ 2.'),
   no('R is a partial order.', 'A partial order must be antisymmetric, and R is not.'),
-], 'R is reflexive, symmetric and transitive, so it is an equivalence relation. Its classes are {1, 2} and {3}.', {reading: structures('15–31 and 47–50')});
+], 'R is reflexive, symmetric and transitive, so it is an equivalence relation. Its classes are {1, 2} and {3}.');
 
 // Q14: Relations - equivalence classes modulo 3
 add('exam-q14', 'Relations', 'On {0, 1, 2, 3, 4, 5}, let a R b mean a ≡ b (mod 3). Which elements are not in the equivalence class of 0?', [
@@ -149,7 +146,7 @@ add('exam-q14', 'Relations', 'On {0, 1, 2, 3, 4, 5}, let a R b mean a ≡ b (mod
   yes('2', '2 leaves remainder 2, not 0.'),
   no('3', '3 leaves remainder 0, so it is in the class of 0.'),
   yes('4', '4 leaves remainder 1, not 0.'),
-], 'The class of 0 is {0, 3}. Every other element of the set lies outside it.', {reading: structures('47–50')});
+], 'The class of 0 is {0, 3}. Every other element of the set lies outside it.');
 
 // Q15: Functions - injective and surjective
 add('exam-q15', 'Functions', 'Let f: ℤ → ℤ be given by f(n) = 2n. Which statements are true?', [
@@ -158,7 +155,7 @@ add('exam-q15', 'Functions', 'Let f: ℤ → ℤ be given by f(n) = 2n. Which st
   yes('The image of f is the set of even integers.', 'Every even integer is 2n for some integer n, and every output is even.'),
   no('f is surjective.', 'The codomain is ℤ, but no odd integer is an output.'),
   no('f is a bijection.', 'A bijection must be surjective, and f is not.'),
-], 'Different inputs give different outputs, but the odd integers in the codomain are never reached.', {reading: structures('83–92')});
+], 'Different inputs give different outputs, but the odd integers in the codomain are never reached.');
 
 // Q16: Functions - inverse
 add('exam-q16', 'Functions', 'Let f: ℝ → ℝ be given by f(x) = 3x − 6. Which statements are true?', [
@@ -167,7 +164,7 @@ add('exam-q16', 'Functions', 'Let f: ℝ → ℝ be given by f(x) = 3x − 6. Wh
   no('f⁻¹(0) = −2', 'f(−2) = −12, not 0.'),
   no('f⁻¹(y) = (y − 6) / 3', 'Undoing "subtract 6" means adding 6, not subtracting it again.'),
   no('f⁻¹(0) = −6', 'f(0) = −6. That is the output for input 0, not the input for output 0.'),
-], 'The inverse undoes f in reverse order: add 6, then divide by 3.', {reading: structures('98–103')});
+], 'The inverse undoes f in reverse order: add 6, then divide by 3.');
 
 // Q17: Functions - composition
 add('exam-q17', 'Functions', 'Let f(x) = x + 4 and g(x) = 2x be functions from ℤ to ℤ. Which statements are true?', [
@@ -176,7 +173,7 @@ add('exam-q17', 'Functions', 'Let f(x) = x + 4 and g(x) = 2x be functions from �
   yes('(f ∘ g)(x) = 2x + 4 for every x ∈ ℤ', 'g gives 2x, then f adds 4.'),
   no('(f ∘ g)(3) = 14', 'This applies f first. In f ∘ g, g acts first.'),
   no('f ∘ g and g ∘ f are the same function.', 'They differ at 3, where the values are 10 and 14.'),
-], 'In f ∘ g the function on the right acts first, so (f ∘ g)(x) = f(g(x)).', {reading: structures('93–97')});
+], 'In f ∘ g the function on the right acts first, so (f ∘ g)(x) = f(g(x)).');
 
 // Q18: Trees - edges
 add('exam-q18', 'Trees', 'A tree has 12 vertices. Which statements are true?', [
@@ -185,7 +182,7 @@ add('exam-q18', 'Trees', 'A tree has 12 vertices. Which statements are true?', [
   yes('Every edge is a bridge.', 'A tree has no cycles, so removing any edge disconnects it.'),
   no('It has 12 edges.', 'A connected graph with 12 vertices and 12 edges contains a cycle.'),
   no('Removing one edge can leave it connected.', 'Removing an edge from a tree always splits it into two components.'),
-], 'A tree with n vertices has n − 1 edges, so this one has 11.', {reading: structures('126–141')});
+], 'A tree with n vertices has n − 1 edges, so this one has 11.');
 
 // Q19: Directed graphs - degree and reachability
 add('exam-q19', 'Directed graphs', 'A directed graph has vertices A, B, C and arrows A → B, B → C and C → A. Which statements are true?', [
@@ -194,7 +191,7 @@ add('exam-q19', 'Directed graphs', 'A directed graph has vertices A, B, C and ar
   yes('There is a directed path from A to C.', 'Follow A → B → C.'),
   no('B has out-degree 2.', 'A → B enters B, so it does not count towards the out-degree.'),
   no('The graph has no directed cycle.', 'A → B → C → A is a directed cycle.'),
-], 'Out-degree counts arrows leaving a vertex and in-degree counts arrows entering it. Paths must follow the arrows.', {reading: structures('146–157')});
+], 'Out-degree counts arrows leaving a vertex and in-degree counts arrows entering it. Paths must follow the arrows.');
 
 // Q20: Graphs - bridges
 add('exam-q20', 'Graphs', 'A graph has vertices A, B, C, D, E and edges AB, BC, CD, DE and AC. Which statements are true?', [
@@ -203,7 +200,7 @@ add('exam-q20', 'Graphs', 'A graph has vertices A, B, C, D, E and edges AB, BC, 
   yes('The graph stays connected if you remove AB.', 'A and B are still joined through C.'),
   no('AB is a bridge.', 'AB lies on the cycle A, B, C, A, so removing it does not disconnect the graph.'),
   no('AC is a bridge.', 'Without AC, you can still travel from A to C through B.'),
-], 'A bridge is an edge whose removal increases the number of connected components. An edge on a cycle is never a bridge.', {reading: structures('126–128')});
+], 'A bridge is an edge whose removal increases the number of connected components. An edge on a cycle is never a bridge.');
 
 // Q21: Truth tables - tautologies
 add('exam-q21', 'Truth tables', 'Which formulas are tautologies?', [
@@ -295,7 +292,7 @@ add('exam-q30', 'Sets', 'Suppose |A| = 5, |B| = 7 and |A ∩ B| = 2. Which state
   yes('|B \\ A| = 5', 'B has 7 elements and 2 of them are also in A.'),
   no('|A ∪ B| = 12', '5 + 7 counts the two shared elements twice.'),
   no('|A ∪ B| = 14', 'The shared elements must be subtracted from 12, not added.'),
-], '|A ∪ B| = |A| + |B| − |A ∩ B|. The three separate regions have 3, 2 and 5 elements.', {reading: sets('43–44')});
+], '|A ∪ B| = |A| + |B| − |A ∩ B|. The three separate regions have 3, 2 and 5 elements.');
 
 // Q31: Relations - equivalence classes modulo 4
 add('exam-q31', 'Relations', 'On {0, 1, 2, 3, 4}, let a R b mean a ≡ b (mod 4). Which statements are true?', [
@@ -304,7 +301,7 @@ add('exam-q31', 'Relations', 'On {0, 1, 2, 3, 4}, let a R b mean a ≡ b (mod 4)
   yes('There are four equivalence classes.', 'They are {0, 4}, {1}, {2} and {3}.'),
   no('2 is in the class of 0.', '2 − 0 = 2 is not a multiple of 4.'),
   no('1 and 4 are in the same class.', '4 − 1 = 3 is not a multiple of 4.'),
-], 'Two numbers are in the same class when they leave the same remainder after division by 4.', {reading: structures('47–50')});
+], 'Two numbers are in the same class when they leave the same remainder after division by 4.');
 
 // Q32: Functions - injective but not surjective
 add('exam-q32', 'Functions', 'Which functions from ℤ to ℤ are injective but not surjective?', [
@@ -313,7 +310,7 @@ add('exam-q32', 'Functions', 'Which functions from ℤ to ℤ are injective but 
   no('f(n) = n²', 'It is not injective: 1 and −1 both give 1.'),
   no('f(n) = n + 1', 'It is injective, but it is also surjective: m is reached from m − 1.'),
   no('f(n) = |n|', 'It is not injective: 2 and −2 both give 2.'),
-], 'Check the two conditions separately. The function must never repeat an output, and it must miss at least one integer.', {reading: structures('83–92')});
+], 'Check the two conditions separately. The function must never repeat an output, and it must miss at least one integer.');
 
 // Q33: Graphs - handshaking
 add('exam-q33', 'Graphs', 'A simple graph has four vertices, each of degree 3. Which statements are true?', [
@@ -322,7 +319,7 @@ add('exam-q33', 'Graphs', 'A simple graph has four vertices, each of degree 3. W
   yes('It has an even number of vertices of odd degree.', 'All four vertices have odd degree, and 4 is even.'),
   no('It has 12 edges.', '12 is the degree sum. Each edge adds 1 to the degree at both of its ends, so halve it.'),
   no('It is a tree.', 'A tree with 4 vertices has 3 edges, and this graph has 6.'),
-], 'The handshaking lemma says that the degree sum is twice the number of edges, so there are 12 ÷ 2 = 6 edges.', {reading: structures('108–112')});
+], 'The handshaking lemma says that the degree sum is twice the number of edges, so there are 12 ÷ 2 = 6 edges.');
 
 // Q34: Graphs - bipartite
 add('exam-q34', 'Graphs', 'Which graphs are bipartite?', [
@@ -331,7 +328,7 @@ add('exam-q34', 'Graphs', 'Which graphs are bipartite?', [
   yes('A tree with 7 vertices', 'A tree has no cycles, so it has no odd cycle. Colour it level by level.'),
   no('An odd cycle, such as a cycle with 5 vertices', 'Alternating colours fails when you return to the start of an odd cycle.'),
   no('The complete graph K₅', 'It contains a triangle, which is an odd cycle.'),
-], 'A graph is bipartite when its vertices split into two groups with every edge going between the groups. This is possible exactly when there is no odd cycle.', {reading: 'Week 12 lecture slides, PDF pages 47–48'});
+], 'A graph is bipartite when its vertices split into two groups with every edge going between the groups. This is possible exactly when there is no odd cycle.');
 
 // Q35: Relations - partial orders
 add('exam-q35', 'Relations', 'Which rules define a partial order on {1, 2, 3, 4}?', [
@@ -340,7 +337,7 @@ add('exam-q35', 'Relations', 'Which rules define a partial order on {1, 2, 3, 4}
   yes('x R y means x = y', 'Equality is reflexive, antisymmetric and transitive.'),
   no('x R y means x < y', 'It is not reflexive: 1 < 1 is false.'),
   no('x R y means x and y are both even or both odd', 'It is not antisymmetric: 1 and 3 are related both ways, but 1 ≠ 3.'),
-], 'A partial order must be reflexive, antisymmetric and transitive. One failed property rules a relation out.', {reading: structures('64–71')});
+], 'A partial order must be reflexive, antisymmetric and transitive. One failed property rules a relation out.');
 
 // Q36: Functions - surjective
 add('exam-q36', 'Functions', 'Which of these functions f: {1, 2, 3} → {a, b} are surjective?', [
@@ -348,7 +345,7 @@ add('exam-q36', 'Functions', 'Which of these functions f: {1, 2, 3} → {a, b} a
   yes('f(1) = a, f(2) = b, f(3) = b', '1 maps to a, and 2 and 3 map to b, so nothing in the codomain is missed.'),
   no('f(1) = a, f(2) = a, f(3) = a', 'b is never an output.'),
   no('f(1) = b, f(2) = b, f(3) = b', 'a is never an output.'),
-], 'A surjective function reaches every element of its codomain at least once. Repeated outputs are allowed.', {reading: structures('83–92')});
+], 'A surjective function reaches every element of its codomain at least once. Repeated outputs are allowed.');
 
 // Q37: Graphs - Euler trails
 add('exam-q37', 'Graphs', 'A connected graph has exactly two vertices of odd degree. Which statements must be true?', [
@@ -357,7 +354,7 @@ add('exam-q37', 'Graphs', 'A connected graph has exactly two vertices of odd deg
   no('It has an Euler circuit.', 'An Euler circuit needs every vertex to have even degree.'),
   no('It has a Hamiltonian cycle.', 'A path with three vertices has two odd vertices and no cycle at all.'),
   no('It has an odd number of edges.', 'A path with three vertices has two odd vertices and 2 edges.'),
-], 'An Euler trail uses every edge exactly once. For a connected graph, two odd vertices give a trail between them, and no odd vertices give a circuit.', {reading: 'Week 12 lecture slides, PDF pages 43–44'});
+], 'An Euler trail uses every edge exactly once. For a connected graph, two odd vertices give a trail between them, and no odd vertices give a circuit.');
 
 // Q38: Relations - comparable elements
 add('exam-q38', 'Relations', 'Consider the partial order ≤ on {1, 2, 3}. Which statements are true?', [
@@ -366,7 +363,7 @@ add('exam-q38', 'Relations', 'Consider the partial order ≤ on {1, 2, 3}. Which
   yes('≤ is a total order on this set.', 'A total order is a partial order in which every pair is comparable.'),
   no('2 and 1 are not comparable, because 2 ≤ 1 is false.', 'Only one direction has to hold, and 1 ≤ 2 is true.'),
   no('2 and 3 are incomparable.', '2 ≤ 3 holds, so they are comparable.'),
-], 'x and y are comparable when x ≤ y or y ≤ x. One direction is enough.', {reading: structures('64–71')});
+], 'x and y are comparable when x ≤ y or y ≤ x. One direction is enough.');
 
 // Q39: Functions - domain and codomain of a composition
 add('exam-q39', 'Functions', 'Let f: A → B and g: B → C. Which statements must be true?', [
@@ -375,7 +372,7 @@ add('exam-q39', 'Functions', 'Let f: A → B and g: B → C. Which statements mu
   yes('(g ∘ f)(a) = g(f(a)) for every a ∈ A.', 'This is the definition of composition.'),
   no('f ∘ g is defined.', 'g gives an element of C, but f needs an input from A. C need not equal A.'),
   no('g ∘ f has domain B.', 'B is where f lands. The inputs of g ∘ f come from A.'),
-], 'g ∘ f means f first, then g. It runs from A through B to C.', {reading: structures('93–97')});
+], 'g ∘ f means f first, then g. It runs from A through B to C.');
 
 // Q40: Trees - leaves
 add('exam-q40', 'Trees', 'A tree has 10 vertices. A leaf is a vertex of degree 1. Which statements are true?', [
@@ -384,7 +381,7 @@ add('exam-q40', 'Trees', 'A tree has 10 vertices. A leaf is a vertex of degree 1
   yes('It could have exactly 9 leaves.', 'A star with one centre and 9 outer vertices has 9 leaves.'),
   no('It could have exactly 1 leaf.', 'The other 9 degrees would be at least 2, giving a degree sum of at least 19. A tree with 9 edges has degree sum 18.'),
   no('It could have exactly 10 leaves.', 'All degrees would be 1, giving a degree sum of 10 instead of 18.'),
-], 'The number of leaves ranges from 2, for a path, to 9, for a star.', {reading: structures('132–141')});
+], 'The number of leaves ranges from 2, for a path, to 9, for a star.');
 
 // Q41: Classical reasoning - the classical rule
 add('exam-q41', 'Classical reasoning', 'You use contra (classical) to prove P. Which statements about the box are true?', [
@@ -402,7 +399,7 @@ add('exam-q42', 'Sets', 'Suppose A ⊆ B. Which statements are always true?', [
   yes('A \\ B = ∅', 'No element of A lies outside B.'),
   no('A \\ B = B', 'A \\ B is empty, so this fails when A = {1} and B = {1, 2}.'),
   no('B \\ A = ∅', 'B can have extra elements: A = {1} and B = {1, 2} gives {2}.'),
-], 'A ⊆ B means that every element of A is in B. Each true option says this in another way.', {reading: sets('18–21 and 39–41')});
+], 'A ⊆ B means that every element of A is in B. Each true option says this in another way.');
 
 // Q43: Relations - transitivity
 add('exam-q43', 'Relations', 'Let R = {(1,2), (2,3), (1,3)} on {1, 2, 3}. Which statements are true?', [
@@ -411,7 +408,7 @@ add('exam-q43', 'Relations', 'Let R = {(1,2), (2,3), (1,3)} on {1, 2, 3}. Which 
   no('R is reflexive.', '(1,1) is not in R.'),
   no('R is symmetric.', '(1,2) is in R but (2,1) is not.'),
   no('R stays transitive if you remove (1,3).', '(1,2) and (2,3) would remain without the pair (1,3) that they require.'),
-], 'For transitivity, look for each two-step path and check that its shortcut is present.', {reading: structures('15–31')});
+], 'For transitivity, look for each two-step path and check that its shortcut is present.');
 
 // Q44: Graphs - can this graph be a tree?
 add('exam-q44', 'Graphs', 'A simple graph has 6 vertices and 8 edges. Which statements must be true?', [
@@ -420,7 +417,7 @@ add('exam-q44', 'Graphs', 'A simple graph has 6 vertices and 8 edges. Which stat
   yes('If it is connected, you can remove some edge and keep it connected.', 'It contains a cycle, and removing an edge of a cycle does not disconnect a graph.'),
   no('It is a tree.', 'A tree with 6 vertices has exactly 5 edges.'),
   no('It is connected.', 'Five vertices can hold all 8 edges, because K₅ has 10. The sixth vertex is then isolated.'),
-], 'A tree with 6 vertices has exactly 5 edges, so 8 edges force a cycle. The edge count alone does not force the graph to be connected.', {reading: structures('132–138')});
+], 'A tree with 6 vertices has exactly 5 edges, so 8 edges force a cycle. The edge count alone does not force the graph to be connected.');
 
 // Q45: Functions - well-defined rules
 add('exam-q45', 'Functions', 'Which rules define a function f: ℤ → ℤ?', [
@@ -429,7 +426,7 @@ add('exam-q45', 'Functions', 'Which rules define a function f: ℤ → ℤ?', [
   no('f(n) = n/2', 'f(1) would be 1/2, which is not in the codomain ℤ.'),
   no('f(n) = √n', 'f(2) would be √2, which is not in the codomain ℤ, and √(−1) is not even a real number.'),
   no('f(n) = 1/n', 'There is no output for n = 0, and f(2) would be 1/2, which is not an integer.'),
-], 'A function must give every element of the domain exactly one output, and that output must be in the codomain.', {reading: structures('73–82')});
+], 'A function must give every element of the domain exactly one output, and that output must be in the codomain.');
 
 // Q46: Graphs - connected with no bridges
 add('exam-q46', 'Graphs', 'A connected graph has at least two vertices and no bridges. Which statements must be true?', [
@@ -438,7 +435,7 @@ add('exam-q46', 'Graphs', 'A connected graph has at least two vertices and no br
   no('It is a tree.', 'Every edge of a tree is a bridge.'),
   no('Removing any one vertex leaves it connected.', 'Two triangles that share one vertex have no bridges, but removing the shared vertex separates them.'),
   no('Every vertex has even degree.', 'K₄ has no bridges, and every vertex has degree 3.'),
-], 'A bridge is an edge whose removal increases the number of connected components. With no bridges, no single edge is essential.', {reading: structures('126–128')});
+], 'A bridge is an edge whose removal increases the number of connected components. With no bridges, no single edge is essential.');
 
 // === Logic questions added for the January paper ===
 
@@ -557,7 +554,7 @@ add('exam-d01', 'Relations', 'R and S are relations on {1, 2, 3}. Which statemen
   no('S ∘ R = R ∘ S', '(3, 3) is in S ∘ R but not in R ∘ S.'),
   no('R⁻¹ is a function from {1, 2, 3} to {1, 2, 3}.', 'In R⁻¹, 2 has two outputs and 3 has none.'),
 ], 'Follow the relation on the right of ∘ first, then the one on the left.',
-  {data: 'R = {(1, 2), (2, 2), (3, 1)}\nS = {(1, 3), (2, 1)}', reading: structures('93–97') + ' · course notes, section 4.6'});
+  {data: 'R = {(1, 2), (2, 2), (3, 1)}\nS = {(1, 3), (2, 1)}'});
 
 add('exam-d02', 'Relations', 'Which statements are true for all relations R and S on a set X?', [
   yes('(R⁻¹)⁻¹ = R', 'Reversing every pair twice gives the original pairs.'),
@@ -565,8 +562,7 @@ add('exam-d02', 'Relations', 'Which statements are true for all relations R and 
   yes('If R is symmetric, then R⁻¹ = R.', 'The reverse of every pair of R is already in R.'),
   no('S ∘ R = R ∘ S', 'With R = {(1, 2)} and S = {(2, 3)}, one side is {(1, 3)} and the other is ∅.'),
   no('R⁻¹ ∘ R contains every pair (x, x).', 'If x is not related to anything, no route leaves x. For example, take R = ∅.'),
-], 'Test each claim on very small relations, including the empty one.',
-  {reading: 'Course notes, sections 4.2–4.3 and 4.6'});
+], 'Test each claim on very small relations, including the empty one.');
 
 add('exam-d03', 'Relations', 'X is split into blocks, and x ∼ y means that x and y are in the same block. Which statements are true?', [
   yes('∼ contains 15 ordered pairs.', '3² + 2² + 1² + 1² = 15.'),
@@ -575,7 +571,7 @@ add('exam-d03', 'Relations', 'X is split into blocks, and x ∼ y means that x a
   no('2 ∼ 5', '2 and 5 are in different blocks.'),
   no('∼ has 7 equivalence classes.', 'There is one class for each block, so there are 4.'),
 ], 'The blocks of the partition are exactly the equivalence classes.',
-  {data: 'X = {1, 2, 3, 4, 5, 6, 7}\nBlocks: {1, 4, 6}, {2, 7}, {3}, {5}', reading: structures('47–54 and 57–61') + ' · course notes, section 4.4'});
+  {data: 'X = {1, 2, 3, 4, 5, 6, 7}\nBlocks: {1, 4, 6}, {2, 7}, {3}, {5}'});
 
 add('exam-d04', 'Relations', 'On X = {1, 2, …, 9}, let a ∼ b mean that a² − b² is divisible by 5. Which statements are true?', [
   yes('[2] = {2, 3, 7, 8}', 'These are the elements whose squares leave remainder 4.'),
@@ -583,8 +579,7 @@ add('exam-d04', 'Relations', 'On X = {1, 2, …, 9}, let a ∼ b mean that a² �
   yes('[5] = {5}', '5 is the only element whose square is divisible by 5.'),
   no('1 ∼ 5', '1 − 25 = −24, which is not divisible by 5.'),
   no('All the classes have the same size.', 'The classes have 4, 4 and 1 elements.'),
-], 'Work out a² mod 5 for each element and put equal remainders together.',
-  {reading: structures('47–54') + ' · ' + later('21–23')});
+], 'Work out a² mod 5 for each element and put equal remainders together.');
 
 add('exam-d05', 'Relations', 'The set D = {2, 3, 4, 6, 12, 18} is ordered by “divides”. Which statements are true?', [
   yes('4 and 6 are incomparable.', '4 does not divide 6, and 6 does not divide 4.'),
@@ -592,8 +587,7 @@ add('exam-d05', 'Relations', 'The set D = {2, 3, 4, 6, 12, 18} is ordered by “
   yes('12 and 18 are incomparable.', 'Neither number divides the other.'),
   no('This is a total order.', 'A total order has no incomparable pairs, but 4 and 6 are incomparable.'),
   no('Some element of D divides every element of D.', '2 does not divide 3, and 3 does not divide 2. No other element divides both of them.'),
-], 'For each pair, test whether either number divides the other.',
-  {reading: structures('64–69') + ' · course notes, section 4.5'});
+], 'For each pair, test whether either number divides the other.');
 
 add('exam-d06', 'Sets', 'Which expressions equal A ∖ (B ∪ C) for all sets A, B and C?', [
   yes('(A ∖ B) ∩ (A ∖ C)', 'Being outside B ∪ C means being outside both B and C.'),
@@ -601,7 +595,7 @@ add('exam-d06', 'Sets', 'Which expressions equal A ∖ (B ∪ C) for all sets A,
   yes('A ∩ (Bᶜ ∩ Cᶜ)', 'Use the difference law, then De Morgan’s law.'),
   no('(A ∖ B) ∪ (A ∖ C)', 'With A = B = {1} and C = ∅ this is {1}, but A ∖ (B ∪ C) = ∅.'),
   no('A ∖ (B ∩ C)', 'It removes only the elements in both B and C.'),
-], 'Rewrite the difference as A ∩ (B ∪ C)ᶜ, then move the complement inside.', {reading: sets('39–41 and 59–62')});
+], 'Rewrite the difference as A ∩ (B ∪ C)ᶜ, then move the complement inside.');
 
 add('exam-d07', 'Sets', 'Each line equals the one above it by one law. Which statements about the missing reasons are true?', [
   yes('[1] is De Morgan’s law.', 'The complement moves inside and ∪ becomes ∩.'),
@@ -610,7 +604,7 @@ add('exam-d07', 'Sets', 'Each line equals the one above it by one law. Which sta
   no('[1] is a distributive law.', 'No bracket has been multiplied out.'),
   no('The first line also equals B ∖ A for all sets.', 'With A = {1} and B = ∅, the first line is {1} but B ∖ A = ∅.'),
 ], 'Compare neighbouring lines and say what changed.',
-  {proof: [line('(Aᶜ ∪ B)ᶜ', 'start'), line('(Aᶜ)ᶜ ∩ Bᶜ', '[1]'), line('A ∩ Bᶜ', '[2]'), line('A ∖ B', '[3]')], reading: sets('41') + ' · course notes, sections 3.2–3.3'});
+  {proof: [line('(Aᶜ ∪ B)ᶜ', 'start'), line('(Aᶜ)ᶜ ∩ Bᶜ', '[1]'), line('A ∩ Bᶜ', '[2]'), line('A ∖ B', '[3]')]});
 
 add('exam-d08', 'Sets', 'Which expressions describe exactly the shaded region?', [
   yes('A ∖ C', 'The shading is everything in A that is outside C.'),
@@ -619,7 +613,7 @@ add('exam-d08', 'Sets', 'Which expressions describe exactly the shaded region?',
   no('A ∖ (B ∩ C)', 'This also shades the part of A and C that is outside B.'),
   no('(A ∩ B) ∖ C', 'This leaves out the part that is in A only.'),
 ], 'Describe the shading in words. It is inside A, outside C, and B makes no difference.',
-  {figure: {type: 'venn3', shaded: [6, 4], title: 'Shaded region'}, reading: sets('35–37 and 58') + ' · course notes, section 2.4'});
+  {figure: {type: 'venn3', shaded: [6, 4], title: 'Shaded region'}});
 
 add('exam-d09', 'Sets', 'U has 60 elements. Which statements follow from these sizes?', [
   yes('Exactly 5 elements are in none of the three sets.', 'The union has 30 + 28 + 25 − 12 − 11 − 10 + 5 = 55 elements.'),
@@ -628,7 +622,7 @@ add('exam-d09', 'Sets', 'U has 60 elements. Which statements follow from these s
   no('Exactly 12 elements are in A and B but not C.', '|A ∩ B| = 12 includes the 5 elements in the centre, so the answer is 7.'),
   no('Exactly 33 elements are in at least two of the sets.', 'Adding 12 + 11 + 10 counts the centre three times. The answer is 18 + 5 = 23.'),
 ], 'Put 5 in the centre, subtract it from each pair total, then work outwards.',
-  {data: '|A| = 30, |B| = 28, |C| = 25\n|A ∩ B| = 12, |A ∩ C| = 11, |B ∩ C| = 10\n|A ∩ B ∩ C| = 5', reading: sets('43–44') + ' · ' + later('18–19') + ' · course notes, section 3.5'});
+  {data: '|A| = 30, |B| = 28, |C| = 25\n|A ∩ B| = 12, |A ∩ C| = 11, |B ∩ C| = 10\n|A ∩ B ∩ C| = 5'});
 
 add('exam-d10', 'Infinite sets', 'Which sets have the same size as ℕ = {1, 2, 3, …}?', [
   yes('{2, 4, 6, 8, …}', 'n ↦ 2n is a bijection from ℕ to this set.'),
@@ -636,8 +630,7 @@ add('exam-d10', 'Infinite sets', 'Which sets have the same size as ℕ = {1, 2, 
   yes('ℕ ∖ {1}', 'n ↦ n + 1 is a bijection from ℕ to {2, 3, 4, …}.'),
   no('{n ∈ ℕ : n < 1000}', 'This set is finite, with 999 elements.'),
   no('{0}', 'It has one element.'),
-], 'Two sets have the same size when there is a bijection between them. A proper subset of ℕ can have the same size as ℕ.',
-  {reading: later('27–32') + ' · course notes, section 7.5'});
+], 'Two sets have the same size when there is a bijection between them. A proper subset of ℕ can have the same size as ℕ.');
 
 add('exam-d11', 'Infinite sets', 'Hilbert’s Hotel is full. Guests move from room n to room 2n, and coach passenger n takes room 2n − 1 for n = 1, 2, 3, … Which statements are true?', [
   yes('Room 14 holds the guest who was in room 7.', '2 × 7 = 14.'),
@@ -645,8 +638,7 @@ add('exam-d11', 'Infinite sets', 'Hilbert’s Hotel is full. Guests move from ro
   yes('Every room is occupied afterwards.', 'Even rooms hold old guests and odd rooms hold passengers.'),
   no('Passenger 5 is in room 10.', 'Passenger 5 is in room 2 × 5 − 1 = 9.'),
   no('A second infinite coach could not be given rooms.', 'The hotel is full again, so the same moves work once more.'),
-], 'Solve 2n = room for an even room and 2n − 1 = room for an odd one.',
-  {reading: later('27–32') + ' · Week 10 optional slides, pages 10–11'});
+], 'Solve 2n = room for an even room and 2n − 1 = room for an odd one.');
 
 add('exam-d12', 'Graphs', 'Which statements about this graph are true?', [
   yes('It has an open Euler trail from A to C.', 'The degrees of A to E are 3, 2, 3, 2, 2, so A and C are the only odd vertices.'),
@@ -655,7 +647,7 @@ add('exam-d12', 'Graphs', 'Which statements about this graph are true?', [
   no('It has an Euler circuit.', 'A and C have odd degree.'),
   no('It is bipartite.', 'A, B and C form a triangle, which is an odd cycle.'),
 ], 'Write down the degrees first, then look for cycles.',
-  {figure: {type: 'graph', edges: ['AB','BC','CD','DE','AE','AC'], directed: false}, reading: later('40–48')});
+  {figure: {type: 'graph', edges: ['AB','BC','CD','DE','AE','AC'], directed: false}});
 
 add('exam-d13', 'Directed graphs', 'Which statements about this directed graph are true?', [
   yes('It has three strongly connected components.', 'They are {A, B, C}, {D} and {E}.'),
@@ -664,7 +656,7 @@ add('exam-d13', 'Directed graphs', 'Which statements about this directed graph a
   no('D and E are in the same strongly connected component.', 'D reaches E, but E does not reach D.'),
   no('Reversing C → A keeps A, B and C in one component.', 'Then no arrow enters A, so B and C cannot reach it.'),
 ], 'Two vertices share a component when each one can reach the other.',
-  {figure: {type: 'graph', edges: ['AB','BC','CA','CD','DE'], directed: true}, reading: later('51–53') + ' · course notes, section 6.4'});
+  {figure: {type: 'graph', edges: ['AB','BC','CA','CD','DE'], directed: true}});
 
 add('exam-d14', 'Sets', 'A student claims that (A ∖ B) ∪ C = (A ∪ C) ∖ B for all sets. Which choices give a counterexample?', [
   yes('A = ∅, B = {1}, C = {1}', 'The left side is ∅ ∪ {1} = {1}, but the right side is {1} ∖ {1} = ∅.'),
@@ -672,7 +664,7 @@ add('exam-d14', 'Sets', 'A student claims that (A ∖ B) ∪ C = (A ∪ C) ∖ B
   no('A = {1}, B = {1}, C = ∅', 'Removing B empties both sides, and C adds nothing.'),
   no('A = {1}, B = ∅, C = {1}', 'B is empty, so nothing is removed and both sides are {1}.'),
   no('A = ∅, B = ∅, C = {1}', 'Both sides are just C, because A and B are empty.'),
-], 'The right side removes elements of C that lie in B. The left side keeps them.', {reading: sets('61–63')});
+], 'The right side removes elements of C that lie in B. The left side keeps them.');
 
 add('exam-d15', 'Graphs', 'A simple graph has no loops and no parallel edges. Which lists are the degrees of some simple graph?', [
   yes('3, 3, 2, 2', 'Take four vertices joined in every way and delete one edge.'),
@@ -680,8 +672,7 @@ add('exam-d15', 'Graphs', 'A simple graph has no loops and no parallel edges. Wh
   yes('1, 1, 1, 1', 'Take two separate edges.'),
   no('4, 4, 1, 1, 1', 'The total is 11, which is odd. The handshaking lemma rules it out.'),
   no('3, 3, 3, 1', 'The total is even. But each vertex of degree 3 must be joined to all the others, so the last vertex would have degree 3 as well.'),
-], 'An even total is necessary but not enough. For each remaining list, try to draw the graph.',
-  {reading: structures('108–112') + ' · ' + later('40–42')});
+], 'An even total is necessary but not enough. For each remaining list, try to draw the graph.');
 
 add('exam-d16', 'Graphs', 'Which descriptions always give a bipartite graph?', [
   yes('A cycle with 8 vertices', 'Colour the vertices alternately. The colours match up because 8 is even.'),
@@ -689,7 +680,7 @@ add('exam-d16', 'Graphs', 'Which descriptions always give a bipartite graph?', [
   no('A cycle with 7 vertices', 'It is an odd cycle, so alternate colouring fails at the end.'),
   no('Four vertices with every pair joined', 'It contains a triangle.'),
   no('A triangle with one extra vertex joined to one corner', 'The triangle is still an odd cycle.'),
-], 'A graph is bipartite exactly when it has no odd cycle.', {reading: later('47–50')});
+], 'A graph is bipartite exactly when it has no odd cycle.');
 
 const logicBank = examBank.filter(isLogic);
 const discreteBank = examBank.filter(q => !isLogic(q));
