@@ -272,7 +272,7 @@ function paperPage() {
   const {completed, marked} = progressLabel();
   return `<div class="actions paper-header-actions">
       <button class="secondary" data-action="print">Print question paper</button>
-      ${canReview ? '<button class="secondary" data-action="printscheme">Print mark scheme</button>' : ''}
+      ${canReview ? '<button class="secondary" data-action="printscheme" '+(schemeIds().length?'':'disabled title="Mark a question as attempted first"')+'>Print mark scheme</button>' : ''}
       <button class="secondary" data-action="share">Copy paper link</button>
       <button class="secondary" data-action="savefile">Save paper file</button>
       ${canReview ? '<button class="secondary" data-action="review">Review progress</button>' : ''}
@@ -335,13 +335,20 @@ function totalMarks() {
   return state.ids.reduce((sum, id) => sum + bank.get(id).marks.length, 0);
 }
 
+// The printed mark scheme follows the screen: attempted questions, or all of them after a timed paper ends.
+function schemeIds() {
+  return state.ids.filter(id => state.reviewing || state.attempts.get(id)?.done);
+}
+
 function printSheet(withSolutions) {
+  const ids = withSolutions ? schemeIds() : state.ids;
+  if (!ids.length) return;
   const title = withSolutions ? 'Worked mark scheme' : 'Question paper';
   printable.innerHTML = `<h1>Discrete Lab · ${title}</h1>
-    <p>ECS407U practice · ${state.ids.length} questions · ${totalMarks()} marks${state.minutes && !withSolutions ? ' · Suggested time ' + Number(state.minutes) + ' minutes' : ''}</p>
+    <p>ECS407U practice · ${ids.length} ${ids.length === 1 ? 'question' : 'questions'} · ${ids.reduce((sum, id) => sum + bank.get(id).marks.length, 0)} marks${state.minutes && !withSolutions ? ' · Suggested time ' + Number(state.minutes) + ' minutes' : ''}</p>
     <p>${withSolutions ? 'Award one mark for each criterion met. Accept equivalent reasoning.' : 'Show your working and give reasons. Use separate paper for longer answers or diagrams.'}</p>
-    ${state.ids.map((id, i) => {
-      const q = bank.get(id);
+    ${ids.map(id => {
+      const q = bank.get(id), i = state.ids.indexOf(id);
       return `<article><h2>${i + 1}. ${esc(q.title)} <span class="paper-print-marks">[${q.marks.length} marks]</span></h2>
         ${withSolutions ? '<h3>Mark scheme</h3><ol class="paper-tasks">'+q.marks.map(mark => '<li>'+esc(mark)+'</li>').join('')+'</ol>'+modelDiagram(q.id, q.marks.length)
           : given(q)+tasks(q)+'<div class="writing-line"></div>'.repeat(4)}</article>`;

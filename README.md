@@ -28,7 +28,7 @@ The skill map shows a level from 0 to 5 for each skill. A level rises after two 
 
 Open the [question generator](https://polarvapourer.github.io/discrete-lab/?generator=1) to make 1–100 new questions on one of ten topics or in mixed revision. The accessible, moderate and stretch levels change the mathematical task. A mixed set of ten has three accessible, five moderate and two stretch questions. The generator varies the sets, relations, function rules, graphs and requested calculations. It derives the answers from those inputs and rejects repeated question instances within a set.
 
-You can type numerical answers, select elements, check partial attempts and reveal solutions one step at a time. Moving between questions or refreshing keeps your saved answers on this browser. Use **Copy question link** or **Copy set link** to share the same questions without sharing answers or progress. Printing questions and printing worked solutions produce separate sheets.
+You can type numerical answers, select elements, check partial attempts and reveal solutions one step at a time. Moving between questions or refreshing keeps your saved answers on this browser. Use **Copy question link** or **Copy set link** to share the same questions without sharing answers or progress. Printing questions and printing worked solutions produce separate sheets, and worked solutions print only for questions you have attempted.
 
 ## Attempt history
 
@@ -50,7 +50,7 @@ Open the [Term test tab](https://polarvapourer.github.io/discrete-lab/term-test.
 
 Use the **Guided mode** checkbox in untimed practice, the Workspace exercises or a generated practice set for an automatic starting prompt. Paper practice and generated sets offer further hints. In **Timed** practice, the timer runs while you work on paper. Use **Finish and review** when you are ready to reveal solutions. The worked mark scheme can be opened one step at a time and checked against your written answer. Each full solution includes a common mistake to watch for and a follow-up problem. **Review progress** lists your self-awarded marks by topic and shows which questions need another attempt. Progress is saved in the current browser.
 
-Print the question paper and worked mark scheme separately for offline practice. **Copy paper link** shares the same questions in the same order so students can compare methods after working independently. **Save paper file** downloads the question selection as JSON. **Open saved paper** restores that selection for a fresh attempt.
+Print the question paper and worked mark scheme separately for offline practice. In an untimed paper the mark scheme covers only the questions you have marked as attempted. **Copy paper link** shares the same questions in the same order so students can compare methods after working independently. **Save paper file** downloads the question selection as JSON. **Open saved paper** restores that selection for a fresh attempt.
 
 ## Set calculator and Python checks
 

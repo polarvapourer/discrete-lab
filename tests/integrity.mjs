@@ -118,3 +118,39 @@ test('nothing added since the first version cites a slide or page',()=>{
 test('the README says what the site leaves out',()=>{
   assert.match(read('README.md'),/gives no exam notes and contains no course files/);
 });
+test('printed solutions cover only attempted questions',async()=>{
+  const listeners={},sheet={},keep=Object.entries({window:globalThis.window,document:globalThis.document});
+  let printed='';
+  const set=(k,v)=>Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});
+  set('location',{search:'?gen=1&topic=Sets&level=Accessible&n=3&seed=printing&q=2',href:'http://localhost/',pathname:'/paper.html'});
+  set('localStorage',{getItem:()=>null,setItem(){}});
+  set('history',{replaceState(){}});
+  set('window',{addEventListener(){},print(){printed=sheet.innerHTML;}});
+  set('document',{getElementById:()=>null,addEventListener(){},createElement:()=>sheet,body:{append(){}}});
+  const {generatorView,wireGenerator}=await import('../practice-set.js?print');
+  let html=generatorView(()=>{html=generatorView(()=>{},true);},true);
+  wireGenerator({addEventListener:(k,run)=>{listeners[k]=run;},querySelector:()=>null});
+  const press=data=>listeners.click({target:{closest:()=>({dataset:data,hasAttribute:k=>k.replace(/^data-/,'') in data})}});
+  assert.match(html,/data-gen="answers" disabled/);
+  await press({gen:'answers'});
+  assert.equal(printed,'');
+  await press({gpick:html.match(/data-gpick="([^"]+)"/)[1]});await press({gen:'check'});await press({gen:'answers'});
+  assert.deepEqual([...printed.matchAll(/<h2>(\d+)\./g)].map(m=>m[1]),['2']);
+  // Untimed paper
+  const view={innerHTML:'',addEventListener:(k,run)=>{listeners['paper-'+k]=run;},querySelector:()=>({focus(){}})},paperSheet={innerHTML:'',replaceChildren(){}};
+  printed='';
+  set('location',{search:'?set=sets-venn,sets-proof',pathname:'/paper.html',origin:'http://localhost'});
+  set('window',{addEventListener(){},print(){printed=paperSheet.innerHTML;}});
+  set('document',{getElementById:id=>id==='paperView'?view:id==='paperPrint'?paperSheet:id==='currentQuestion'?{focus(){}}:null,body:{classList:{add(){},remove(){}}},addEventListener(){}});
+  set('setInterval',()=>0);
+  await import('../paper.js?print');
+  const act=action=>listeners['paper-click']({target:{closest:()=>({dataset:{action},hasAttribute:()=>false})}});
+  assert.match(view.innerHTML,/data-action="printscheme" disabled/);
+  await act('printscheme');
+  assert.equal(printed,'');
+  await act('done');await act('printscheme');
+  assert.match(printed,/1 question ·/);
+  assert.match(printed,/<h2>1\. /);
+  assert.doesNotMatch(printed,/<h2>2\. /);
+  for(const [k,v] of keep)set(k,v);
+});
